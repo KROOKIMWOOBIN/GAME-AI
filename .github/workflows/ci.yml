@@ -31,9 +31,11 @@ jobs:
         shell: powershell
         run: ./scripts/verify-distribution.ps1
       - uses: actions/upload-artifact@v4
-        if: runner.os == 'Windows'
+        if: always() && runner.os == 'Windows'
         with:
           name: DaVinciCode-windows-x64
           path: |
             dist/DaVinciCode-1.0.0-windows-x64.zip
             dist/SHA256SUMS.txt
+            target/distribution-stdout.txt
+            target/distribution-stderr.txt

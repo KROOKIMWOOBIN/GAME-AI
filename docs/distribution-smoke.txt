@@ -2,7 +2,7 @@ ZIP SHA256: f0b286a3a12bf53b0a0575a0734bb2de9bd9dbf95580f2fa363a378e434b30b7
 External java command: absent
 Bundled runtime smoke test
 java=21.0.13
-java.home=D:\project\ai_project\target\portable test 한글 e05f8b2f\DaVinciCode\runtime
+java.home=D:\project\ai_project\target\portable test 한글 8be71be0\DaVinciCode\runtime
 os=Windows 11
 game=0 winner=1 turns=11
 game=1 winner=1 turns=16
