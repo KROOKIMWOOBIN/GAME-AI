@@ -1,0 +1,22 @@
+Da Vinci Code offline game - third-party notices
+
+Game rules reference:
+Winning Moves, Da Vinci Code, Eiji Wakasugi.
+https://winningmoves.de/media/d3/6a/d6/1625743254/Da_Vinci_Code.pdf
+This independent educational implementation contains no original game artwork.
+No affiliation with or endorsement by the game's publisher is implied.
+Game and product names belong to their respective owners.
+
+Windows binary distribution:
+Eclipse Temurin / OpenJDK 21.0.13+9 (64-bit Windows)
+Source: https://github.com/adoptium/temurin21-binaries/releases/tag/jdk-21.0.13%2B9
+License: GNU General Public License v2 with the Classpath Exception.
+The bundled runtime includes module-specific notices in runtime/legal.
+Corresponding source is available from the above release (OpenJDK21U-sources archive)
+and https://github.com/adoptium/jdk21u/tree/jdk-21.0.13%2B9 .
+
+Build/test only (not included in the game JAR):
+Apache Maven and Maven Wrapper - Apache License 2.0 (wrapper scripts contain notices).
+JUnit 5 - Eclipse Public License 2.0.
+marked - MIT License; playwright-core - Apache License 2.0;
+pdfjs-dist - Apache License 2.0.

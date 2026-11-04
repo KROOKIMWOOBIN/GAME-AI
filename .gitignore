@@ -1,0 +1,10 @@
+.tools/
+target/
+dist/
+node_modules/
+*.log
+.idea/
+.vscode/
+Thumbs.db
+docs/.render/
+
