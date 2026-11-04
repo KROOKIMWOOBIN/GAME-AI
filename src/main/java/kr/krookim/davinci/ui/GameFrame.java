@@ -1,20 +1,17 @@
 package kr.krookim.davinci.ui;
 
 import kr.krookim.davinci.ai.*;
+import kr.krookim.davinci.audio.*;
 import kr.krookim.davinci.engine.*;
 import javax.swing.*;
 import javax.swing.border.*;
 import java.awt.*;
 import java.awt.event.*;
-import java.util.List;
 import java.util.*;
 import java.util.concurrent.CancellationException;
+import static kr.krookim.davinci.ui.UiTheme.*;
 
 public final class GameFrame extends JFrame {
-    private static final Color BG = new Color(17, 23, 32), PANEL = new Color(25, 34, 46),
-            TEXT = new Color(235, 238, 242), MUTED = new Color(156, 171, 187),
-            GOLD = new Color(227, 185, 106), LINE = new Color(49, 63, 78);
-    private static final Font FONT = new Font("Malgun Gothic", Font.PLAIN, 14);
     private static final String RULES = "다빈치 코드 · 게임 규칙\n\n"
             + "검정·흰색 각각 0~11과 조커, 총 26개를 사용합니다. 네 명은 3개씩 받고 무작위 선공으로 시작합니다.\n\n"
             + "숫자는 왼쪽부터 오름차순, 같은 숫자는 검정이 먼저입니다. 조커는 원하는 틈에 놓고 이후 옮길 수 없습니다. "
@@ -46,22 +43,37 @@ public final class GameFrame extends JFrame {
     private SwingWorker<AiAction, Void> worker;
     private int aiDelay = 550;
     private JDialog rulesDialog;
+    private SettingsDialog settingsDialog;
+    private final SoundManager sounds;
+    private final CardLayout screens = new CardLayout();
+    private final JPanel root = new JPanel(screens);
+    private final JPanel gamePanel = new JPanel(new BorderLayout(18, 14));
+    private final MainMenuPanel mainMenu;
+    private boolean gameActive;
+    private boolean settingsOpen;
 
-    public GameFrame() { this(System.nanoTime(), 550); }
+    public GameFrame() { this(System.nanoTime(), 550, SoundManager.forUser(), true); }
 
     GameFrame(long seed, int delay) {
+        this(seed, delay, SoundManager.silent(), false);
+    }
+
+    GameFrame(long seed, int delay, SoundManager sounds, boolean startOnMenu) {
         super("다빈치 코드 · 추리 대전");
+        this.sounds = sounds;
         aiDelay = delay;
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         setSize(1280, 900);
         setMinimumSize(new Dimension(1060, 760));
         setLocationRelativeTo(null);
-        getContentPane().setBackground(BG);
-        getContentPane().setLayout(new BorderLayout(18, 14));
-        ((JPanel) getContentPane()).setBorder(new EmptyBorder(20, 24, 20, 24));
-        add(header(), BorderLayout.NORTH);
-        add(board, BorderLayout.CENTER);
-        add(sidebar(), BorderLayout.EAST);
+        setContentPane(root);
+        gamePanel.setBackground(BG);
+        gamePanel.setBorder(new EmptyBorder(20, 24, 20, 24));
+        gamePanel.add(header(), BorderLayout.NORTH);
+        gamePanel.add(board, BorderLayout.CENTER);
+        gamePanel.add(sidebar(), BorderLayout.EAST);
+        mainMenu = new MainMenuPanel(() -> restart(System.nanoTime()), this::showSettings, this::dispose);
+        root.add(mainMenu, "menu"); root.add(gamePanel, "game");
         getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("control N"), "new");
         getRootPane().getActionMap().put("new", new AbstractAction() {
             @Override public void actionPerformed(ActionEvent e) { restart(System.nanoTime()); }
@@ -73,13 +85,14 @@ public final class GameFrame extends JFrame {
         addWindowListener(new WindowAdapter() {
             @Override public void windowOpened(WindowEvent e) { scheduleAi(); }
             @Override public void windowClosed(WindowEvent e) {
-                generation++;
-                if (timer != null) timer.stop();
-                if (worker != null) worker.cancel(true);
+                cancelAi();
                 if (rulesDialog != null) rulesDialog.dispose();
+                if (settingsDialog != null) settingsDialog.dispose();
+                sounds.persist();
+                sounds.close();
             }
         });
-        restart(seed);
+        if (startOnMenu) showMainMenu(); else restart(seed);
     }
 
     private JPanel header() {
@@ -97,6 +110,8 @@ public final class GameFrame extends JFrame {
         tools.add(speed);
         tools.add(button("새 게임", "newGame", () -> restart(System.nanoTime())));
         tools.add(button("규칙 안내", "rules", this::showRules));
+        tools.add(button("설정", "gameSettings", this::showSettings));
+        tools.add(button("메인 화면", "mainMenuButton", this::showMainMenu));
         box.add(tools, BorderLayout.EAST);
         status.setBorder(new CompoundBorder(new MatteBorder(1, 0, 0, 0, LINE), new EmptyBorder(13, 0, 0, 0)));
         status.setName("status");
@@ -129,16 +144,49 @@ public final class GameFrame extends JFrame {
     }
 
     void restart(long seed) {
-        generation++;
-        if (timer != null) timer.stop();
-        if (worker != null) worker.cancel(true);
-        busy = false;
+        cancelAi();
+        sounds.stopAll();
+        gameActive = true;
+        screens.show(root, "game");
+        getRootPane().setDefaultButton(null);
         selected = null;
         selectedValue = 0;
         engine = new GameEngine(seed);
         randoms = new Random[4];
         for (int p = 0; p < 4; p++) randoms[p] = new Random(seed ^ (0x9E3779B97F4A7C15L * (p + 1)));
+        sounds.play(SoundEffect.START);
         render();
+    }
+
+    private void cancelAi() {
+        generation++;
+        if (timer != null) timer.stop();
+        if (worker != null) worker.cancel(true);
+        busy = false;
+    }
+
+    private void showMainMenu() {
+        cancelAi();
+        sounds.stopAll();
+        gameActive = false;
+        engine = null;
+        selected = null;
+        if (rulesDialog != null) rulesDialog.dispose();
+        screens.show(root, "menu");
+        getRootPane().setDefaultButton(mainMenu.startButton());
+    }
+
+    private void showSettings() {
+        sounds.play(SoundEffect.CLICK);
+        settingsOpen = true;
+        cancelAi();
+        settingsDialog = new SettingsDialog(this, sounds);
+        try { settingsDialog.setVisible(true); }
+        finally {
+            settingsOpen = false;
+            settingsDialog = null;
+            if (gameActive && isDisplayable()) render();
+        }
     }
 
     PlayerView snapshot() { return engine.viewFor(0); }
@@ -179,7 +227,7 @@ public final class GameFrame extends JFrame {
             var values = panel(new GridLayout(4, 4, 5, 5));
             for (int n = 0; n <= 12; n++) {
                 int value = n == 12 ? PlayerView.JOKER : n;
-                var b = button(PlayerView.valueLabel(value), "value-" + value, () -> { selectedValue = value; render(); });
+                var b = button(PlayerView.valueLabel(value), "value-" + value, () -> { selectedValue = value; sounds.play(SoundEffect.CLICK); render(); });
                 b.setEnabled(human && view.phase() == Phase.GUESS);
                 if (selectedValue == value) { b.setBackground(GOLD); b.setForeground(BG); }
                 values.add(b);
@@ -240,7 +288,7 @@ public final class GameFrame extends JFrame {
             b.addActionListener(e -> {
                 if (!selectable) return;
                 if (view.phase() == Phase.PENALTY) act(() -> engine.revealPenalty(tile.id()));
-                else { selected = tile.id(); render(); }
+                else { selected = tile.id(); sounds.play(SoundEffect.CLICK); render(); }
             });
             tiles.add(b);
         }
@@ -293,7 +341,7 @@ public final class GameFrame extends JFrame {
 
     private void act(Runnable action) {
         try {
-            action.run();
+            applyActionWithSound(action);
             selected = null;
             render();
         } catch (IllegalArgumentException | IllegalStateException ex) {
@@ -302,6 +350,7 @@ public final class GameFrame extends JFrame {
     }
 
     private void scheduleAi() {
+        if (!gameActive || settingsOpen) return;
         var state = snapshot();
         if (busy || state.current() == 0 || state.phase() == Phase.FINISHED || !isDisplayable()) return;
         busy = true;
@@ -316,7 +365,8 @@ public final class GameFrame extends JFrame {
                 @Override protected void done() {
                     if (token != generation || currentEngine != engine || !isDisplayable()) return;
                     try {
-                        get().apply(engine);
+                        var decision = get();
+                        applyActionWithSound(() -> decision.apply(engine));
                         busy = false;
                         selected = null;
                         render();
@@ -335,6 +385,7 @@ public final class GameFrame extends JFrame {
     }
 
     private void showRules() {
+        sounds.play(SoundEffect.CLICK);
         if (rulesDialog != null && rulesDialog.isDisplayable()) { rulesDialog.toFront(); return; }
         rulesDialog = new JDialog(this, "규칙 안내", false);
         rulesDialog.setName("rulesDialog");
@@ -349,20 +400,20 @@ public final class GameFrame extends JFrame {
         rulesDialog.setVisible(true);
     }
 
-    private static JPanel panel(LayoutManager layout) { var p = new JPanel(layout); p.setBackground(PANEL); return p; }
-    private static Border cardBorder() { return new CompoundBorder(new LineBorder(LINE, 1, true), new EmptyBorder(13, 14, 13, 14)); }
-    private static JLabel label(String text, int size, Color color) {
-        var l = new JLabel(text); l.setFont(FONT.deriveFont((float) size)); l.setForeground(color); return l;
-    }
-    private static JTextArea wrapped(String text) {
-        var t = new JTextArea(text); t.setEditable(false); t.setLineWrap(true); t.setWrapStyleWord(true);
-        t.setFont(FONT.deriveFont(13f)); t.setForeground(TEXT); t.setBackground(PANEL); t.setRows(2); return t;
-    }
-    private static JButton button(String text, String name, Runnable action) {
-        var b = new JButton(text); b.setName(name); b.setFont(FONT.deriveFont(13f)); b.setForeground(TEXT);
-        b.setBackground(LINE); b.setOpaque(true); b.setFocusPainted(false);
-        b.setBorder(new CompoundBorder(new LineBorder(new Color(64, 80, 97), 1, true), new EmptyBorder(6, 7, 6, 7)));
-        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)); b.addActionListener(e -> action.run()); return b;
+    private void applyActionWithSound(Runnable action) {
+        var before = snapshot();
+        action.run();
+        var after = snapshot();
+        SoundEffect effect;
+        if (after.phase() == Phase.FINISHED) effect = after.winner() == 0 ? SoundEffect.WIN : SoundEffect.LOSE;
+        else if (after.history().size() > before.history().size())
+            effect = after.history().getLast().correct() ? SoundEffect.CORRECT : SoundEffect.INCORRECT;
+        else effect = switch (before.phase()) {
+            case DRAW -> SoundEffect.DRAW;
+            case PLACE, PENALTY -> SoundEffect.PLACE;
+            default -> SoundEffect.CLICK;
+        };
+        sounds.play(effect);
     }
 
     private static final class TileButton extends JButton {

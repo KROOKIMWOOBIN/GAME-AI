@@ -1,6 +1,7 @@
 package kr.krookim.davinci.ui;
 
 import kr.krookim.davinci.ai.*;
+import kr.krookim.davinci.audio.*;
 import kr.krookim.davinci.engine.*;
 import org.junit.jupiter.api.*;
 import javax.imageio.ImageIO;
@@ -70,7 +71,13 @@ class GameFrameTest {
             seed++;
         }
         long firstSeed = seed;
-        frame = edt(() -> { var f = new GameFrame(firstSeed, 0); f.setVisible(true); return f; });
+        var heard = ConcurrentHashMap.<Integer>newKeySet();
+        var sounds = new SoundManager(AudioSettings.defaults(), ignored -> { }, new SoundManager.Output() {
+            public void play(byte[] pcm) { heard.add(java.util.Arrays.hashCode(pcm)); }
+            public void stopAll() { }
+            public void close() { }
+        });
+        frame = edt(() -> { var f = new GameFrame(firstSeed, 0, sounds, false); f.setVisible(true); return f; });
         assertTrue(edt(() -> frame.snapshot().initialPlacement()));
         long firstJoker = edt(() -> frame.snapshot().held().id());
         capture("initial.png");
@@ -118,6 +125,11 @@ class GameFrameTest {
             }
         }
         assertTrue(screenshot);
+        sounds.awaitIdle(2, TimeUnit.SECONDS);
+        for (var effect : new SoundEffect[]{SoundEffect.START, SoundEffect.DRAW, SoundEffect.PLACE, SoundEffect.CORRECT, SoundEffect.INCORRECT})
+            assertTrue(heard.contains(java.util.Arrays.hashCode(SoundBank.withVolume(SoundBank.synthesize(effect), 60))), "Missing feedback: " + effect);
+        assertTrue(heard.contains(java.util.Arrays.hashCode(SoundBank.withVolume(SoundBank.synthesize(SoundEffect.WIN), 60)))
+                || heard.contains(java.util.Arrays.hashCode(SoundBank.withVolume(SoundBank.synthesize(SoundEffect.LOSE), 60))));
         click("playAgain");
         assertNull(edt(() -> frame.snapshot().winner()));
         assertTrue(edt(() -> frame.isDisplayable()));

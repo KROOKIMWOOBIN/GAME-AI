@@ -2,13 +2,17 @@
 
 Java Swing으로 만든 한국어 Windows 오프라인 게임입니다. **플레이어 1명과 공격형·균형형·신중형 AI 3명**이 조커를 포함한 26개 타일로 대결합니다. AI는 학습 데이터 없이 자신의 패와 공개 정보만으로 추론합니다.
 
-![게임 화면](docs/screenshots/game.png)
+![메인 화면](docs/screenshots/menu.png)
 
 ## 바로 실행
 
-[Windows 배포본 다운로드](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest)에서 `DaVinciCode-1.0.1-windows-x64.zip`을 내려받아 **전체 압축을 해제한 뒤 `DaVinciCode/DaVinciCode.exe`를 실행**하세요. Java 실행 환경이 포함되어 있어 별도 Java 설치·인터넷 연결이 필요 없습니다. EXE와 `app`, `runtime` 폴더를 함께 유지하세요.
+[Windows 배포본 다운로드](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest)에서 `DaVinciCode-1.1.0-windows-x64.zip`을 내려받아 **전체 압축을 해제한 뒤 `DaVinciCode/DaVinciCode.exe`를 실행**하세요. Java 실행 환경이 포함되어 있어 별도 Java 설치·인터넷 연결이 필요 없습니다. EXE와 `app`, `runtime` 폴더를 함께 유지하세요.
 
 - Windows 10 (1903 이상)/11 x64 대상입니다. 실제 빌드와 창 테스트 환경은 [검증 결과](docs/검증결과.md)에 기록합니다.
+- 첫 화면의 **게임 시작 · 설정 · 종료**에서 원하는 행동을 고릅니다.
+- **설정**에서 효과음 켜기·끄기, 음량 0~100%, 미리 듣기를 사용할 수 있습니다. 창을 닫으면 저장되어 다음 실행에도 적용됩니다.
+- 시작, 선택, 뽑기, 배치, 정답·오답, 승리·패배에 서로 다른 효과음 8종이 재생됩니다. 게임 중에도 설정을 열 수 있으며 그동안 AI 진행은 잠시 멈춥니다.
+- 게임 중 **메인 화면** 버튼은 진행 중인 경기를 끝내고 첫 화면으로 돌아갑니다. 다시 **게임 시작**을 누르면 새 경기입니다.
 - 처음 조커가 있으면 내 패 사이의 `＋` 버튼으로 위치를 정합니다.
 - 중앙에서 색 선택 → 상대 타일 클릭 → 숫자/조커 선택 → **추측하기** 순서로 진행합니다.
 - 정답이면 계속하거나 멈춥니다. 오답이면 보관 타일이 공개됩니다.
@@ -66,6 +70,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify-distribution.
 | `ai/AiStrategy` | 관측 정보만 받는 행동 인터페이스 |
 | `ai/DeductionAi` | 최소 후보 우선 공격, 성향별 연속 추측 기준 4/2/1 |
 | `ui/GameFrame` | Swing UI, 비동기 판단, 새 게임 시 이전 작업 폐기 |
+| `ui/MainMenuPanel`, `ui/SettingsDialog` | 시작 화면, 사운드 설정, AI 일시 정지 |
+| `audio` | 효과음 합성·비동기 재생, 음소거·음량 및 사용자 설정 저장 |
 | `simulation` | 화면 없는 전체 경기, 반복 실험과 런타임 검사 |
 
 게임 실행 JAR에는 외부 의존성이 없습니다. 온라인·계정·중간 저장은 제공하지 않습니다. 원작 규칙 및 런타임 출처는 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)를 확인하세요.
+
+효과음은 `audio/SoundBank`에서 직접 합성하며 외부 음원 파일이나 다운로드가 필요하지 않습니다. Java Sound 재생은 별도 스레드에서 처리하고 음소거·메인 화면 이동·종료 시 대기 중인 효과음을 정리합니다. 출력 장치가 없어도 게임을 계속할 수 있습니다. [사운드 설정 화면](docs/screenshots/settings.png) · [게임 화면](docs/screenshots/game.png)

@@ -1,0 +1,14 @@
+Java Sound playback check
+java=21.0.13
+os=Windows 11
+mixers=12
+volume=25%
+CLICK: playback accepted, 35 ms
+START: playback accepted, 380 ms
+DRAW: playback accepted, 135 ms
+PLACE: playback accepted, 65 ms
+CORRECT: playback accepted, 310 ms
+INCORRECT: playback accepted, 310 ms
+WIN: playback accepted, 670 ms
+LOSE: playback accepted, 520 ms
+PASS: all 8 effects opened and played through Java Sound; physical listening is not automatically verified.

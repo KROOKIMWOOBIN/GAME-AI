@@ -3,7 +3,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>kr.krookim</groupId>
   <artifactId>da-vinci-code</artifactId>
-  <version>1.0.1</version>
+  <version>1.1.0</version>
   <name>Da Vinci Code</name>
   <description>Offline Korean deduction game with three constraint-based AI personalities</description>
   <properties>
