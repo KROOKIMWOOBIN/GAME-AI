@@ -6,9 +6,9 @@ Java Swing으로 만든 한국어 Windows 오프라인 게임입니다. **플레
 
 ## 바로 실행
 
-[Windows 배포본 다운로드](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest)에서 `DaVinciCode-1.0.0-windows-x64.zip`을 내려받아 **전체 압축을 해제한 뒤 `DaVinciCode/DaVinciCode.exe`를 실행**하세요. Java 실행 환경이 포함되어 있어 별도 Java 설치·인터넷 연결이 필요 없습니다. EXE와 `app`, `runtime` 폴더를 함께 유지하세요.
+[Windows 배포본 다운로드](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest)에서 `DaVinciCode-1.0.1-windows-x64.zip`을 내려받아 **전체 압축을 해제한 뒤 `DaVinciCode/DaVinciCode.exe`를 실행**하세요. Java 실행 환경이 포함되어 있어 별도 Java 설치·인터넷 연결이 필요 없습니다. EXE와 `app`, `runtime` 폴더를 함께 유지하세요.
 
-- Windows 10/11 x64 대상입니다. 실제 빌드와 창 테스트 환경은 [검증 결과](docs/검증결과.md)에 기록합니다.
+- Windows 10 (1903 이상)/11 x64 대상입니다. 실제 빌드와 창 테스트 환경은 [검증 결과](docs/검증결과.md)에 기록합니다.
 - 처음 조커가 있으면 내 패 사이의 `＋` 버튼으로 위치를 정합니다.
 - 중앙에서 색 선택 → 상대 타일 클릭 → 숫자/조커 선택 → **추측하기** 순서로 진행합니다.
 - 정답이면 계속하거나 멈춥니다. 오답이면 보관 타일이 공개됩니다.

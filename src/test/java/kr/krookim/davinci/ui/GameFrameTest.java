@@ -6,7 +6,7 @@ import org.junit.jupiter.api.*;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.InputEvent;
+import java.awt.image.BufferedImage;
 import java.nio.file.*;
 import java.util.Random;
 import java.util.concurrent.*;
@@ -43,14 +43,17 @@ class GameFrameTest {
     }
 
     private void capture(String filename) throws Exception {
-        var bounds = edt(() -> new Rectangle(frame.getLocationOnScreen(), frame.getSize()));
-        var robot = new Robot();
-        robot.mouseMove(bounds.x + 200, bounds.y + 60);
-        robot.delay(300); // Let native window-close/tooltip animations finish before the capture.
-        robot.waitForIdle();
+        var screenshot = edt(() -> {
+            var content = frame.getContentPane();
+            var bitmap = new BufferedImage(content.getWidth(), content.getHeight(), BufferedImage.TYPE_INT_RGB);
+            var graphics = bitmap.createGraphics();
+            content.printAll(graphics);
+            graphics.dispose();
+            return bitmap;
+        });
         Path out = Path.of("docs/screenshots", filename);
         Files.createDirectories(out.getParent());
-        ImageIO.write(robot.createScreenCapture(bounds), "png", out.toFile());
+        ImageIO.write(screenshot, "png", out.toFile());
     }
 
     @AfterEach void close() throws Exception {
@@ -70,17 +73,9 @@ class GameFrameTest {
         frame = edt(() -> { var f = new GameFrame(firstSeed, 0); f.setVisible(true); return f; });
         assertTrue(edt(() -> frame.snapshot().initialPlacement()));
         long firstJoker = edt(() -> frame.snapshot().held().id());
-        edt(() -> { frame.toFront(); frame.requestFocus(); return null; });
-        Thread.sleep(350);
         capture("initial.png");
-        // Physically click a legal joker insertion with Robot, then exercise the remaining controls on the EDT.
-        var location = edt(() -> {
-            var b = button("place-" + frame.snapshot().legalPositions().getFirst());
-            var p = b.getLocationOnScreen(); return new Point(p.x + b.getWidth() / 2, p.y + b.getHeight() / 2);
-        });
-        var robot = new Robot(); robot.mouseMove(location.x, location.y);
-        robot.mousePress(InputEvent.BUTTON1_DOWN_MASK); robot.delay(60); robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK); robot.waitForIdle();
-        Thread.sleep(150);
+        // Dispatch button events directly so another desktop window cannot steal a test click.
+        click("place-" + edt(() -> frame.snapshot().legalPositions().getFirst()));
         assertTrue(edt(() -> frame.snapshot().held() == null || frame.snapshot().held().id() != firstJoker));
         click("rules");
         assertTrue(edt(() -> {

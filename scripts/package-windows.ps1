@@ -4,6 +4,7 @@ $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 Set-Location -LiteralPath $projectRoot
 if (-not $env:JAVA_HOME) { throw 'JDK 21 경로를 JAVA_HOME에 지정하세요.' }
 $jdkRoot = [IO.Path]::GetFullPath($env:JAVA_HOME)
+$appVersion = ([xml](Get-Content -LiteralPath 'pom.xml' -Raw)).project.version
 foreach ($tool in @('java.exe','jlink.exe','jpackage.exe')) {
     if (-not (Test-Path -LiteralPath (Join-Path $jdkRoot "bin\$tool"))) { throw "JDK 도구 없음: $tool" }
 }
@@ -30,9 +31,10 @@ Copy-Item -LiteralPath 'target\da-vinci-code.jar' -Destination $inputDir
 $runtimeDir = Join-Path $workRoot 'runtime'
 & (Join-Path $jdkRoot 'bin\jlink.exe') --add-modules java.desktop,java.logging --strip-debug --no-header-files --no-man-pages --compress=2 --output $runtimeDir
 if ($LASTEXITCODE -ne 0) { throw 'jlink 실패' }
-& (Join-Path $jdkRoot 'bin\jpackage.exe') --type app-image --name DaVinciCode --app-version 1.0.0 --vendor KROOKIMWOOBIN --description 'Da Vinci Code - Offline Deduction Game' --input $inputDir --main-jar da-vinci-code.jar --main-class kr.krookim.davinci.Main --runtime-image $runtimeDir --dest $distRoot --java-options '-Dfile.encoding=UTF-8'
+& (Join-Path $jdkRoot 'bin\jpackage.exe') --type app-image --name DaVinciCode --app-version $appVersion --vendor KROOKIMWOOBIN --description 'Da Vinci Code - Offline Deduction Game' --input $inputDir --main-jar da-vinci-code.jar --main-class kr.krookim.davinci.Main --runtime-image $runtimeDir --dest $distRoot --java-options '-Dfile.encoding=UTF-8'
 if ($LASTEXITCODE -ne 0) { throw 'jpackage 실패' }
 $appDir = Join-Path $distRoot 'DaVinciCode'
+& (Join-Path $PSScriptRoot 'set-launcher-utf8.ps1') -Path (Join-Path $appDir 'DaVinciCode.exe')
 Copy-Item -LiteralPath 'docs\기획서.pdf' -Destination $appDir
 $instructions = @'
 다빈치 코드 · Windows x64
@@ -55,7 +57,7 @@ foreach ($notice in @('NOTICE','LICENSE')) {
     $source = Join-Path $jdkRoot $notice
     if (Test-Path -LiteralPath $source) { Copy-Item -LiteralPath $source -Destination (Join-Path $appDir "OpenJDK-$notice.txt") }
 }
-$zip = Join-Path $distRoot 'DaVinciCode-1.0.0-windows-x64.zip'
+$zip = Join-Path $distRoot "DaVinciCode-$appVersion-windows-x64.zip"
 Compress-Archive -LiteralPath $appDir -DestinationPath $zip -CompressionLevel Optimal
 $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower()
 [IO.File]::WriteAllText((Join-Path $distRoot 'SHA256SUMS.txt'), "$hash  $([IO.Path]::GetFileName($zip))`n", [Text.UTF8Encoding]::new($false))

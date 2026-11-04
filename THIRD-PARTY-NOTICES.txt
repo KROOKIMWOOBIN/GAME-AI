@@ -12,6 +12,8 @@ Eclipse Temurin / OpenJDK 21.0.13+9 (64-bit Windows)
 Source: https://github.com/adoptium/temurin21-binaries/releases/tag/jdk-21.0.13%2B9
 License: GNU General Public License v2 with the Classpath Exception.
 The bundled runtime includes module-specific notices in runtime/legal.
+The launcher manifest is modified to request the UTF-8 process code page.
+The modification is reproduced by scripts/set-launcher-utf8.ps1 in this repository.
 Corresponding source is available from the above release (OpenJDK21U-sources archive)
 and https://github.com/adoptium/jdk21u/tree/jdk-21.0.13%2B9 .
 

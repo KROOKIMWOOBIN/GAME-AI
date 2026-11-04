@@ -47,7 +47,8 @@ public final class Benchmark {
 
     public static void smoke(Path output) throws IOException {
         var text = new StringBuilder("Bundled runtime smoke test\njava=" + System.getProperty("java.version")
-                + "\njava.home=" + System.getProperty("java.home") + "\nos=" + System.getProperty("os.name") + "\n");
+                + "\njava.home=" + System.getProperty("java.home") + "\nos=" + System.getProperty("os.name")
+                + "\nnative.encoding=" + System.getProperty("native.encoding") + "\n");
         for (int i = 0; i < 20; i++) {
             var r = GameRunner.play(BASE_SEED + i, List.of(new DeductionAi(Personality.BALANCED),
                     new DeductionAi(Personality.AGGRESSIVE), new DeductionAi(Personality.BALANCED),

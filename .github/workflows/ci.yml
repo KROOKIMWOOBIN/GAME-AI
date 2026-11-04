@@ -35,7 +35,7 @@ jobs:
         with:
           name: DaVinciCode-windows-x64
           path: |
-            dist/DaVinciCode-1.0.0-windows-x64.zip
+            dist/DaVinciCode-*-windows-x64.zip
             dist/SHA256SUMS.txt
             target/distribution-stdout.txt
             target/distribution-stderr.txt

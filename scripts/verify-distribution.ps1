@@ -1,7 +1,11 @@
-﻿param([string]$ZipPath = 'dist\DaVinciCode-1.0.0-windows-x64.zip', [switch]$CheckWindow)
+﻿param([string]$ZipPath, [switch]$CheckWindow)
 $ErrorActionPreference = 'Stop'
 $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 Set-Location -LiteralPath $projectRoot
+if (-not $ZipPath) {
+    $appVersion = ([xml](Get-Content -LiteralPath 'pom.xml' -Raw)).project.version
+    $ZipPath = "dist\DaVinciCode-$appVersion-windows-x64.zip"
+}
 $zip = [IO.Path]::GetFullPath((Join-Path $projectRoot $ZipPath))
 if (-not (Test-Path -LiteralPath $zip)) { throw "ZIP 없음: $zip" }
 $expected = ((Get-Content -LiteralPath (Join-Path (Split-Path $zip) 'SHA256SUMS.txt') -Raw).Trim() -split '\s+')[0]
