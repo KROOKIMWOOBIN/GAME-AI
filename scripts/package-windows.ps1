@@ -49,7 +49,8 @@ $instructions = @'
 
 EXE, app, runtime 폴더를 함께 유지하세요. EXE만 복사하면 실행할 수 없습니다.
 규칙은 게임의 [규칙 안내] 버튼 또는 동봉 기획서를 확인하세요.
-초기 조커가 있으면 내 패 사이의 [+] 위치를 먼저 선택하세요.
+노란 테두리가 지금 할 행동입니다. 상단 단계 표시와 오른쪽 안내를 따라 진행하세요.
+초기 조커가 있으면 내 패 사이의 노란 [여기] 버튼을 먼저 선택하세요.
 
 Java runtime: Eclipse Temurin 21 (OpenJDK), GPLv2 with Classpath Exception.
 라이선스 파일은 runtime/legal 및 THIRD-PARTY-NOTICES.txt를 확인하세요.

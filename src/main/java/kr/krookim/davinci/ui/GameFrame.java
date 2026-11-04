@@ -31,12 +31,15 @@ public final class GameFrame extends JFrame {
     private final AiStrategy[] strategies = { null, new DeductionAi(Personality.AGGRESSIVE),
             new DeductionAi(Personality.BALANCED), new DeductionAi(Personality.CAUTIOUS) };
     private Random[] randoms;
-    private final JPanel board = panel(new GridLayout(5, 1, 0, 9));
+    private final GameBoardPanel board = new GameBoardPanel();
+    private final JScrollPane boardScroll = new JScrollPane(board, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+    private final TurnStepsPanel steps = new TurnStepsPanel();
     private final JPanel actions = panel(new BorderLayout(0, 12));
     private final JLabel status = label("", 16, TEXT);
     private final JTextArea logArea = new JTextArea();
     private Long selected;
-    private int selectedValue;
+    private Integer selectedValue;
+    private TurnGuide guide;
     private long generation;
     private boolean busy;
     private javax.swing.Timer timer;
@@ -70,7 +73,10 @@ public final class GameFrame extends JFrame {
         gamePanel.setBackground(BG);
         gamePanel.setBorder(new EmptyBorder(20, 24, 20, 24));
         gamePanel.add(header(), BorderLayout.NORTH);
-        gamePanel.add(board, BorderLayout.CENTER);
+        boardScroll.setBorder(null);
+        boardScroll.getViewport().setBackground(BG);
+        boardScroll.setName("gameBoardScroll");
+        gamePanel.add(boardScroll, BorderLayout.CENTER);
         gamePanel.add(sidebar(), BorderLayout.EAST);
         mainMenu = new MainMenuPanel(() -> restart(System.nanoTime()), this::showSettings, this::dispose);
         root.add(mainMenu, "menu"); root.add(gamePanel, "game");
@@ -113,9 +119,11 @@ public final class GameFrame extends JFrame {
         tools.add(button("설정", "gameSettings", this::showSettings));
         tools.add(button("메인 화면", "mainMenuButton", this::showMainMenu));
         box.add(tools, BorderLayout.EAST);
-        status.setBorder(new CompoundBorder(new MatteBorder(1, 0, 0, 0, LINE), new EmptyBorder(13, 0, 0, 0)));
+        status.setBorder(new CompoundBorder(new MatteBorder(1, 0, 0, 0, LINE), new EmptyBorder(7, 0, 0, 0)));
         status.setName("status");
-        box.add(status, BorderLayout.SOUTH);
+        var progress = panel(new BorderLayout(0, 7));
+        progress.add(status, BorderLayout.NORTH); progress.add(steps, BorderLayout.SOUTH);
+        box.add(progress, BorderLayout.SOUTH);
         return box;
     }
 
@@ -123,7 +131,7 @@ public final class GameFrame extends JFrame {
         var side = panel(new BorderLayout(0, 14));
         side.setPreferredSize(new Dimension(324, 650));
         actions.setBorder(cardBorder());
-        actions.setPreferredSize(new Dimension(324, 385));
+        actions.setPreferredSize(new Dimension(324, 425));
         side.add(actions, BorderLayout.NORTH);
         var historyPanel = panel(new BorderLayout(0, 12));
         historyPanel.setBorder(cardBorder());
@@ -150,7 +158,8 @@ public final class GameFrame extends JFrame {
         screens.show(root, "game");
         getRootPane().setDefaultButton(null);
         selected = null;
-        selectedValue = 0;
+        selectedValue = null;
+        guide = null;
         engine = new GameEngine(seed);
         randoms = new Random[4];
         for (int p = 0; p < 4; p++) randoms[p] = new Random(seed ^ (0x9E3779B97F4A7C15L * (p + 1)));
@@ -171,6 +180,8 @@ public final class GameFrame extends JFrame {
         gameActive = false;
         engine = null;
         selected = null;
+        selectedValue = null;
+        guide = null;
         if (rulesDialog != null) rulesDialog.dispose();
         screens.show(root, "menu");
         getRootPane().setDefaultButton(mainMenu.startButton());
@@ -202,56 +213,68 @@ public final class GameFrame extends JFrame {
         }
         var view = snapshot();
         boolean human = view.myTurn();
+        var previousStage = guide == null ? null : guide.stage();
+        guide = TurnGuide.from(view, selected, selectedValue);
+        steps.update(guide, view);
         String turnLabel = view.phase() == Phase.FINISHED ? "경기 종료 · " + view.players().get(view.winner()).name() + " 승리"
                 : view.initialPlacement() ? "준비 · " + view.players().get(view.current()).name() + " 조커 배치"
                 : view.turn() + "번째 차례 · " + view.players().get(view.current()).name();
-        status.setText(turnLabel + (view.players().getFirst().eliminated() && view.phase() != Phase.FINISHED ? "  /  탈락 · AI 경기 관전 중" : ""));
+        status.setText(turnLabel + (view.players().getFirst().eliminated() && view.phase() != Phase.FINISHED ? "  /  탈락 · AI 경기 관전 중" : human ? "  /  노란 테두리 = 지금 할 행동" : ""));
         board.removeAll();
         for (int p = 1; p < 4; p++) board.add(playerRow(view, p));
         board.add(center(view));
         board.add(playerRow(view, 0));
         actions.removeAll();
+        actions.setPreferredSize(new Dimension(324, view.phase() == Phase.GUESS ? 425
+                : view.phase() == Phase.FINISHED ? 340 : view.phase() == Phase.DECIDE ? 235 : 210));
         if (view.phase() == Phase.FINISHED) result(view);
         else {
-            actions.add(label(human ? "나의 행동" : "AI 진행 중", 18, GOLD), BorderLayout.NORTH);
+            var guideTitle = label(guide.title(), 17, human ? GUIDE_YELLOW : MUTED);
+            guideTitle.setName("guideTitle");
+            actions.add(guideTitle, BorderLayout.NORTH);
             var content = panel(new BorderLayout(0, 10));
-            String instruction = human ? switch (view.phase()) {
-                case DRAW -> "중앙에서 뽑을 색을 선택하세요.";
-                case GUESS -> "상대 타일과 추측할 값을 선택하세요.";
-                case DECIDE -> "정답입니다. 계속 추측할까요?";
-                case PLACE -> view.initialPlacement() ? "내 패의 빈틈에 조커를 배치하세요." : "내 패의 합법적인 삽입 위치를 고르세요.";
-                case PENALTY -> "내 비공개 타일 하나를 눌러 공개하세요.";
-                case FINISHED -> "";
-            } : view.players().get(view.current()).name() + "가 행동하고 있습니다.";
-            content.add(wrapped(instruction), BorderLayout.NORTH);
+            var instruction = wrapped(guide.instruction()); instruction.setRows(4); instruction.setName("guideInstruction");
+            content.add(instruction, BorderLayout.NORTH);
             var values = panel(new GridLayout(4, 4, 5, 5));
+            values.setName("guessValues");
+            values.setVisible(view.phase() == Phase.GUESS);
+            nextAction(values, guide.is(TurnGuide.Stage.VALUE));
             for (int n = 0; n <= 12; n++) {
                 int value = n == 12 ? PlayerView.JOKER : n;
                 var b = button(PlayerView.valueLabel(value), "value-" + value, () -> { selectedValue = value; sounds.play(SoundEffect.CLICK); render(); });
-                b.setEnabled(human && view.phase() == Phase.GUESS);
-                if (selectedValue == value) { b.setBackground(GOLD); b.setForeground(BG); }
+                b.setEnabled(human && view.phase() == Phase.GUESS && selected != null);
+                b.putClientProperty("selectedChoice", Objects.equals(selectedValue, value));
+                if (Objects.equals(selectedValue, value)) { b.setBackground(SELECTED); b.setForeground(BG); }
                 values.add(b);
             }
             content.add(values, BorderLayout.CENTER);
-            var choice = panel(new GridLayout(2, 1, 0, 7));
+            var choice = panel(new BorderLayout(0, 7));
+            choice.setVisible(view.phase() == Phase.GUESS);
             String targetText = selected == null ? "상대 타일을 먼저 선택하세요." : targetLabel(view, selected);
-            choice.add(label(targetText, 12, MUTED));
+            var selection = wrapped(targetText + "\n추측할 값: " + (selectedValue == null ? "아직 선택하지 않음" : PlayerView.valueLabel(selectedValue)));
+            selection.setName("selectionSummary"); selection.setFont(FONT.deriveFont(12f));
+            choice.add(selection, BorderLayout.NORTH);
             var guess = button("추측하기  →", "guess", () -> act(() -> engine.guess(selected, selectedValue)));
-            guess.setEnabled(human && view.phase() == Phase.GUESS && selected != null);
-            choice.add(guess);
+            guess.setEnabled(guide.is(TurnGuide.Stage.CONFIRM));
+            nextAction(guess, guide.is(TurnGuide.Stage.CONFIRM));
+            guess.setPreferredSize(new Dimension(0, 36));
+            choice.add(guess, BorderLayout.SOUTH);
             content.add(choice, BorderLayout.SOUTH);
             actions.add(content, BorderLayout.CENTER);
             var options = panel(new GridLayout(1, 2, 8, 0));
+            options.setVisible(view.phase() == Phase.DECIDE);
             var more = button("계속 추측", "continue", () -> act(engine::continueGuessing));
             var stop = button("멈추기", "stop", () -> act(engine::stop));
             more.setEnabled(human && view.phase() == Phase.DECIDE);
             stop.setEnabled(human && view.phase() == Phase.DECIDE);
+            nextAction(more, guide.is(TurnGuide.Stage.DECIDE)); nextAction(stop, guide.is(TurnGuide.Stage.DECIDE));
             options.add(more); options.add(stop);
             actions.add(options, BorderLayout.SOUTH);
         }
         String text = String.join("\n\n", view.log());
         if (!text.equals(logArea.getText())) { logArea.setText(text); logArea.setCaretPosition(logArea.getDocument().getLength()); }
         board.revalidate(); board.repaint(); actions.revalidate(); actions.repaint();
+        if (previousStage != guide.stage()) focusNextAction();
         scheduleAi();
     }
 
@@ -273,9 +296,10 @@ public final class GameFrame extends JFrame {
         for (int i = 0; i <= player.tiles().size(); i++) {
             if (placing && view.legalPositions().contains(i)) {
                 int position = i;
-                var slot = button("＋", "place-" + i, () -> act(() -> engine.place(position)));
-                slot.setPreferredSize(new Dimension(40, 70));
-                slot.setForeground(GOLD);
+                var slot = button("여기", "place-" + i, () -> act(() -> engine.place(position)));
+                slot.setPreferredSize(new Dimension(52, 70));
+                slot.setForeground(GUIDE_YELLOW);
+                nextAction(slot, true);
                 slot.setToolTipText((i + 1) + "번 위치에 삽입");
                 tiles.add(slot);
             }
@@ -283,12 +307,16 @@ public final class GameFrame extends JFrame {
             var tile = player.tiles().get(i);
             boolean selectable = view.myTurn() && ((index != 0 && view.phase() == Phase.GUESS && !tile.revealed())
                     || (index == 0 && view.phase() == Phase.PENALTY && !tile.revealed()));
-            var b = new TileButton(tile, Objects.equals(selected, tile.id()), selectable);
+            boolean highlight = selectable && (guide.is(TurnGuide.Stage.TARGET) || guide.is(TurnGuide.Stage.PENALTY));
+            var b = new TileButton(tile, Objects.equals(selected, tile.id()), selectable, highlight);
             b.setName("tile-" + tile.id());
             b.addActionListener(e -> {
                 if (!selectable) return;
                 if (view.phase() == Phase.PENALTY) act(() -> engine.revealPenalty(tile.id()));
-                else { selected = tile.id(); sounds.play(SoundEffect.CLICK); render(); }
+                else {
+                    if (!Objects.equals(selected, tile.id())) selectedValue = null;
+                    selected = tile.id(); sounds.play(SoundEffect.CLICK); render();
+                }
             });
             tiles.add(b);
         }
@@ -307,6 +335,7 @@ public final class GameFrame extends JFrame {
         for (var color : TileColor.values()) {
             var b = button(color.label() + " 뽑기  " + view.remaining(color), "draw-" + color.name(), () -> act(() -> engine.draw(color)));
             b.setEnabled(view.myTurn() && view.phase() == Phase.DRAW && view.remaining(color) > 0);
+            nextAction(b, b.isEnabled());
             b.setPreferredSize(new Dimension(138, 40));
             drawButtons.add(b);
         }
@@ -330,7 +359,9 @@ public final class GameFrame extends JFrame {
         }
         stats.add(label("총 " + view.turn() + "차례 · 마지막 생존자 승리", 12, MUTED));
         actions.add(stats, BorderLayout.CENTER);
-        actions.add(button("새로운 추리 시작", "playAgain", () -> restart(System.nanoTime())), BorderLayout.SOUTH);
+        var again = button("새로운 추리 시작", "playAgain", () -> restart(System.nanoTime()));
+        nextAction(again, true);
+        actions.add(again, BorderLayout.SOUTH);
     }
 
     private String targetLabel(PlayerView view, long id) {
@@ -343,6 +374,7 @@ public final class GameFrame extends JFrame {
         try {
             applyActionWithSound(action);
             selected = null;
+            selectedValue = null;
             render();
         } catch (IllegalArgumentException | IllegalStateException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "행동 안내", JOptionPane.INFORMATION_MESSAGE);
@@ -369,6 +401,7 @@ public final class GameFrame extends JFrame {
                         applyActionWithSound(() -> decision.apply(engine));
                         busy = false;
                         selected = null;
+                        selectedValue = null;
                         render();
                     } catch (CancellationException ignored) {
                         busy = false;
@@ -382,6 +415,37 @@ public final class GameFrame extends JFrame {
         });
         timer.setRepeats(false);
         timer.start();
+    }
+
+    private void focusNextAction() {
+        var stage = guide.stage();
+        long token = generation;
+        SwingUtilities.invokeLater(() -> {
+            if (!gameActive || token != generation || guide == null || guide.stage() != stage || !isDisplayable()) return;
+            gamePanel.validate();
+            Rectangle area = switch (stage) {
+                case DRAW -> board.getComponent(3).getBounds().union(board.getComponent(4).getBounds());
+                case TARGET -> board.getComponent(0).getBounds().union(board.getComponent(2).getBounds());
+                case PLACE, PENALTY -> board.getComponent(4).getBounds();
+                default -> null;
+            };
+            if (area != null) board.scrollRectToVisible(area);
+            if (stage == TurnGuide.Stage.PLACE || stage == TurnGuide.Stage.PENALTY || stage == TurnGuide.Stage.TARGET) {
+                var button = firstHighlighted(board);
+                if (button != null) button.scrollRectToVisible(new Rectangle(0, 0, button.getWidth(), button.getHeight()));
+            }
+        });
+    }
+
+    private JComponent firstHighlighted(Container parent) {
+        for (var component : parent.getComponents()) {
+            if (component instanceof JComponent jc && Boolean.TRUE.equals(jc.getClientProperty("nextAction"))) return jc;
+            if (component instanceof Container container) {
+                var found = firstHighlighted(container);
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     private void showRules() {
@@ -420,8 +484,11 @@ public final class GameFrame extends JFrame {
         private final PlayerView.Tile tile;
         private final boolean selected;
         private final boolean selectable;
-        TileButton(PlayerView.Tile tile, boolean selected, boolean selectable) {
+        private final boolean highlight;
+        TileButton(PlayerView.Tile tile, boolean selected, boolean selectable, boolean highlight) {
             this.tile = tile; this.selected = selected; this.selectable = selectable;
+            this.highlight = highlight;
+            putClientProperty("nextAction", highlight);
             setPreferredSize(new Dimension(66, 76)); setBorderPainted(false); setContentAreaFilled(false);
             setFocusPainted(false); setFont(FONT); setEnabled(selectable);
             setToolTipText(tile.color().label() + " " + tile.label() + " · " + (tile.revealed() ? "공개" : "비공개"));
@@ -434,8 +501,8 @@ public final class GameFrame extends JFrame {
             boolean black = tile.color() == TileColor.BLACK;
             g2.setColor(black ? new Color(12, 16, 23) : new Color(233, 230, 220));
             g2.fillRoundRect(2, 2, getWidth() - 5, getHeight() - 5, 12, 12);
-            g2.setStroke(new BasicStroke(selected ? 3f : 1.2f));
-            g2.setColor(selected || tile.revealed() ? GOLD : selectable ? new Color(119, 143, 164) : LINE);
+            g2.setStroke(new BasicStroke(highlight || selected ? 3f : 1.2f));
+            g2.setColor(highlight ? GUIDE_YELLOW : selected ? SELECTED : tile.revealed() ? GOLD : selectable ? new Color(119, 143, 164) : LINE);
             g2.drawRoundRect(2, 2, getWidth() - 5, getHeight() - 5, 12, 12);
             g2.setColor(black ? TEXT : BG);
             g2.setFont(FONT.deriveFont(Font.BOLD, tile.value() != null && tile.value() == PlayerView.JOKER ? 20f : 28f));
