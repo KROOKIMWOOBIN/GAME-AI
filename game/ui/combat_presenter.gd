@@ -27,7 +27,7 @@ static func preview(battle: Dictionary, index: int, uid: int, rng_state: int) ->
 		for hit in hits:
 			damage += hit.value
 			blocked += hit.get("blocked",0)
-		actors.append({"uid":a.uid,"name":"나" if a.uid == -1 else a.name,"hp_before":a.hp,"hp_after":b.hp,"block_delta":b.block-a.block,"damage":damage,"blocked":blocked,"changes":changes})
+		actors.append({"uid":a.uid,"name":"나" if a.uid == -1 else a.name,"hp_before":a.hp,"hp_after":b.hp,"max_hp":a.max_hp,"evaded":result.events.any(func(e): return e.type == "evade" and e.target == a.uid),"block_delta":b.block-a.block,"damage":damage,"blocked":blocked,"changes":changes})
 	return {"ok":true,"actors":actors,"fatal":copy.hero.hp <= 0,"draw_count":maxi(0,copy.hand.size()-battle.hand.size()+1),"energy_gain":maxi(0,copy.energy-battle.energy+battle.hand[index].cost)}
 
 static func preview_text(projected: Dictionary) -> String:
@@ -36,10 +36,12 @@ static func preview_text(projected: Dictionary) -> String:
 	for a in projected.actors:
 		var effects = []
 		if a.damage > 0: effects.append("피해 %d" % a.damage)
+		if a.get("evaded",false): effects.append("회피로 공격 피해 0")
 		if a.blocked > 0: effects.append("방어 흡수 %d" % a.blocked)
 		if a.hp_after > a.hp_before: effects.append("회복 %d" % (a.hp_after-a.hp_before))
 		elif a.uid == -1 and a.hp_after < a.hp_before: effects.append("체력 -%d" % (a.hp_before-a.hp_after))
 		if a.block_delta > 0: effects.append("방어 +%d" % a.block_delta)
+		if a.uid >= 0 and a.hp_after != a.hp_before: effects.append("예상 체력 %d/%d" % [a.hp_after,a.max_hp])
 		effects.append_array(a.changes)
 		if a.hp_after <= 0 and a.hp_before > 0: effects.append("쓰러짐")
 		if not effects.is_empty(): parts.append(a.name+" · "+", ".join(effects))

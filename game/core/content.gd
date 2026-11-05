@@ -61,13 +61,21 @@ func add_affix(c: Dictionary, dice, rules_version: int = 2) -> void:
 func upgrade(c: Dictionary, dice, rules_version: int = 2) -> void:
 	if c.get("upgraded", false):
 		return
+	enhance_numbers(c)
+	add_affix(c, dice,rules_version)
+
+func enhance_numbers(c: Dictionary) -> void:
 	c.upgraded = true
 	for key in c.effects:
 		if key in ["attack", "all_attack", "pierce", "block", "heal"]:
 			c.effects[key] += 3
 		elif key in ["poison", "strength", "bleed", "thorns"]:
 			c.effects[key] += 1
-	add_affix(c, dice,rules_version)
+
+func upgrade_preview(c: Dictionary) -> Dictionary:
+	var copy = c.duplicate(true)
+	if not copy.get("upgraded",false): enhance_numbers(copy)
+	return copy
 
 func describe(c: Dictionary) -> String:
 	var terms = {"attack":"피해 %d", "all_attack":"모든 적에게 피해 %d", "block":"방어 %d", "draw":"카드 %d장 뽑기", "energy":"에너지 +%d", "heal":"체력 %d 회복", "poison":"중독 %d", "weak":"약화 %d턴", "vulnerable":"취약 %d턴", "strength":"힘 +%d"}

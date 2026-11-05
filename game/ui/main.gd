@@ -8,6 +8,8 @@ const Policy = preload("res://game/core/enemy_policy.gd")
 const Expedition = preload("res://game/core/expedition.gd")
 const Presenter = preload("res://game/ui/combat_presenter.gd")
 const BattleFx = preload("res://game/ui/battle_fx.gd")
+const CardBrowser = preload("res://game/ui/card_browser.gd")
+const CardModel = preload("res://game/ui/card_browser_model.gd")
 const GOLD = Color("dfb373")
 const MUTED = Color("899599")
 const PAPER = Color("eee4d1")
@@ -29,6 +31,8 @@ var hovered_card = -1
 var hovered_enemy = -1
 var preview_label: Label
 var rendered_phase = ""
+var inspected_card = -1
+var prediction_bars = {}
 
 func _ready():
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -149,6 +153,7 @@ func command(data: Dictionary):
 	var before = session.state.run.get("combat",{}).duplicate(true) if session.state.phase == "combat" and data.type in ["play","end_turn"] else {}
 	if session.apply(data):
 		selected = -1
+		inspected_card = -1
 		hovered_card = -1
 		hovered_enemy = -1
 		if not before.is_empty() or (data.type == "node" and session.state.phase == "combat"): record_combat(before,data)
@@ -219,6 +224,7 @@ func activate_card(index: int):
 	if busy or session.state.phase != "combat" or index < 0 or index >= session.state.run.combat.hand.size(): return
 	var card = session.state.run.combat.hand[index]
 	if card.cost > session.state.run.combat.energy: return
+	inspected_card = index
 	if card.target == "enemy":
 		selected = index if selected != index else -1
 		render()
@@ -226,8 +232,9 @@ func activate_card(index: int):
 
 func update_preview():
 	if busy or preview_label == null or not is_instance_valid(preview_label) or session.state.phase != "combat": return
+	for health in prediction_bars.values(): health.visible = false
 	var battle = session.state.run.combat
-	var index = selected if selected >= 0 else hovered_card
+	var index = selected if selected >= 0 else (hovered_card if hovered_card >= 0 else inspected_card)
 	if index < 0 or index >= battle.hand.size():
 		preview_label.text = "카드에 마우스를 올려 효과 확인 · 1~9 카드 / Space 턴 종료 / Esc·우클릭 선택 취소"
 		preview_label.add_theme_color_override("font_color",MUTED)
@@ -242,6 +249,11 @@ func update_preview():
 		preview_label.add_theme_color_override("font_color",GOLD)
 		return
 	var projected = Presenter.preview(battle,index,hovered_enemy,int(session.state.run.rng.combat))
+	if projected.ok:
+		for actor in projected.actors:
+			if prediction_bars.has(actor.uid) and actor.hp_after != actor.hp_before:
+				prediction_bars[actor.uid].value = actor.hp_after
+				prediction_bars[actor.uid].visible = true
 	preview_label.text = card.name+" → "+Presenter.preview_text(projected)
 	preview_label.add_theme_color_override("font_color",Color("ed9d90") if projected.fatal else TEAL)
 
@@ -253,6 +265,7 @@ func action(type: String, extra: Dictionary = {}) -> Callable:
 
 func render():
 	preview_label = null
+	prediction_bars = {}
 	if base != null:
 		remove_child(base)
 		base.queue_free()
@@ -553,6 +566,19 @@ func combat():
 		fill.bg_color = Color("b76856")
 		health.add_theme_stylebox_override("fill",fill)
 		target_button.add_child(health)
+		var predicted = ProgressBar.new()
+		predicted.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		predicted.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		predicted.offset_top = -7
+		predicted.max_value = enemy.max_hp
+		predicted.show_percentage = false
+		predicted.visible = false
+		var predicted_fill = StyleBoxFlat.new()
+		predicted_fill.bg_color = GOLD
+		predicted.add_theme_stylebox_override("fill",predicted_fill)
+		predicted.add_theme_stylebox_override("background",StyleBoxEmpty.new())
+		target_button.add_child(predicted)
+		prediction_bars[enemy.uid] = predicted
 	var hero_status = label("방어 %d  ·  힘 %d" % [battle.hero.block,battle.hero.get("strength",0)] + status_text(battle.hero),13,TEAL)
 	hero_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hero_status.set_anchor(SIDE_RIGHT,0.32)
@@ -574,6 +600,7 @@ func combat():
 	var spacer = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(spacer)
+	bar.add_child(button("카드 자세히",show_combat_card))
 	bar.add_child(button("전투 기록",show_log))
 	bar.add_child(button("턴 종료   →",action("end_turn"),true))
 	var scroll = ScrollContainer.new()
@@ -592,6 +619,7 @@ func combat():
 		if b.disabled: b.tooltip_text += "\n에너지 부족 · %d 필요 / 현재 %d" % [card.cost,battle.energy]
 		b.mouse_entered.connect(func():
 			hovered_card = i
+			inspected_card = i
 			update_preview())
 		b.mouse_exited.connect(func():
 			if hovered_card == i: hovered_card = -1
@@ -608,9 +636,9 @@ func status_text(actor: Dictionary) -> String:
 	if actor.get("awakened",false): parts.append("각성")
 	return "\n"+" · ".join(parts) if not parts.is_empty() else ""
 
-func card_view(card: Dictionary, width: int = 180, highlighted: bool = false, context: String = "") -> Button:
+func card_view(card: Dictionary, width: int = 180, highlighted: bool = false, context: String = "", compact: bool = false) -> Button:
 	var b = button("",func(): pass)
-	b.custom_minimum_size = Vector2(width,208)
+	b.custom_minimum_size = Vector2(width,104 if compact else 208)
 	b.add_theme_stylebox_override("normal",box_style(Color("24272a") if not highlighted else Color("373027"),GOLD if highlighted else Color("655947"),2 if highlighted else 1))
 	b.tooltip_text = card.name + "\n" + session.content.describe(card)
 	var margin = MarginContainer.new()
@@ -625,15 +653,22 @@ func card_view(card: Dictionary, width: int = 180, highlighted: bool = false, co
 	v.add_child(label("%d  /  %s" % [card.cost,card.rarity],11,GOLD))
 	var name_label = label(card.name + (" +" if card.get("upgraded",false) else ""),15,PAPER)
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if compact:
+		name_label.max_lines_visible = 2
+		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	v.add_child(name_label)
 	var glyph = Glyph.new()
 	glyph.kind = card.icon
 	glyph.ink = TEAL if card.icon in ["shield","poison","eye"] else GOLD
 	glyph.custom_minimum_size = Vector2(width-20,50 if width < 160 else 58)
 	glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(glyph)
+	if compact: glyph.free()
+	else: v.add_child(glyph)
 	var description = label(session.content.describe(card),12,PAPER)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if compact:
+		description.max_lines_visible = 2
+		description.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	v.add_child(description)
 	if context != "": v.add_child(label(context,11,TEAL))
 	for child in v.get_children(): child.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -654,10 +689,15 @@ func reward():
 	row.add_theme_constant_override("separation",18)
 	page.add_child(row)
 	for i in range(loot.cards.size()):
+		var column = VBoxContainer.new()
+		row.add_child(column)
 		var b = card_view(loot.cards[i],225,false,"덱에 같은 기술 %d장" % session.state.run.deck.filter(func(c): return c.id == loot.cards[i].id).size())
 		b.custom_minimum_size.y = 238
 		b.pressed.connect(action("reward",{"index":i}))
-		row.add_child(b)
+		column.add_child(b)
+		var compare = button("효과 / 덱과 비교",func(): show_reward_card(i))
+		compare.set_meta("reward_details",i)
+		column.add_child(compare)
 	if loot.has("alternatives"):
 		paragraph(page,"카드를 받는 대신 · 재정비 하나 선택 (둘 다 받을 수는 없습니다)",13,GOLD)
 		var options = HBoxContainer.new()
@@ -723,18 +763,10 @@ func deck_selection():
 	heading("MEMORIES", "지울 기억을 고르세요" if remove else "강화할 기술을 고르세요", "선택한 카드가 이번 원정의 덱에서 사라집니다." if remove else "강화 시 기본 수치가 증가하며, 호환되는 각인이 하나까지 새겨집니다.")
 	if session.state.run.choice.get("reward_selection",false):
 		paragraph(main,"카드를 확정하면 체력 %d 지불 · 취소하면 원래 보상 선택으로 돌아갑니다." % session.state.run.choice.cost_hp,13,GOLD)
-	var scroll = ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	main.add_child(scroll)
-	var grid = GridContainer.new()
-	grid.columns = 4
-	scroll.add_child(grid)
-	for i in range(session.state.run.deck.size()):
-		var card = session.state.run.deck[i]
-		var b = card_view(card,180)
-		b.disabled = (not remove and card.upgraded) or (remove and session.state.run.deck.size() <= 5)
-		b.pressed.connect(action("choose_card",{"index":i}))
-		grid.add_child(b)
+	if session.state.run.choice.back == "shop": paragraph(main,"상점 비용은 이미 지불했습니다. 취소해도 환불되지 않습니다.",13,GOLD)
+	var browser = add_browser(main,session.state.run.deck,"remove" if remove else "upgrade")
+	var token = session.state.serial
+	browser.chosen.connect(func(index): command({"type":"choose_card","index":index,"serial":token}))
 	main.add_child(button("선택하지 않고 계속",action("choose_card",{"index":-1})))
 
 func result_screen():
@@ -817,15 +849,71 @@ func show_log():
 func show_pile(id: String, title: String):
 	var v = modal(title+" 더미")
 	paragraph(v,"남은 카드의 목록입니다. 표시 순서는 실제 뽑기 순서와 무관합니다." if id == "draw" else ("이번 전투에서 다시 뽑을 수 없는 카드입니다." if id == "exhaust" else "뽑기 더미가 비면 다시 섞이는 카드입니다."),14,TEAL)
+	var cards = Presenter.pile_cards(session.state.run.combat[id])
+	add_browser(v,cards)
+
+func add_browser(parent, cards: Array, mode: String = "inspect"):
+	var browser = CardBrowser.new()
+	parent.add_child(browser)
+	browser.configure(cards,session.content,card_view,mode)
+	return browser
+
+func show_combat_card():
+	if busy or session.state.phase != "combat": return
+	var index = selected if selected >= 0 else inspected_card
+	var battle = session.state.run.combat
+	if index < 0 or index >= battle.hand.size():
+		var help = modal("카드 상세")
+		paragraph(help,"먼저 손패 카드에 마우스를 올리거나 공격 카드를 선택하세요.",18,PAPER)
+		return
+	var card = battle.hand[index]
+	var v = modal(card.name+" · 전투 결과 비교")
+	paragraph(v,"비용 %d · 카드 기본 표기: %s" % [card.cost,session.content.describe(card).replace("\n"," / ")],14)
+	paragraph(v,"지금 전투의 장비·유물·환경·상태를 반영합니다. 다음 적 턴 전체를 예측하지는 않습니다.",13,TEAL)
 	var scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(scroll)
-	var grid = GridContainer.new()
-	grid.columns = 4
-	scroll.add_child(grid)
-	var cards = Presenter.pile_cards(session.state.run.combat[id])
-	if cards.is_empty(): paragraph(grid,"비어 있습니다.")
-	for card in cards: grid.add_child(card_view(card,180))
+	var page = VBoxContainer.new()
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(page)
+	var targets = battle.enemies.filter(func(e): return e.hp > 0).map(func(e): return e.uid) if card.target == "enemy" else [-1]
+	for uid in targets:
+		var projection = Presenter.preview(battle,index,uid,int(session.state.run.rng.combat))
+		var p = panel(page)
+		if uid >= 0: p.add_child(label(Presenter.actor_name(battle,uid),17,GOLD))
+		paragraph(p,Presenter.preview_text(projection),15,Color("ed9d90") if projection.fatal else PAPER)
+	var token = session.state.serial
+	v.add_child(button("이 카드 선택" if card.target == "enemy" else "이 카드 사용",func():
+		if session.state.serial != token: return
+		close_modal()
+		if card.target == "enemy":
+			selected = index
+			render()
+		else: activate_card(index),true,card.cost > battle.energy))
+
+func show_reward_card(index: int):
+	if session.state.phase != "reward" or index < 0 or index >= session.state.run.reward.cards.size(): return
+	var run = session.state.run
+	var card = run.reward.cards[index]
+	var v = modal(card.name+" · 덱과 비교")
+	paragraph(v,session.content.describe(card),17,PAPER)
+	var before = CardModel.stats(run.deck)
+	var after = CardModel.stats(run.deck+[card])
+	paragraph(v,"획득 시 덱 %d → %d장 / 평균 비용 %.2f → %.2f\n공격 %d → %d · 방어 %d → %d · 상태 %d → %d (중복 집계)" % [before.count,after.count,before.average,after.average,before.attack,after.attack,before.block,after.block,before.status,after.status],14,TEAL)
+	var owned = run.deck.filter(func(c): return c.id == card.id)
+	var scroll = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(scroll)
+	var page = VBoxContainer.new()
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(page)
+	paragraph(page,"같은 기술 보유 %d장 · 강화와 각인을 포함한 현재 효과" % owned.size(),14,GOLD)
+	for old in Presenter.pile_cards(owned): paragraph(page,old.name+(" +" if old.get("upgraded",false) else "")+" · "+session.content.describe(old).replace("\n"," / "),14,PAPER)
+	if owned.is_empty(): paragraph(page,"새로운 기술입니다. 덱의 비용 분포와 함께 판단하세요.",14)
+	var token = session.state.serial
+	v.add_child(button("이 카드 획득",func():
+		close_modal()
+		command({"type":"reward","index":index,"serial":token}),true))
 
 func show_gear_compare():
 	var gear = session.state.run.get("pending_gear",{})
@@ -864,10 +952,11 @@ func show_help():
 	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(page)
 	v = page
+	paragraph(v,"1.4 덱 관리 · 목록에서 이름·효과·각인을 검색하고 분류·정렬합니다. 강화·제거는 카드를 고른 뒤 확정합니다. 새 각인은 미리 뽑지 않고 보장 수치만 보여줍니다. 전투의 카드 자세히에서 적별 결과를, 보상의 효과 / 덱과 비교에서 획득 후 구성을 확인하세요.",14,TEAL)
 	paragraph(v,"1. 마을에서 출발하고 축복 하나를 고릅니다. 지도에서 연결된 지점을 선택하세요.\n\n2. 매 턴 에너지 3, 손패 5장. 카드 비용은 왼쪽 위 숫자입니다. 공격 카드를 누른 뒤 적을 클릭하세요. 방어·회복 카드는 즉시 사용됩니다.\n\n3. 턴 종료 시 예고된 적 행동이 실행됩니다. 방어는 다음 내 턴 시작에 초기화되고, 버린 카드는 뽑기 더미가 비면 다시 섞입니다. 소멸은 이번 전투에서 제외됩니다.\n\n4. 중독은 적은 행동 전, 플레이어는 모든 적 행동 후 발동하며 1 감소합니다. 약화는 공격 피해 −25%, 취약은 받는 피해 +50%. 힘은 전투 동안 유지됩니다. 방어 파괴는 현재 방어를 없앱니다.\n\n5. 전투 보상과 상점으로 덱을 성장시키세요. 장비는 무기·방어구 하나씩, 각인은 카드 1개 / 장비 2개까지입니다.\n\n6. 숲과 폐성에서 각각 6지점을 지나 왕을 쓰러뜨리세요. 사망·귀환 시 원정 물품은 사라지고 잔불과 마을 해금은 남습니다.\n\n마우스로 조작합니다. 카드가 많으면 가로 스크롤할 수 있습니다. 모든 행동 뒤 자동 저장됩니다.",15,PAPER)
 	paragraph(v,"1.2 전술 확장 · 출발 화면에서 시작 전술 3개 중 하나를 선택한 뒤 축복을 받습니다. 전술마다 12장 덱과 이익·대가가 다릅니다. 전투 후에는 카드 3장 중 1장 또는 무작위 재정비 2개 중 1개를 고릅니다. 카드 제거의 체력 5는 카드를 확정할 때 지불하며 취소하면 보상으로 돌아갑니다. 모닥불의 정찰은 회복·강화 대신 다음 전투 첫 턴 카드 +1장과 방어 +5를 준비합니다. 준비는 첫 턴 카드 +2장 / 방어 +12까지 누적되고 다음 전투에서 한 번 소비됩니다.",14,GOLD)
 
-	paragraph(v,"확장 규칙 · 출혈은 공격 카드 사용 / 공격 행동 직전에 중첩만큼 체력을 잃고 1 감소합니다. 가시는 회피되지 않은 공격마다 공격자에게 방어 무시 피해를 반사합니다. 회피는 다음 공격을 막고 1 감소하며 최대 3입니다. 정화는 독·출혈·약화·취약을 지웁니다.\n환경은 막마다 고정되고, 지도에 표시된 징조와 적의 특성은 원정 효과에서 확인할 수 있습니다. 유물 2개를 모으면 조합 효과가 발동하며 계약은 이번 원정 동안 유지됩니다. 재의 왕은 턴 시작에 체력이 절반 이하이면 1회 각성합니다.\nv1.3.0 · 창 테두리를 드래그해 크기를 바꿀 수 있습니다.",14,TEAL)
+	paragraph(v,"확장 규칙 · 출혈은 공격 카드 사용 / 공격 행동 직전에 중첩만큼 체력을 잃고 1 감소합니다. 가시는 회피되지 않은 공격마다 공격자에게 방어 무시 피해를 반사합니다. 회피는 다음 공격을 막고 1 감소하며 최대 3입니다. 정화는 독·출혈·약화·취약을 지웁니다.\n환경은 막마다 고정되고, 지도에 표시된 징조와 적의 특성은 원정 효과에서 확인할 수 있습니다. 유물 2개를 모으면 조합 효과가 발동하며 계약은 이번 원정 동안 유지됩니다. 재의 왕은 턴 시작에 체력이 절반 이하이면 1회 각성합니다.\nv1.4.0 · 창 테두리를 드래그해 크기를 바꿀 수 있습니다.",14,TEAL)
 
 func show_variants():
 	var v = modal("이번 원정의 효과")
@@ -920,15 +1009,31 @@ func gear_description(gear: Dictionary) -> String:
 	if gear.is_empty(): return "없음"
 	return session.content.gear_description(gear)
 
-func show_inventory():
+func show_inventory(view: String = "deck"):
 	var v = modal("기억과 유산")
 	var run = session.state.run
+	var tabs = HBoxContainer.new()
+	v.add_child(tabs)
+	for item in [{"id":"deck","name":"덱 관리"},{"id":"gear","name":"장비"},{"id":"relics","name":"유물·조합"}]:
+		tabs.add_child(button(item.name,func(): show_inventory(item.id),view == item.id))
+	if view == "deck":
+		add_browser(v,run.deck)
+		return
 	var scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(scroll)
 	var contents = VBoxContainer.new()
 	contents.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(contents)
+	if view == "relics":
+		paragraph(contents,"유물  /  " + ("없음" if run.relics.is_empty() else "\n".join(run.relics.map(func(r): return r.name+" · "+r.description))),14,TEAL)
+		if run.get("rules_version",1) >= 2:
+			var owned = run.relics.map(func(r): return r.id)
+			for synergy in session.content.data.synergies:
+				var count = synergy.requires.filter(func(id): return id in owned).size()
+				var required = synergy.requires.map(func(id): return session.content.get_item("relics",id).name)
+				paragraph(contents,("발동 " if count == 2 else "준비 ")+synergy.name+" (%d/2) · " % count+" + ".join(required)+"\n"+synergy.description,13,GOLD if count == 2 else MUTED)
+		return
 	for slot in ["weapon","armor"]:
 		var gear = run.equipment[slot]
 		paragraph(contents,("무기" if slot == "weapon" else "방어구") + "  /  " + (gear.name if not gear.is_empty() else "미착용") + "\n" + gear_description(gear),15,PAPER)
@@ -936,14 +1041,3 @@ func show_inventory():
 		var gear = run.pending_gear
 		paragraph(contents,"새 장비  /  " + gear.name + "\n" + gear_description(gear),15,GOLD)
 		contents.add_child(button("새 장비 비교 / 착용",show_gear_compare))
-	paragraph(contents,"유물  /  " + ("없음" if run.relics.is_empty() else "\n".join(run.relics.map(func(r): return r.name+" · "+r.description))),14,TEAL)
-	if run.get("rules_version",1) >= 2:
-		var owned = run.relics.map(func(r): return r.id)
-		for synergy in session.content.data.synergies:
-			var count = synergy.requires.filter(func(id): return id in owned).size()
-			var required = synergy.requires.map(func(id): return session.content.get_item("relics",id).name)
-			paragraph(contents,("발동 " if count == 2 else "준비 ")+synergy.name+" (%d/2) · " % count+" + ".join(required)+"\n"+synergy.description,13,GOLD if count == 2 else MUTED)
-	var grid = GridContainer.new()
-	grid.columns = 4
-	contents.add_child(grid)
-	for card in run.deck: grid.add_child(card_view(card,180))

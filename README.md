@@ -5,15 +5,15 @@
 
 ## 실행
 
-**[Windows 설치 파일 다운로드 (.exe)](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest/download/EmberOath-Setup.exe)** · [설치 없이 실행하는 ZIP](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest/download/EmberOath-1.3.0-windows-x64.zip)
+**[Windows 설치 파일 다운로드 (.exe)](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest/download/EmberOath-Setup.exe)** · [설치 없이 실행하는 ZIP](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest/download/EmberOath-1.4.0-windows-x64.zip)
 
-배포 버전: **[잔불의 서약 1.3.0](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/tag/ember-oath-v1.3.0)**. 현재 저장소는 비공개이므로 다운로드하려면 GitHub 로그인과 저장소 접근 권한이 필요합니다. 로컬 빌드 결과는 `dist/EmberOath-Setup.exe`와 `dist/EmberOath-1.3.0-windows-x64.zip`에 있습니다.
+배포 버전: **[잔불의 서약 1.4.0](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/tag/ember-oath-v1.4.0)**. 현재 저장소는 비공개이므로 다운로드하려면 GitHub 로그인과 저장소 접근 권한이 필요합니다. 로컬 빌드 결과는 `dist/EmberOath-Setup.exe`와 `dist/EmberOath-1.4.0-windows-x64.zip`에 있습니다.
 
 설치 파일을 내려받아 실행하고 **설치**를 누르면 현재 사용자 계정에 설치되며 시작 메뉴와 선택한 바탕화면 바로가기가 생깁니다. 링크 클릭만으로 설치가 자동 실행되지는 않습니다. 제거는 Windows의 설치된 앱에서 할 수 있고 저장 데이터는 유지합니다. ZIP은 압축을 풀고 **EmberOath/EmberOath.exe**를 실행하세요. 개발 도구를 설치할 필요가 없습니다.
 
 ### 릴리스 갱신
 
-같은 버전의 배포본을 다시 빌드하려면 **Actions → Publish Ember Oath release → Run workflow**를 실행하세요. 검사를 통과하면 `ember-oath-v1.3.0` 릴리스의 설치 EXE·ZIP·체크섬·기획서 PDF를 갱신하고 최신 릴리스로 지정합니다. README 버튼은 GitHub의 `releases/latest/download/파일명` 주소로 해당 설치 파일을 직접 내려받습니다.
+같은 버전의 배포본을 다시 빌드하려면 **Actions → Publish Ember Oath release → Run workflow**를 실행하세요. 검사를 통과하면 `ember-oath-v1.4.0` 릴리스의 설치 EXE·ZIP·체크섬·기획서 PDF를 갱신하고 최신 릴리스로 지정합니다. README 버튼은 GitHub의 `releases/latest/download/파일명` 주소로 해당 설치 파일을 직접 내려받습니다.
 
 직접 다운로드 주소 형식은 [GitHub 공식 안내](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases)를 따릅니다.
 
@@ -25,6 +25,16 @@
 - 출발 시 전술 후보 3개 중 하나와 축복을 고릅니다. 전투 후 카드 3개 중 하나 또는 재정비 2개 중 하나를 선택하거나 건너뜁니다. **덱 / 장비 / 유물**에서 새 장비를 착용합니다.
 - 사망·승리·귀환 시 원정 물품을 잃고, 방문과 의뢰에 따른 잔불을 한 번 받습니다. 마을 NPC 세 명에게서 카드·축복·시장 기능을 해금합니다.
 - 왕을 쓰러뜨리면 이야기가 끝납니다. 이후 새 시드로 다시 출발할 수 있습니다.
+
+## 1.4 덱 관리와 결과 비교
+
+- **카드 탐색**: 이름·효과·각인 검색, 공격·방어·상태·회복·드로우·소멸·강화 분류와 이름·비용·강화 정렬을 지원합니다. 덱과 모든 카드 더미에서 사용합니다.
+- **덱 요약**: 평균 비용·비용별 장수·강화·소멸 수와 공격·방어·상태 구성을 보여줍니다. 덱·장비·유물 조합을 나누어 엽니다.
+- **강화·제거 확인**: 카드를 고르고 설명을 확인한 뒤 확정합니다. 강화는 보장되는 수치만 미리 보여주고 무작위 각인을 미리 굴리지 않습니다. 정렬 후에도 원래 카드에 적용합니다.
+- **전투 카드 상세**: 여러 적의 예상 피해·상태·반사·잔여 체력을 비교하고, 전투 체력 막대에도 예상치를 표시합니다.
+- **보상 비교**: 같은 기술의 현재 강화·각인과 획득 후 덱 장수·평균 비용·구성 변화를 확인하고 상세 화면에서 획득합니다.
+
+[덱 관리 설명](docs/덱관리.md) · [덱 검색](docs/screenshots/deck-browser.png) · [강화 미리 보기](docs/screenshots/upgrade-preview.png) · [적별 결과 비교](docs/screenshots/combat-card-comparison.png)
 
 ## 1.3 전투 연출과 UI/UX
 
@@ -117,6 +127,7 @@ npm run docs
 | `game/core/dice.gd` | 명시적 정수 PRNG, 지도·보상·전투·AI 난수 분리 |
 | `game/ui/` | 한국어 화면, 대상 선택, 도트 포즈 연출, 합성 효과음 |
 | `game/ui/combat_presenter.gd`, `battle_fx.gd` | 읽기 전용 결과 미리 보기, 순차 이펙트와 숫자 표시 |
+| `game/ui/card_browser.gd`, `card_browser_model.gd` | 검색·분류·정렬·덱 요약, 원래 위치를 보존하는 카드 선택 |
 
 기존 다빈치 코드 구현은 Git 커밋 `2046b7c` 이전 이력에 보존되어 있습니다.
 

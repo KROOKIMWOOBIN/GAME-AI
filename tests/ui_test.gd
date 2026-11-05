@@ -2,6 +2,7 @@ extends SceneTree
 const Main = preload("res://game/ui/main.gd")
 const Session = preload("res://game/core/session.gd")
 const Driver = preload("res://tests/driver.gd")
+const CardBrowser = preload("res://game/ui/card_browser.gd")
 var ui
 var failures: Array = []
 var clicks = 0
@@ -89,6 +90,14 @@ func all_buttons(node, result: Array):
 	if node is Button: result.append(node)
 	for child in node.get_children(): all_buttons(child,result)
 
+func browser_node(node = null):
+	if node == null: node = ui
+	if node is CardBrowser: return node
+	for child in node.get_children():
+		var found = browser_node(child)
+		if found != null: return found
+	return null
+
 func run():
 	root.size = Vector2i(1280,720)
 	ui = Main.new()
@@ -165,7 +174,13 @@ func run():
 				ui.hovered_enemy = enemy.uid
 				ui.update_preview()
 				check(ui.preview_label.text.contains(enemy.name),"target prediction names the hovered enemy")
+				check(ui.prediction_bars[enemy.uid].visible,"hover prediction shows remaining health on target")
 				await screenshot("target-preview")
+				var snapshot = ui.session.state.run.rng.duplicate()
+				await click_button(find_button("카드 자세히"))
+				check(ui.overlay != null and ui.session.state.run.rng == snapshot,"combat card comparison is read-only")
+				await screenshot("combat-card-details")
+				await press_key(KEY_ESCAPE)
 				var energy = ui.session.state.run.combat.energy
 				await click_button(b,false)
 				check(ui.busy and find_button("턴 종료   →").disabled,"combat controls lock during presentation")
@@ -209,6 +224,16 @@ func run():
 	check(ui.session.state.phase == "reward","first battle reaches alternative reward")
 	ui.render()
 	await screenshot("salvage-reward")
+	var original_session = ui.session
+	ui.session = Session.new(original_session.state.duplicate(true))
+	ui.render()
+	await click_button(find_button("효과 / 덱과 비교"))
+	await screenshot("reward-card-comparison")
+	var before_count = ui.session.state.run.deck.size()
+	await click_button(find_button("이 카드 획득"))
+	check(ui.session.state.run.deck.size() == before_count+1 and ui.session.state.phase == "map","reward comparison confirms exactly one card")
+	ui.session = original_session
+	ui.render()
 	var loot_deck_size = ui.session.state.run.deck.size()
 	var salvage_index = 0
 	for i in range(ui.session.state.run.reward.alternatives.size()):
@@ -234,11 +259,31 @@ func run():
 				await click_button(b)
 				break
 		var deck_buttons: Array = []
+		var browser = browser_node()
+		var old_deck = ui.session.state.run.deck.duplicate(true)
+		var desired = old_deck.size()-1
+		browser.search.text = old_deck[desired].name
+		browser.search.text_changed.emit(browser.search.text)
+		browser.ordering.select(2)
+		browser.ordering.item_selected.emit(2)
+		await settle_frames()
 		all_buttons(ui.base,deck_buttons)
 		for b in deck_buttons:
-			if b.tooltip_text.begins_with(ui.session.state.run.deck[0].name):
+			if b.get_meta("browser_index",-1) == desired:
 				await click_button(b)
 				break
+		check(ui.session.state.run.deck == old_deck and browser.selected_index == desired,"sorted choice inspects original card without applying it")
+		await screenshot("deck-search-choice")
+		var remove_choice = ui.session.state.run.choice.mode == "remove"
+		root.size = Vector2i(800,450)
+		await settle_frames(4)
+		check(browser.confirm_button.get_global_rect().end.y <= ui.size.y,"filtered choice confirmation stays visible at minimum window size")
+		await screenshot("deck-choice-small")
+		root.size = Vector2i(1280,720)
+		await click_button(find_button("제거 확정" if remove_choice else "강화 확정"))
+		if remove_choice:
+			old_deck.remove_at(desired)
+			check(ui.session.state.run.deck == old_deck,"confirm removes exactly the filtered original card")
 	check(ui.session.state.phase == "map" and ui.session.state.run.metrics.salvages == 1 and ui.session.state.run.deck.size() <= loot_deck_size,"alternative reward completes once without adding a card")
 	# The remaining route uses the same production commands to visit every screen.
 	var seen = {}
@@ -264,6 +309,25 @@ func run():
 			await screenshot(phase)
 			seen[phase] = true
 			if phase == "rest":
+				ui.session = Session.new(s.state.duplicate(true))
+				ui.render()
+				await click_button(find_button("연마 · 카드 한 장 강화"))
+				var browser = browser_node()
+				var desired = -1
+				for i in range(ui.session.state.run.deck.size()):
+					if not ui.session.state.run.deck[i].upgraded:
+						desired = i
+						break
+				var cards: Array = []
+				all_buttons(ui.base,cards)
+				for b in cards:
+					if b.get_meta("browser_index",-1) == desired:
+						await click_button(b)
+						break
+				check(browser.detail.text.contains("강화 보장 효과"),"upgrade choice shows guaranteed improvements before confirming")
+				await screenshot("upgrade-preview")
+				await click_button(find_button("강화 확정"))
+				check(ui.session.state.run.deck[desired].upgraded,"upgrade inspection confirms the chosen original card")
 				ui.session = Session.new(s.state.duplicate(true))
 				ui.render()
 				await click_button(find_button("정찰 · 다음 전투 첫 턴 카드 +1장 / 시작 방어 +5"))
@@ -311,6 +375,10 @@ func run():
 			check(ui.active_stage.frames[pose*8+column].bounds[3]*ui.active_stage.actor_scale(column,1.6) <= ui.active_stage.size.y-19.9,"all actor poses fit the compact battle scene")
 	await press_key(KEY_4)
 	check(ui.selected == 3,"number shortcut selects matching attack card")
+	await click_button(find_button("카드 자세히"))
+	await screenshot("combat-card-comparison")
+	await click_button(find_button("이 카드 선택"))
+	check(ui.selected == 3,"detail view selects a card without toggling it off")
 	await press_key(KEY_ESCAPE)
 	check(ui.selected == -1,"Escape cancels target selection")
 	var targets: Array = []
@@ -334,8 +402,24 @@ func run():
 			break
 	check(s.events.any(func(e): return e.get("target",-1) == 2 and e.type in ["hit","evade"]),"third enemy receives the selected card")
 	await click_button(find_button("덱 / 장비 / 유물"))
+	var inventory_browser = browser_node()
+	var unchanged = JSON.stringify(s.state.run.rng)
+	inventory_browser.search.text = "방어"
+	inventory_browser.search.text_changed.emit("방어")
+	inventory_browser.category.select(2)
+	inventory_browser.category.item_selected.emit(2)
+	check(inventory_browser.visible_indices.all(func(i): return s.content.describe(s.state.run.deck[i]).contains("방어")),"inventory supports Korean search")
+	await screenshot("deck-browser")
+	check(JSON.stringify(s.state.run.rng) == unchanged,"inventory search preserves RNG")
+	var before_serial = s.state.serial
+	inventory_browser.search.grab_focus()
+	await press_key(KEY_1)
+	await press_key(KEY_SPACE)
+	check(s.state.serial == before_serial,"typing in a modal cannot activate combat shortcuts")
+	await click_button(find_button("유물·조합"))
 	await screenshot("relic-synergies")
 	check(ui.overlay != null,"relic set inventory opens")
+	await click_button(find_button("장비"))
 	await click_button(find_button("새 장비 비교 / 착용"))
 	await screenshot("equipment-compare")
 	check(find_button("새 장비 착용 (같은 슬롯 교체)").disabled,"equipment comparison cannot equip during combat")

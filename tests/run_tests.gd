@@ -10,6 +10,7 @@ const Driver = preload("res://tests/driver.gd")
 const Expansion = preload("res://tests/expansion_tests.gd")
 const Choices = preload("res://tests/choice_tests.gd")
 const Presentation = preload("res://tests/presentation_tests.gd")
+const Browser = preload("res://tests/browser_tests.gd")
 var passed = 0
 var failures: Array = []
 var groups: Array = []
@@ -224,6 +225,10 @@ func run():
 	passed += presentation.passed
 	failures.append_array(presentation.failures)
 	groups.append("400 read-only card previews, actual outcome equality, blocked-hit metadata, fatal recoil and status explanations")
+	var browser = Browser.new().run()
+	passed += browser.passed
+	failures.append_array(browser.failures)
+	groups.append("100 seeded decks: search, filters, numeric sorting, stable selection indices, cost curves and guaranteed upgrade previews")
 	var runs: Array = []
 	for seed_value in range(1,101):
 		var result = Driver.simulate(seed_value)

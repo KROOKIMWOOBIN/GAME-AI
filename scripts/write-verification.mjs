@@ -53,6 +53,7 @@ const doc = `# 《잔불의 서약》 검증 기록
 | 확장 | 250개 시드의 환경·징조·정예 특성, 출혈·회피·가시·관통·정화, 보스 각성, 위험 보상과 계약 중복 거부 |
 | 전술·재정비 | 500개 시드의 전술 전환·의뢰 배정과 모든 경로 열거 비교, 재정비 5종·200개 후보 쌍, 카드 선택 중 저장·취소·체력 비용·중복 거부·정찰 상한과 1회 소비 |
 | 미리 보기·표시 | 400개 카드/상태 조합의 전투·난수 불변과 실제 결과 일치, 반사·출혈 사망 경고, 방어 흡수 메타데이터, 더미 순서 숨김·원본 불변, 합성 효과음 9종 PCM 검사 |
+| 덱 탐색·확정 | 100개 무작위 덱의 검색·다중어·효과 분류·비용 정렬·평균/비용 분포·원래 카드 위치 보존, 모든 카드 강화 보장 효과와 원본/난수 불변 |
 | 호환 | 1.0.0·1.1.0 태그 소스로 생성한 실제 전투·보상 저장, 강화 각 30개·1.1 장비 120개·상점 품목·가격·난수 상태 일치 |
 | 저장 | 전투 중 상태, 손패·의도·난수와 제시된 보상 복원, 같은 입력 후 동일 상태 |
 | 복구 | 체크섬이 손상된 본 저장을 검증된 백업으로 복구하고 다시 저장 |
@@ -75,6 +76,7 @@ Godot의 Windows 네이티브 창에서 **마우스 이벤트 ${ui.clicks}회**�
 - [전술 선택](screenshots/starting-styles.png), [재정비 후보](screenshots/salvage-reward.png), [제거 대상 선택](screenshots/salvage-card-choice.png). 긴 의뢰를 표시하는 사이드바는 스크롤해 작은 창에서도 하단 안내를 유지한다.
 - [타격 연출](screenshots/impact-effects.png), [예상 결과](screenshots/target-preview.png), [전투 기록](screenshots/combat-log.png), [더미](screenshots/draw-pile.png), [장비 비교](screenshots/equipment-compare.png), [보상 장비 착용](screenshots/equipment-reward-compare.png), [설정](screenshots/settings.png).
 - [연출 도중 크기 변경](screenshots/effect-resize.png): 이펙트가 장면의 새 위치를 따라가는지, 연출 중 행동 입력이 거부되는지, 연출이 끝나기 전에 결과·손패·난수·화면 세대가 저장되어 있는지 확인했다. 빠른 연출과 움직임 줄이기 설정의 저장·적용·복귀도 검사했다.
+- [덱 검색·분류](screenshots/deck-browser.png), [정렬 후 제거 확정](screenshots/deck-search-choice.png), [최소 창의 확정 버튼](screenshots/deck-choice-small.png), [강화 보장 효과](screenshots/upgrade-preview.png), [적별 비교](screenshots/combat-card-comparison.png), [보상과 덱 비교](screenshots/reward-card-comparison.png). 원래 카드에만 강화·제거가 적용되는지, 보상 상세에서 카드가 한 번만 추가되는지, 검색 중 전투 단축키가 실행되지 않는지 확인했다.
 
 창 테두리의 크기 조절과 최대화를 활성화했다. 최소 크기는 800×450이며 가로·세로 비율에 맞춰 UI를 확장한다. 위 창 크기 모두에서 턴 종료 버튼과 상태 안내가 뷰포트 안에 있음을 검사했다. 배포 EXE에서는 Win32 크기 조절 테두리 스타일과 실제 창 크기 변경도 확인했다. 네이티브 창의 스타일과 크기 변경 검사이며, OS 커서를 이용한 장시간 수동 드래그 측정은 아니다.
 
