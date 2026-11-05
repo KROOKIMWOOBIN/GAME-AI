@@ -3,13 +3,26 @@ const Dice = preload("res://game/core/dice.gd")
 const Content = preload("res://game/core/content.gd")
 const Combat = preload("res://game/core/combat_engine.gd")
 const Expedition = preload("res://game/core/expedition.gd")
+const Variants = preload("res://game/core/variants.gd")
 var content = Content.new()
+var variants = Variants.new(content)
 var state: Dictionary
 var message = "불이 꺼진 세계에도, 약속은 남아 있다."
 var events: Array = []
 
 func _init(saved: Dictionary = {}):
 	state = saved if not saved.is_empty() else {"version":1, "phase":"town", "meta":{"embers":0,"unlocks":[],"runs":0,"victories":0,"settled":[]}, "run":{}, "serial":0, "mute":false}
+	if not state.run.is_empty() and not state.run.has("rules_version"):
+		state.run.rules_version = 1
+	if not state.run.is_empty():
+		if not state.run.has("pacts"): state.run.pacts = []
+		if not state.run.has("risk_clears"): state.run.risk_clears = 0
+		if not state.run.get("combat",{}).is_empty():
+			if not state.run.combat.has("environment"): state.run.combat.environment = {}
+			if not state.run.combat.has("omen"): state.run.combat.omen = {}
+
+func pool(group: String) -> Array:
+	return content.data[group].filter(func(item): return item.get("introduced",1) <= state.run.get("rules_version",1))
 
 func stream(kind: String):
 	var rng = Dice.new()
@@ -98,6 +111,11 @@ func new_run(seed_value: int) -> void:
 	streams.map = map_rng.state
 	state.meta.runs += 1
 	state.run = {"id":"%s:%s" % [seed_value,state.meta.runs], "seed":seed_value,"rng":streams,"map":run_map,"act":0,"depth":0,"lane":0,"hp":82,"max_hp":82,"gold":65,"deck":[],"equipment":{"weapon":{},"armor":{}},"relics":[],"kills":0,"cards_gained":0,"bosses":0,"visited":0,"reward":{},"combat":{},"settled":false,"elapsed":0.0,"blessing_bonus":{},"quest":rng.pick([{"id":"hunt","name":"어둠의 사냥꾼","text":"적 3마리 처치","goal":3,"reward":5},{"id":"collect","name":"잃어버린 기술","text":"보상 카드 2장 획득","goal":2,"reward":5},{"id":"warden","name":"숲 너머로","text":"숲의 수문장 처치","goal":1,"reward":6}]).duplicate()}
+	state.run.rules_version = 2
+	state.run.pacts = []
+	state.run.risk_clears = 0
+	state.run.weather = variants.decorate(run_map,map_rng)
+	state.run.rng.map = map_rng.state
 	var reward_rng = stream("reward")
 	for i in range(5): state.run.deck.append(content.card("strike", reward_rng))
 	for i in range(5): state.run.deck.append(content.card("guard", reward_rng))
@@ -139,7 +157,7 @@ func enter_node(lane: int) -> void:
 	match node.kind:
 		"combat", "elite", "boss": start_combat(node)
 		"event":
-			run.event = rng.pick(content.data.events).duplicate(true)
+			run.event = rng.pick(pool("events")).duplicate(true)
 			state.phase = "event"
 		"rest": state.phase = "rest"
 		"shop":
@@ -149,6 +167,9 @@ func enter_node(lane: int) -> void:
 
 func bonuses() -> Dictionary:
 	var result = state.run.blessing_bonus.duplicate()
+	if state.run.get("rules_version",1) >= 2:
+		var extra = variants.combat_bonuses(state.run)
+		for key in extra: result[key] = result.get(key,0)+extra[key]
 	for relic in state.run.relics:
 		for key in relic.bonus:
 			result[key] = result.get(key, 0) + relic.bonus[key]
@@ -168,12 +189,16 @@ func start_combat(node: Dictionary) -> void:
 	var run = state.run
 	var rng = stream("combat")
 	var encounter_rng = Dice.new(node.seed)
+	var expanded = run.get("rules_version",1) >= 2
+	var omen = variants.omen(node)
 	var ids: Array
 	if node.kind == "boss": ids = ["warden"] if run.act == 0 else ["king"]
 	elif node.kind == "elite": ids = [encounter_rng.pick(["warden", "inquisitor"])]
 	else:
 		ids = [encounter_rng.pick(["wolf", "husk", "wisp"] if run.act == 0 else ["knight", "husk", "wisp"])]
 		if run.depth > 0 or run.act > 0: ids.append(encounter_rng.pick(["wolf", "wisp"]))
+	if expanded and omen.id == "swarm" and node.kind != "boss" and ids.size() < 3:
+		ids.append(encounter_rng.pick(["wolf","wisp","husk"]))
 	var enemies: Array = []
 	for i in range(ids.size()):
 		var enemy = content.get_item("enemies", ids[i])
@@ -187,9 +212,21 @@ func start_combat(node: Dictionary) -> void:
 			enemy.max_hp += encounter_rng.between(-8, 12)
 			enemy.hp = enemy.max_hp
 			enemy.power += encounter_rng.between(-1, 2)
+		if expanded:
+			if omen.id == "swarm":
+				enemy.max_hp = maxi(12,roundi(enemy.max_hp*0.72))
+				enemy.hp = enemy.max_hp
+				enemy.power = maxi(3,roundi(enemy.power*0.72))
+			for key in omen.enemy: enemy[key] = enemy.get(key,0)+omen.enemy[key]
+			if node.kind != "boss" and (node.kind == "elite" or encounter_rng.between(0,99) < 35):
+				variants.add_trait(enemy,encounter_rng)
+			if enemy.get("boss",false): enemy.phase_rules = true
 		enemies.append(enemy)
 	var hero = {"uid":-1,"hp":run.hp,"max_hp":run.max_hp,"block":0,"strength":0}
 	run.combat = Combat.create(hero, run.deck, enemies, rng, bonuses())
+	if expanded:
+		run.combat.environment = variants.weather(run).duplicate(true)
+		run.combat.omen = omen.duplicate(true)
 	var engine = Combat.new(run.combat, rng)
 	events = engine.apply({"type":"start"}).events
 	run.hp = run.combat.hero.hp
@@ -198,17 +235,18 @@ func start_combat(node: Dictionary) -> void:
 	message = "카드를 고른 뒤 적을 클릭하세요. 적의 의도는 이번 턴 동안 유지됩니다."
 
 func reward_cards(rng) -> Array:
-	var pool = content.data.cards.filter(func(c): return c.rarity != "기본" and (c.rarity != "전설" or "cards" in state.meta.unlocks))
-	rng.shuffle(pool)
-	return [content.card(pool[0].id, rng, true),content.card(pool[1].id, rng, true),content.card(pool[2].id, rng, true)]
+	var candidates = pool("cards").filter(func(c): return c.rarity != "기본" and (c.rarity != "전설" or "cards" in state.meta.unlocks))
+	rng.shuffle(candidates)
+	var rules = state.run.get("rules_version",1)
+	return [content.card(candidates[0].id, rng, true,rules),content.card(candidates[1].id, rng, true,rules),content.card(candidates[2].id, rng, true,rules)]
 
 func grant_relic(rng) -> String:
 	var owned = state.run.relics.map(func(r): return r.id)
-	var pool = content.data.relics.filter(func(r): return not r.id in owned)
-	if pool.is_empty():
+	var candidates = pool("relics").filter(func(r): return not r.id in owned)
+	if candidates.is_empty():
 		state.run.gold += 30
 		return "중복 유물 대신 30골드"
-	var relic = rng.pick(pool).duplicate(true)
+	var relic = rng.pick(candidates).duplicate(true)
 	state.run.relics.append(relic)
 	return relic.name
 
@@ -218,11 +256,17 @@ func win_combat() -> void:
 	if run.node_kind == "boss": run.bosses += 1
 	var rng = stream("reward")
 	var gold = rng.between(20, 32) + int(bonuses().get("gold", 0))
+	var omen = variants.omen(run.map[run.act][run.depth][run.lane])
+	if run.get("rules_version",1) >= 2:
+		gold += omen.gold + variants.weather(run).get("effects",{}).get("gold",0)
+		if omen.id in ["ambush","cursed","swarm","forged"]: run.risk_clears += 1
+	gold = maxi(5,gold)
 	if run.node_kind in ["elite", "boss"]: gold += 20
 	run.gold += gold
 	var extras: Array = []
-	if run.node_kind in ["elite", "boss"]:
+	if run.node_kind in ["elite", "boss"] or omen.get("relic",false):
 		extras.append(grant_relic(rng))
+	if run.node_kind in ["elite", "boss"] or omen.get("equipment",false):
 		var gear = content.equipment(rng.pick(content.data.equipment).id, rng)
 		run.pending_gear = gear
 		extras.append("장비 발견: " + gear.name + " (보상에서 착용 가능)")
@@ -249,6 +293,9 @@ func choose_event(index: int) -> bool:
 	var choices = state.run.event.choices
 	if index < 0 or index >= choices.size(): return false
 	var choice = choices[index]
+	if choice.kind == "pact" and state.run.get("pacts",[]).any(func(p): return p.id == choice.id):
+		message = "이 계약은 이미 맺었습니다."
+		return false
 	if state.run.gold < choice.get("cost", 0):
 		message = "골드가 부족합니다."
 		return false
@@ -272,6 +319,25 @@ func choose_event(index: int) -> bool:
 			state.run.deck.append(gained)
 			state.run.cards_gained += 1
 			feedback = "카드 획득: " + gained.name
+		"named_card":
+			var gained = content.card(choice.id,rng,true)
+			state.run.deck.append(gained)
+			state.run.cards_gained += 1
+			feedback = "카드 획득: " + gained.name
+		"named_relic":
+			if state.run.relics.any(func(r): return r.id == choice.id):
+				state.run.gold += 30
+				feedback = "보유한 유물 대신 30골드"
+			else:
+				var relic = content.get_item("relics",choice.id)
+				state.run.relics.append(relic)
+				feedback = "유물 획득: " + relic.name
+		"pact":
+			var pact = content.get_item("pacts",choice.id)
+			state.run.pacts.append(pact)
+			state.run.max_hp = maxi(10,state.run.max_hp+pact.max_hp)
+			state.run.hp = mini(state.run.hp,state.run.max_hp)
+			feedback = pact.name + " · " + pact.description
 		"relic": feedback = "획득: " + grant_relic(rng)
 		"equipment":
 			var gear = content.equipment(rng.pick(content.data.equipment).id, rng)
@@ -301,7 +367,7 @@ func deck_choice(index: int) -> bool:
 		else:
 			if run.deck[index].upgraded: return false
 			var rng = stream("reward")
-			content.upgrade(run.deck[index], rng)
+			content.upgrade(run.deck[index], rng,run.get("rules_version",1))
 			finish_stream("reward", rng)
 	if choice.advance: advance()
 	else: state.phase = choice.back
@@ -310,7 +376,7 @@ func deck_choice(index: int) -> bool:
 func make_shop(rng) -> void:
 	var stock: Array = []
 	for card in reward_cards(rng): stock.append({"kind":"card","item":card,"price":rng.between(35,50),"sold":false})
-	stock.append({"kind":"relic","item":rng.pick(content.data.relics).duplicate(true),"price":75,"sold":false})
+	stock.append({"kind":"relic","item":rng.pick(pool("relics")).duplicate(true),"price":75,"sold":false})
 	stock.append({"kind":"equipment","item":content.equipment(rng.pick(content.data.equipment).id, rng),"price":60,"sold":false})
 	stock.append({"kind":"remove","item":{"name":"기억 지우기"},"price":40,"sold":false})
 	stock.append({"kind":"upgrade","item":{"name":"기술 연마"},"price":45,"sold":false})
@@ -319,6 +385,7 @@ func make_shop(rng) -> void:
 	stock[discount].discount = true
 	if "market" in state.meta.unlocks:
 		for product in stock: product.price = maxi(1, int(product.price * 0.9))
+	for product in stock: product.price = maxi(1,ceili(product.price*variants.shop_percent(state.run)/100.0))
 	state.run.shop = stock
 
 func buy(index: int) -> bool:
@@ -351,7 +418,7 @@ func settle(outcome: String) -> void:
 	var run = state.run
 	if run.get("settled", false) or run.id in state.meta.settled: return
 	var quest_done = Expedition.quest_progress(run) >= run.quest.goal
-	var payout = run.visited + run.bosses * 5 + (run.quest.reward if quest_done else 0) + (12 if outcome == "victory" else 0)
+	var payout = run.visited + run.bosses * 5 + run.get("risk_clears",0)*2 + (run.quest.reward if quest_done else 0) + (12 if outcome == "victory" else 0)
 	state.meta.embers += payout
 	state.meta.settled.append(run.id)
 	if outcome == "victory": state.meta.victories += 1

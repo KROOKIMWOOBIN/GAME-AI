@@ -13,12 +13,15 @@ static func combat_command(battle: Dictionary) -> Dictionary:
 	var best_score = -100.0
 	var incoming = 0
 	for enemy in battle.enemies:
-		if enemy.hp > 0 and enemy.intent.kind in ["attack", "crush"]: incoming += enemy.intent.value
+		if enemy.hp > 0 and enemy.intent.kind in ["attack", "crush","venom","rend"]: incoming += enemy.intent.value
 	for i in range(battle.hand.size()):
 		var card = battle.hand[i]
 		if card.cost > battle.energy: continue
 		var e = card.effects
-		var score = float(e.get("attack",0)) + float(e.get("all_attack",0))*battle.enemies.filter(func(x): return x.hp > 0).size()
+		var score = float(e.get("attack",0)) + float(e.get("pierce",0))*1.2 + float(e.get("all_attack",0))*battle.enemies.filter(func(x): return x.hp > 0).size()
+		score += e.get("bleed",0)*2.5 + e.get("thorns",0)*5.0
+		score += e.get("evade",0)*maxi(3,incoming-battle.hero.block)
+		if e.has("cleanse"): score += battle.hero.get("poison",0)*2+battle.hero.get("bleed",0)*2+battle.hero.get("weak",0)*3
 		score += e.get("poison",0)*3.0 + e.get("strength",0)*6.0 + e.get("draw",0)*4.0 + e.get("energy",0)*8.0
 		score += mini(e.get("heal",0),battle.hero.max_hp-battle.hero.hp)*1.7
 		score += mini(e.get("block",0),maxi(0,incoming-battle.hero.block))*1.2
@@ -61,10 +64,12 @@ static func next_command(session) -> Dictionary:
 				if not run.deck[i].upgraded and (idx < 0 or run.deck[i].effects.get("attack",0) > run.deck[idx].effects.get("attack",0)): idx = i
 			return {"type":"choose_card","index":idx}
 		"event":
-			var best = 0
+			var best = -1
 			for i in range(run.event.choices.size()):
 				var choice = run.event.choices[i]
 				if choice.get("cost",0) > run.gold: continue
+				if choice.kind == "pact" and run.get("pacts",[]).any(func(p): return p.id == choice.id): continue
+				if best < 0: best = i
 				if choice.kind == "heal" and run.hp < run.max_hp-10: best = i
 				elif run.event.choices[best].get("cost",0) > run.gold: best = i
 			return {"type":"event","index":best}
@@ -93,4 +98,4 @@ static func simulate(seed_value: int, unlocks: Array = []) -> Dictionary:
 		if not s.apply(cmd): break
 		if not s.state.run.get("pending_gear",{}).is_empty() and s.state.phase != "combat": s.equip_pending()
 		actions += 1
-	return {"seed":seed_value,"phase":s.state.phase,"outcome":s.state.run.get("result",{}).get("outcome","stalled"),"actions":actions,"turns":turns,"combats":combats,"visited":s.state.run.visited,"hp":s.state.run.hp}
+	return {"seed":seed_value,"phase":s.state.phase,"outcome":s.state.run.get("result",{}).get("outcome","stalled"),"actions":actions,"turns":turns,"combats":combats,"visited":s.state.run.visited,"hp":s.state.run.hp,"weather":s.state.run.get("weather",[]).map(func(w): return w.id),"risk_clears":s.state.run.get("risk_clears",0)}

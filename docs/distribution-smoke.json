@@ -1,12 +1,15 @@
 {
-  "cards": 24,
+  "cards": 32,
   "engine": "4.7.2-stable (official)",
-  "fingerprint": "27604f467b10221bfa6a2ac6f54a23d9abf7c0cf72545920a90cde363cb9f19d",
+  "fingerprint": "710d28fed2e0654691d3e741e0de01723e0f34a4b0e4e7a3d5b600284e8d1fa5",
+  "game_version": "1.1.0",
   "ok": true,
   "phase": "combat",
   "resumed": false,
   "save_dir": "C:/Users/User/AppData/Roaming/Godot/app_userdata/잔불의 서약",
+  "synergies": 5,
   "turn": 2,
+  "weather": 6,
   "restart_verified": true,
   "native_resize_verified": true
 }

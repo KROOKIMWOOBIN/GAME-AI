@@ -7,6 +7,7 @@ const Expedition = preload("res://game/core/expedition.gd")
 const Session = preload("res://game/core/session.gd")
 const Save = preload("res://game/core/save_store.gd")
 const Driver = preload("res://tests/driver.gd")
+const Expansion = preload("res://tests/expansion_tests.gd")
 var passed = 0
 var failures: Array = []
 var groups: Array = []
@@ -76,7 +77,7 @@ func rules():
 	groups.append("combat rules")
 
 func generation():
-	check(content.data.cards.size() == 24 and content.data.enemies.size() == 7 and content.data.events.size() == 12 and content.data.relics.size() == 10 and content.data.equipment.size() == 6,"content counts")
+	check(content.data.cards.size() == 32 and content.data.enemies.size() == 7 and content.data.events.size() == 18 and content.data.relics.size() == 16 and content.data.equipment.size() == 6,"content counts")
 	for seed_value in range(1,501):
 		var rng = Dice.new(seed_value)
 		var map = Expedition.generate(rng)
@@ -106,7 +107,7 @@ func generation():
 		for def in content.data.equipment:
 			var gear = content.equipment(def.id,rng)
 			check(gear.value >= roundi(def.base*0.8) and gear.value <= roundi(def.base*1.2) and gear.affixes.size() <= 2,"gear range %d/%s" % [seed_value,gear.id])
-	groups.append("500 seeded maps, 12000 card variants, 3000 equipment rolls")
+	groups.append("500 seeded maps, 16000 card variants, 3000 equipment rolls")
 
 func minimum_combats(act: Array, depth: int, lane: int) -> int:
 	var node = act[depth][lane]
@@ -209,6 +210,10 @@ func run():
 	generation()
 	saves_and_rewards()
 	ai()
+	var expansion = Expansion.new().run()
+	passed += expansion.passed
+	failures.append_array(expansion.failures)
+	groups.append("variant rules, 250 decorated maps, relic sets, pacts and genuine v1 save compatibility")
 	var runs: Array = []
 	for seed_value in range(1,101):
 		var result = Driver.simulate(seed_value)

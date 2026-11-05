@@ -1,6 +1,7 @@
 param()
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
+$version = (Get-Content -LiteralPath (Join-Path $projectRoot 'game/data/version.json') -Raw | ConvertFrom-Json).version
 $testRoot = [IO.Path]::GetFullPath((Join-Path $projectRoot 'artifacts/설치 검사 공백'))
 if (-not $testRoot.StartsWith($projectRoot + [IO.Path]::DirectorySeparatorChar)) { throw 'Test installation path is outside workspace' }
 $registryKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\EmberOath'
@@ -18,6 +19,7 @@ try {
     $installed = $true
     $gamePath = Join-Path $testRoot 'EmberOath.exe'
     if (-not (Test-Path -LiteralPath $gamePath) -or -not (Test-Path -LiteralPath $registryKey)) { throw 'Files or uninstall registration missing' }
+    if ((Get-ItemProperty -LiteralPath $registryKey).DisplayVersion -ne $version) { throw 'Installer registered the wrong version' }
     $programsPath = [Environment]::GetFolderPath('Programs')
     if (-not (Test-Path -LiteralPath (Join-Path $programsPath '잔불의 서약/잔불의 서약.lnk'))) { throw 'Start menu shortcut missing' }
     $resultPath = Join-Path $projectRoot 'artifacts/installer-smoke.json'

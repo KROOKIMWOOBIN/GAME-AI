@@ -3,6 +3,12 @@ var data: Dictionary
 
 func _init():
 	data = normalize(JSON.parse_string(FileAccess.get_file_as_string("res://game/data/content.json")))
+	var extra = normalize(JSON.parse_string(FileAccess.get_file_as_string("res://game/data/expansion.json")))
+	for group in extra:
+		if group in ["cards","relics","events"]:
+			for item in extra[group]: item.introduced = 2
+		if data.has(group): data[group].append_array(extra[group])
+		else: data[group] = extra[group]
 
 static func normalize(value, key: String = ""):
 	if value is Dictionary:
@@ -21,50 +27,57 @@ func get_item(group: String, id: String) -> Dictionary:
 			return item.duplicate(true)
 	return {}
 
-func card(id: String, dice, random_option: bool = false) -> Dictionary:
+func card(id: String, dice, random_option: bool = false, rules_version: int = 2) -> Dictionary:
 	var c = get_item("cards", id)
 	c.upgraded = false
 	c.affix = ""
 	if random_option and dice.between(0, 3) == 0:
-		add_affix(c, dice)
+		add_affix(c, dice,rules_version)
 	return c
 
-func add_affix(c: Dictionary, dice) -> void:
+func add_affix(c: Dictionary, dice, rules_version: int = 2) -> void:
 	if c.get("affix", "") != "":
 		return
 	var options = ["ward"]
-	if c.effects.has("attack") or c.effects.has("all_attack"):
+	if c.effects.has("attack") or c.effects.has("all_attack") or c.effects.has("pierce"):
 		options.append("keen")
+	if rules_version >= 2 and c.target == "enemy" and (c.effects.has("attack") or c.effects.has("pierce")):
+		options.append("cruel")
+	if rules_version >= 2 and c.effects.has("block"):
+		options.append("barbed")
 	if not c.effects.has("draw") and not c.effects.has("energy"):
 		options.append("mending")
 	c.affix = dice.pick(options)
 	match c.affix:
 		"ward": c.effects.block = c.effects.get("block", 0) + 2
 		"keen":
-			var key = "attack" if c.effects.has("attack") else "all_attack"
+			var key = "attack" if c.effects.has("attack") else ("pierce" if c.effects.has("pierce") else "all_attack")
 			c.effects[key] += 2
 		"mending": c.effects.heal = c.effects.get("heal", 0) + 1
+		"cruel": c.effects.bleed = c.effects.get("bleed", 0) + 1
+		"barbed": c.effects.thorns = c.effects.get("thorns", 0) + 1
 
-func upgrade(c: Dictionary, dice) -> void:
+func upgrade(c: Dictionary, dice, rules_version: int = 2) -> void:
 	if c.get("upgraded", false):
 		return
 	c.upgraded = true
 	for key in c.effects:
-		if key in ["attack", "all_attack", "block", "heal"]:
+		if key in ["attack", "all_attack", "pierce", "block", "heal"]:
 			c.effects[key] += 3
-		elif key in ["poison", "strength"]:
+		elif key in ["poison", "strength", "bleed", "thorns"]:
 			c.effects[key] += 1
-	add_affix(c, dice)
+	add_affix(c, dice,rules_version)
 
 func describe(c: Dictionary) -> String:
 	var terms = {"attack":"피해 %d", "all_attack":"모든 적에게 피해 %d", "block":"방어 %d", "draw":"카드 %d장 뽑기", "energy":"에너지 +%d", "heal":"체력 %d 회복", "poison":"중독 %d", "weak":"약화 %d턴", "vulnerable":"취약 %d턴", "strength":"힘 +%d"}
+	terms.merge({"pierce":"방어 관통 피해 %d","bleed":"출혈 %d","evade":"회피 %d회 (최대 3)","thorns":"가시 +%d","cleanse":"해로운 상태 모두 제거"})
 	var lines: Array = []
 	for key in c.effects:
-		lines.append(terms[key] % c.effects[key])
+		lines.append(terms[key] % c.effects[key] if key != "cleanse" else terms[key])
 	if c.get("exhaust", false):
 		lines.append("소멸")
 	if c.get("affix", "") != "":
-		lines.append("각인: " + {"ward":"수호", "keen":"예리", "mending":"재생"}[c.affix])
+		lines.append("각인: " + {"ward":"수호", "keen":"예리", "mending":"재생","cruel":"잔혹","barbed":"가시"}[c.affix])
 	return "\n".join(lines)
 
 func equipment(id: String, dice) -> Dictionary:

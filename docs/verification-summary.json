@@ -1,16 +1,17 @@
 {
-  "generated_at": "2026-11-05T05:26:52.264Z",
+  "generated_at": "2026-11-05T06:07:50.887Z",
   "engine": "4.7.2-stable (official)",
+  "version": "1.1.0",
   "checks": {
-    "passed": 16646,
+    "passed": 24254,
     "failed": 0
   },
   "ui": {
-    "clicks": 9,
+    "clicks": 15,
     "display": "Windows",
     "failures": [],
     "renderer": "NVIDIA GeForce GTX 1660 SUPER",
-    "route_actions": 152,
+    "route_actions": 177,
     "screenshots": [
       "town",
       "help",
@@ -19,16 +20,19 @@
       "combat",
       "combat-hit",
       "enemy-action",
+      "run-effects",
       "blessing",
       "map",
       "combat",
       "reward",
       "event",
-      "rest",
       "deck_choice",
+      "rest",
       "shop",
       "victory",
       "death",
+      "swarm",
+      "relic-synergies",
       "combat-small",
       "resize-1100x820",
       "resize-1440x700",
@@ -38,58 +42,64 @@
   },
   "expeditions": {
     "outcomes": {
-      "victory": 97,
-      "death": 3
+      "victory": 91,
+      "death": 9
     },
-    "winning_mean_turns": 28.46,
-    "winning_mean_actions": 145.43
+    "winning_mean_turns": 29.93,
+    "winning_mean_actions": 151.33
   },
   "ai": {
-    "duels_per_policy": 400,
-    "note": "same encounter seed and deterministic player policy; AI RNG is isolated from card shuffle RNG",
+    "duels_per_policy": 800,
+    "note": "same encounter seed and deterministic player policy; AI RNG is isolated from card shuffle RNG; four baseline and four expanded profiles",
+    "profiles": 8,
     "totals": {
       "random": {
-        "enemy_wins": 10,
-        "hero_hp": 22999,
-        "turns": 2696
+        "enemy_wins": 12,
+        "hero_hp": 47435,
+        "timeouts": 0,
+        "turns": 5098
       },
       "scored": {
-        "enemy_wins": 49,
-        "hero_hp": 20145,
-        "turns": 2513
+        "enemy_wins": 70,
+        "hero_hp": 42040,
+        "timeouts": 0,
+        "turns": 4813
       }
     }
   },
   "distribution": {
-    "cards": 24,
+    "cards": 32,
     "engine": "4.7.2-stable (official)",
-    "fingerprint": "27604f467b10221bfa6a2ac6f54a23d9abf7c0cf72545920a90cde363cb9f19d",
+    "fingerprint": "710d28fed2e0654691d3e741e0de01723e0f34a4b0e4e7a3d5b600284e8d1fa5",
+    "game_version": "1.1.0",
     "ok": true,
     "phase": "combat",
     "resumed": false,
     "save_dir": "C:/Users/User/AppData/Roaming/Godot/app_userdata/잔불의 서약",
+    "synergies": 5,
     "turn": 2,
+    "weather": 6,
     "restart_verified": true,
     "native_resize_verified": true
   },
   "installer": {
+    "uninstall": true,
     "start_menu": true,
-    "ok": true,
     "play": true,
     "test_path": "D:\\2026-ai-project\\artifacts\\설치 검사 공백",
-    "install": true,
-    "uninstall": true,
-    "existing_save_preserved": true
+    "existing_save_preserved": true,
+    "ok": true,
+    "install": true
   },
   "setup": {
     "name": "EmberOath-Setup.exe",
-    "bytes": 44367305,
-    "sha256": "85434e0bd71d27766789d9bd5eb132becfb599534456e8363814a727e243d318"
+    "bytes": 44383168,
+    "sha256": "7ff4c8a9c418aa94d26016034ecf468033046a465058ce52c2dcceb02c9f2300"
   },
   "zip": {
-    "name": "EmberOath-1.0.0-windows-x64.zip",
-    "bytes": 56418965,
-    "sha256": "0c6f2472d6db9087638998818f86268e3eb6b3c9dbfeaa15432f6352cdd66098"
+    "name": "EmberOath-1.1.0-windows-x64.zip",
+    "bytes": 56434801,
+    "sha256": "46d32c2e76cb137520e1587168e8334cf6c6ab6a6f70cf37124ca94af0ea7532"
   },
   "limitations": [
     "No timed human playtest; 20–30 minutes is a target, not a measured result.",

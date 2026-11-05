@@ -1,6 +1,7 @@
 param([switch]$SkipTests)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
+$version = (Get-Content -LiteralPath (Join-Path $projectRoot 'game/data/version.json') -Raw | ConvertFrom-Json).version
 Push-Location $projectRoot
 try {
     & (Join-Path $PSScriptRoot 'setup-godot.ps1')
@@ -20,10 +21,11 @@ try {
     Copy-Item -LiteralPath (Join-Path $projectRoot 'game/assets/GODOT-LICENSE.txt') -Destination $outputPath
     Copy-Item -LiteralPath (Join-Path $projectRoot 'game/assets/GODOT-COPYRIGHT.txt') -Destination $outputPath
     Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/플레이 안내.txt') -Destination $outputPath
-    $archivePath = Join-Path $projectRoot 'dist/EmberOath-1.0.0-windows-x64.zip'
+    $archiveName = "EmberOath-$version-windows-x64.zip"
+    $archivePath = Join-Path $projectRoot "dist/$archiveName"
     Compress-Archive -Path $outputPath -DestinationPath $archivePath -Force
     $hash = (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
-    "$hash  EmberOath-1.0.0-windows-x64.zip" | Set-Content -LiteralPath (Join-Path $projectRoot 'dist/SHA256SUMS.txt') -Encoding ascii
+    "$hash  $archiveName" | Set-Content -LiteralPath (Join-Path $projectRoot 'dist/SHA256SUMS.txt') -Encoding ascii
     & (Join-Path $PSScriptRoot 'package-installer.ps1')
     Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/기획서.pdf') -Destination (Join-Path $projectRoot 'dist/EmberOath-Proposal-ko.pdf')
     Write-Output "Ready: $archivePath"

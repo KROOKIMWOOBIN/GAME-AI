@@ -4,25 +4,28 @@ import crypto from 'node:crypto';
 
 const root = path.resolve(import.meta.dirname, '..');
 const readJSON = async name => JSON.parse((await fs.readFile(path.join(root, name), 'utf8')).replace(/^\uFEFF/, ''));
+const version = await readJSON('game/data/version.json');
+const zipName = `EmberOath-${version.version}-windows-x64.zip`;
 const tests = await readJSON('artifacts/tests.json');
 const ui = await readJSON('artifacts/ui-tests.json');
 const ai = await readJSON('artifacts/ai-benchmark.json');
 const distribution = await readJSON('docs/distribution-smoke.json');
 const installer = await readJSON('docs/installer-smoke.json');
 const setup = await fs.readFile(path.join(root, 'dist/EmberOath-Setup.exe'));
-const zip = await fs.readFile(path.join(root, 'dist/EmberOath-1.0.0-windows-x64.zip'));
+const zip = await fs.readFile(path.join(root, 'dist', zipName));
 const outcomes = {};
 for (const run of tests.runs) outcomes[run.outcome] = (outcomes[run.outcome] ?? 0) + 1;
 const wins = tests.runs.filter(r => r.outcome === 'victory');
 const mean = key => (wins.reduce((sum, r) => sum + r[key], 0) / wins.length).toFixed(2);
 const totals = ai.totals;
+const duels = ai.duels_per_policy;
 const summary = {
-  generated_at: new Date().toISOString(), engine: tests.engine,
+  generated_at: new Date().toISOString(), engine: tests.engine, version: version.version,
   checks: { passed: tests.passed, failed: tests.failed }, ui,
   expeditions: { outcomes, winning_mean_turns: Number(mean('turns')), winning_mean_actions: Number(mean('actions')) },
   ai, distribution, installer,
   setup: { name: 'EmberOath-Setup.exe', bytes: setup.length, sha256: crypto.createHash('sha256').update(setup).digest('hex') },
-  zip: { name: 'EmberOath-1.0.0-windows-x64.zip', bytes: zip.length, sha256: crypto.createHash('sha256').update(zip).digest('hex') },
+  zip: { name: zipName, bytes: zip.length, sha256: crypto.createHash('sha256').update(zip).digest('hex') },
   limitations: ['No timed human playtest; 20–30 minutes is a target, not a measured result.', 'Remote CI and publication status are recorded separately in GitHub Actions and Releases.', 'Windows 10 and non-NVIDIA hardware were not tested.']
 };
 await fs.writeFile(path.join(root, 'docs/verification-summary.json'), JSON.stringify(summary, null, 2) + '\n');
@@ -34,7 +37,7 @@ const doc = `# 《잔불의 서약》 검증 기록
 
 **규칙 ${tests.passed.toLocaleString('en-US')}개 통과, ${tests.failed}개 실패. 실제 창 검사 ${ui.failures.length}개 실패.** 아래 결과는 자동 검사와 실제 Windows 창의 자동 입력 결과다. 사람을 대상으로 한 20~30분 플레이 시간 측정은 수행하지 않았다.
 
-[기계 판독 요약](verification-summary.json) · [전체 규칙 결과와 100개 원정](rules-test-results.json) · [AI 800전 원시 CSV](ai-benchmark.csv) · [배포 실행 결과](distribution-smoke.json) · [설치·제거 결과](installer-smoke.json)
+[기계 판독 요약](verification-summary.json) · [전체 규칙 결과와 100개 원정](rules-test-results.json) · [AI ${duels*2}전 원시 CSV](ai-benchmark.csv) · [배포 실행 결과](distribution-smoke.json) · [설치·제거 결과](installer-smoke.json)
 
 ## 규칙·생성·저장
 
@@ -43,7 +46,9 @@ const doc = `# 《잔불의 서약》 검증 기록
 | 전투 | 비용 부족·잘못된 대상 거부, 에너지와 드로우, 재섞기·소멸, 약화·취약·중독, 승패·사망 이후 입력 차단 |
 | 무한 행동 | 에너지·드로우 결합 카드는 소멸, 손패 10·에너지 8·사용 카드 30 상한, 강화 중복 불가 |
 | 생성 | 500개 지도에서 모든 연결의 보스 도달, 휴식 선택 가능, 같은 시드 재현, 의뢰 목표를 충족할 전투·보상 기회 |
-| 옵션 | 12,000개 카드 생성·강화 조합의 호환성·고정성, 3,000개 장비의 반올림 범위·옵션 수 |
+| 옵션 | 16,000개 카드 생성·강화 조합의 호환성·고정성, 3,000개 장비의 반올림 범위·옵션 수 |
+| 확장 | 250개 시드의 환경·징조·정예 특성, 출혈·회피·가시·관통·정화, 보스 각성, 위험 보상과 계약 중복 거부 |
+| 호환 | 1.0.0 태그 소스로 생성한 전투·보상 저장 복원, 강화 30조합의 수치·각인·난수 상태 일치 |
 | 저장 | 전투 중 상태, 손패·의도·난수와 제시된 보상 복원, 같은 입력 후 동일 상태 |
 | 복구 | 체크섬이 손상된 본 저장을 검증된 백업으로 복구하고 다시 저장 |
 | 지급 | 오래된 화면 세대의 보상 입력 거부, 귀환 정산과 재시작 후 중복 지급 차단, 물품 소멸, 해금 중복 결제 차단 |
@@ -61,18 +66,20 @@ Godot의 Windows 네이티브 창에서 **마우스 이벤트 ${ui.clicks}회**�
 - [공격·피격](screenshots/combat-hit.png), [적 공격](screenshots/enemy-action.png), [상점](screenshots/shop.png), [보상](screenshots/reward.png).
 - [보스 승리](screenshots/victory.png), [사망](screenshots/death.png), [작은 창](screenshots/combat-small.png).
 - [1100×820](screenshots/resize-1100x820.png), [1440×700](screenshots/resize-1440x700.png), [800×450](screenshots/resize-800x450.png), [1000×1000](screenshots/resize-1000x1000.png).
+- [적 3마리](screenshots/swarm.png), [원정 효과](screenshots/run-effects.png), [유물 조합](screenshots/relic-synergies.png). 세 번째 적 대상 선택과 대상 영역 비중첩도 검사했다.
 
 창 테두리의 크기 조절과 최대화를 활성화했다. 최소 크기는 800×450이며 가로·세로 비율에 맞춰 UI를 확장한다. 위 창 크기 모두에서 턴 종료 버튼과 상태 안내가 뷰포트 안에 있음을 검사했다. 배포 EXE에서는 Win32 크기 조절 테두리 스타일과 실제 창 크기 변경도 확인했다. 네이티브 창의 스타일과 크기 변경 검사이며, OS 커서를 이용한 장시간 수동 드래그 측정은 아니다.
 
 ## AI 비교
 
-네 만남 × 100개 시드 × 두 정책, 총 800전. 같은 시작 시드·덱과 결정적인 플레이어 정책을 사용했다. AI 난수는 재섞기에서 분리되어 정책에 따른 난수 소비 차이가 카드 순서를 바꾸지 않는다.
+기본 4종과 환경·특성·새 카드 조합 4종 × 100개 시드 × 두 정책, 총 ${duels*2}전. 같은 시작 시드·덱과 결정적인 플레이어 정책을 사용했다. AI 난수는 재섞기에서 분리되어 정책에 따른 난수 소비 차이가 카드 순서를 바꾸지 않는다.
 
-| 지표 (정책당 400전) | 점수 AI | 무작위 합법 행동 AI |
+| 지표 (정책당 ${duels}전) | 점수 AI | 무작위 합법 행동 AI |
 | --- | --- | --- |
-| 적 승리 | ${totals.scored.enemy_wins} / 400 (${(totals.scored.enemy_wins / 4).toFixed(2)}%) | ${totals.random.enemy_wins} / 400 (${(totals.random.enemy_wins / 4).toFixed(2)}%) |
-| 플레이어 평균 남은 체력 | ${(totals.scored.hero_hp / 400).toFixed(2)} | ${(totals.random.hero_hp / 400).toFixed(2)} |
-| 평균 전투 턴 | ${(totals.scored.turns / 400).toFixed(2)} | ${(totals.random.turns / 400).toFixed(2)} |
+| 적 승리 | ${totals.scored.enemy_wins} / ${duels} (${(totals.scored.enemy_wins / duels*100).toFixed(2)}%) | ${totals.random.enemy_wins} / ${duels} (${(totals.random.enemy_wins / duels*100).toFixed(2)}%) |
+| 플레이어 평균 남은 체력 | ${(totals.scored.hero_hp / duels).toFixed(2)} | ${(totals.random.hero_hp / duels).toFixed(2)} |
+| 평균 전투 턴 | ${(totals.scored.turns / duels).toFixed(2)} | ${(totals.random.turns / duels).toFixed(2)} |
+| 80턴 제한 도달 | ${totals.scored.timeouts ?? 0} | ${totals.random.timeouts ?? 0} |
 
 이 자동 정책에서는 점수 AI가 더 많은 승리를 얻고 플레이어 체력을 더 소모시켰다. 특정 덱·정책·만남의 결과이며, 모든 사람에게 더 강하다는 결론은 내리지 않는다. 원시 CSV에는 결정 명령 수와 실행 시간도 남긴다.
 
@@ -80,7 +87,7 @@ Godot의 Windows 네이티브 창에서 **마우스 이벤트 ${ui.clicks}회**�
 
 시드 1~100의 동일 자동 플레이: **승리 ${outcomes.victory ?? 0}, 사망 ${outcomes.death ?? 0}, 중단 ${outcomes.stalled ?? 0}**. 완료 원정 평균 ${mean('turns')}회 턴 종료, ${mean('actions')}개 상태 명령이다. 플레이 정책은 회복·중독·힘과 장비를 우선하는 비교적 강한 자동 정책이므로 이 승률을 초보자 승률로 해석하지 않는다.
 
-초기 원정이 너무 짧아 일반 적과 보스 체력을 조정했다. 평균 약 28턴에서 턴당 30~45초와 경로·보상 판단 약 5분을 가정하면 대략 19~27분이다. 이는 시간 추정이며 실제 사람의 플레이 시간을 측정한 값이 아니다. **20~30분 목표의 최종 확인과 난이도 조정에는 별도 사람 플레이테스트가 남아 있다.**
+턴당 30~45초와 경로·보상 판단 약 5분을 가정하면 현재 평균 턴 수에서 대략 ${(Number(mean('turns'))*0.5+5).toFixed(0)}~${(Number(mean('turns'))*0.75+5).toFixed(0)}분이다. 이는 시간 추정이며 실제 사람의 플레이 시간을 측정한 값이 아니다. **20~30분 목표의 최종 확인과 난이도 조정에는 별도 사람 플레이테스트가 남아 있다.**
 
 ## Windows 배포
 

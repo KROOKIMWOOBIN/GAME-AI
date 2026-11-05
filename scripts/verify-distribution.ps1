@@ -1,9 +1,10 @@
 param([switch]$CheckWindow)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
+$contentVersion = Get-Content -LiteralPath (Join-Path $projectRoot 'game/data/version.json') -Raw | ConvertFrom-Json
 $smokeRoot = Join-Path $projectRoot 'artifacts/배포 검사 공백'
 New-Item -ItemType Directory -Force $smokeRoot | Out-Null
-Expand-Archive -LiteralPath (Join-Path $projectRoot 'dist/EmberOath-1.0.0-windows-x64.zip') -DestinationPath $smokeRoot -Force
+Expand-Archive -LiteralPath (Join-Path $projectRoot "dist/EmberOath-$($contentVersion.version)-windows-x64.zip") -DestinationPath $smokeRoot -Force
 $exePath = Join-Path $smokeRoot 'EmberOath/EmberOath.exe'
 $resultPath = Join-Path $smokeRoot 'smoke.json'
 $stdoutPath = Join-Path $smokeRoot 'stdout.txt'
@@ -15,7 +16,7 @@ try {
     if (-not $proc.WaitForExit(30000)) { $proc.Kill(); throw 'Portable smoke timed out' }
     if ($proc.ExitCode -ne 0) { throw "Portable smoke exit $($proc.ExitCode)" }
     $result = Get-Content -LiteralPath $resultPath -Raw | ConvertFrom-Json
-    if (-not $result.ok -or $result.cards -ne 24 -or $result.phase -ne 'combat') { throw 'Portable smoke failed' }
+    if (-not $result.ok -or $result.cards -ne $contentVersion.card_count -or $result.game_version -ne $contentVersion.version -or $result.phase -ne 'combat') { throw 'Portable smoke failed' }
     if ((Get-Content -LiteralPath $stderrPath -Raw) -match '(SCRIPT ERROR|ERROR:)') { throw 'Runtime errors in exported game' }
     $resumePath = Join-Path $smokeRoot 'resume.json'
     $resumeProcess = Start-Process -FilePath $exePath -ArgumentList @('--headless','--','--save-file','user://portable-smoke.json','--smoke-test',('"'+$resumePath+'"'),'--resume-probe') -WindowStyle Hidden -PassThru -RedirectStandardError (Join-Path $smokeRoot 'resume-stderr.txt')

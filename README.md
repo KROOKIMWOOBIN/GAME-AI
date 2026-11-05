@@ -2,20 +2,18 @@
 
 마을에서 출발해 숲과 폐성을 탐험하는 한국어 오프라인 덱 빌딩 로그라이트 RPG입니다. 적은 최근 행동에 반응하며, 다음 행동을 미리 보여줍니다. 외부 AI API·계정·인터넷 연결 없이 실행합니다.
 
-![잿골 마을](docs/screenshots/town.png)
-![전투](docs/screenshots/combat.png)
 
 ## 실행
 
-**[Windows 설치 파일 다운로드 (.exe)](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest/download/EmberOath-Setup.exe)** · [설치 없이 실행하는 ZIP](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest/download/EmberOath-1.0.0-windows-x64.zip)
+**[Windows 설치 파일 다운로드 (.exe)](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest/download/EmberOath-Setup.exe)** · [설치 없이 실행하는 ZIP](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest/download/EmberOath-1.1.0-windows-x64.zip)
 
-배포 버전: **[잔불의 서약 1.0.0](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/tag/ember-oath-v1.0.0)**. 현재 저장소는 비공개이므로 다운로드하려면 GitHub 로그인과 저장소 접근 권한이 필요합니다. 로컬 빌드 결과는 `dist/EmberOath-Setup.exe`와 `dist/EmberOath-1.0.0-windows-x64.zip`에 있습니다.
+배포 버전: **[잔불의 서약 1.1.0](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/tag/ember-oath-v1.1.0)**. 현재 저장소는 비공개이므로 다운로드하려면 GitHub 로그인과 저장소 접근 권한이 필요합니다. 로컬 빌드 결과는 `dist/EmberOath-Setup.exe`와 `dist/EmberOath-1.1.0-windows-x64.zip`에 있습니다.
 
 설치 파일을 내려받아 실행하고 **설치**를 누르면 현재 사용자 계정에 설치되며 시작 메뉴와 선택한 바탕화면 바로가기가 생깁니다. 링크 클릭만으로 설치가 자동 실행되지는 않습니다. 제거는 Windows의 설치된 앱에서 할 수 있고 저장 데이터는 유지합니다. ZIP은 압축을 풀고 **EmberOath/EmberOath.exe**를 실행하세요. 개발 도구를 설치할 필요가 없습니다.
 
 ### 릴리스 갱신
 
-같은 버전의 배포본을 다시 빌드하려면 **Actions → Publish Ember Oath release → Run workflow**를 실행하세요. 검사를 통과하면 `ember-oath-v1.0.0` 릴리스의 설치 EXE·ZIP·체크섬·기획서 PDF를 갱신하고 최신 릴리스로 지정합니다. README 버튼은 GitHub의 `releases/latest/download/파일명` 주소로 해당 설치 파일을 직접 내려받습니다.
+같은 버전의 배포본을 다시 빌드하려면 **Actions → Publish Ember Oath release → Run workflow**를 실행하세요. 검사를 통과하면 `ember-oath-v1.1.0` 릴리스의 설치 EXE·ZIP·체크섬·기획서 PDF를 갱신하고 최신 릴리스로 지정합니다. README 버튼은 GitHub의 `releases/latest/download/파일명` 주소로 해당 설치 파일을 직접 내려받습니다.
 
 직접 다운로드 주소 형식은 [GitHub 공식 안내](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases)를 따릅니다.
 
@@ -27,6 +25,21 @@
 - 보상 카드 3개 중 하나를 선택하거나 건너뜁니다. **덱 / 장비 / 유물**에서 새 장비를 착용합니다.
 - 사망·승리·귀환 시 원정 물품을 잃고, 방문과 의뢰에 따른 잔불을 한 번 받습니다. 마을 NPC 세 명에게서 카드·축복·시장 기능을 해금합니다.
 - 왕을 쓰러뜨리면 이야기가 끝납니다. 이후 새 시드로 다시 출발할 수 있습니다.
+
+## 1.1 변칙 원정 확장
+
+- **환경 6종**: 안개에서는 서로 회피를 얻고, 뇌우에서는 모두 체력을 잃습니다. 막마다 서로 다른 환경이 고정됩니다.
+- **경로 징조 7종**: 매복·군집·금단의 유적·강철 행렬에서 위험과 추가 보상을 미리 확인하고 선택합니다. 위험 경로 승리마다 정산 잔불 +2.
+- **적 특성 6종**: 철갑·독성·혈광·재생·잔영·불안정. 재의 왕은 다음 턴 시작에 체력이 절반 이하이면 한 번 각성합니다.
+- **유물 조합 5종**: 유물 두 개를 모으면 추가 효과가 발동합니다. 인벤토리에서 부족한 유물과 조합 설명을 확인합니다.
+- **계약 3종**과 이벤트 6종 추가. 최대 체력·첫 턴 약화·상점 가격을 대가로 원정 내 혜택을 받습니다.
+- 카드 **32종**, 유물 **16종**, 이벤트 **18종**. 출혈·회피·가시·관통·정화를 활용하는 카드 8종을 추가했습니다.
+- **1.0 저장 호환**: 마을 성장·손패·적 의도·제시된 보상을 유지합니다. 진행 중 원정의 카드 풀과 강화 각인도 기존 규칙으로 유지하고, 새 환경·징조는 다음 원정부터 적용합니다.
+
+[변칙 원정 설명](docs/확장내역.md) · [유물 조합 화면](docs/screenshots/relic-synergies.png) · [군집 전투](docs/screenshots/swarm.png)
+
+![잿골 마을](docs/screenshots/town.png)
+![전투](docs/screenshots/combat.png)
 
 ## 저장과 이어하기
 
@@ -63,7 +76,7 @@ $godotPath = '.\.tools\godot\Godot_v4.7.2-stable_win64_console.exe'
 .\scripts\verify-distribution.ps1 -CheckWindow
 .\scripts\verify-installer.ps1
 
-# 한글 5쪽 PDF 재생성 (게임 실행에는 불필요; Chrome/Edge 필요)
+# 한글 6쪽 PDF 재생성 (게임 실행에는 불필요; Chrome/Edge 필요)
 npm ci
 npm run docs
 ```
@@ -72,7 +85,9 @@ npm run docs
 
 | 파일 | 역할 |
 | --- | --- |
-| `game/data/content.json` | 카드 24, 일반 적 4·정예 2·보스 1, 유물 10, 장비 6, 이벤트 12 |
+| `game/data/content.json`, `expansion.json` | 카드 32, 적 7, 유물 16, 장비 6, 이벤트 18, 환경·징조·특성·계약·조합 |
+| `game/core/variants.gd` | 시드 고정 환경·징조, 적 특성, 유물 조합과 계약 |
+| `game/data/version.json` | 게임·설치 프로그램·배포 파일의 버전과 콘텐츠 수 |
 | `game/core/combat_engine.gd` | `apply(command)` 전투 상태 변경과 연출 이벤트 반환 |
 | `game/core/enemy_policy.gd` | `choose(observation, rng)` 공개 관측에 따른 행동 점수 |
 | `game/core/session.gd` | 마을·축복·지도·상점·보상·원정 정산 |

@@ -67,7 +67,7 @@ func smoke(args: PackedStringArray):
 	render()
 	await get_tree().process_frame
 	var output = FileAccess.open(result_path,FileAccess.WRITE)
-	output.store_string(JSON.stringify({"ok":ok,"engine":Engine.get_version_info().string,"phase":probe.state.phase,"turn":probe.state.run.combat.turn,"fingerprint":fingerprint,"resumed":"--resume-probe" in args,"save_dir":OS.get_user_data_dir(),"cards":probe.content.data.cards.size()}))
+	output.store_string(JSON.stringify({"ok":ok,"engine":Engine.get_version_info().string,"game_version":ProjectSettings.get_setting("application/config/version",""),"phase":probe.state.phase,"turn":probe.state.run.combat.turn,"fingerprint":fingerprint,"resumed":"--resume-probe" in args,"save_dir":OS.get_user_data_dir(),"cards":probe.content.data.cards.size(),"weather":probe.content.data.weather.size(),"synergies":probe.content.data.synergies.size()}))
 	output.close()
 	get_tree().quit(0 if ok else 1)
 
@@ -186,6 +186,8 @@ func render():
 	var chapter = "불씨가 머무는 곳  /  잿골 마을"
 	if not session.state.run.is_empty(): chapter = ("제1막  /  잊힌 숲" if session.state.run.act == 0 else "제2막  /  왕의 폐성") + "   ·   %d / 6" % mini(session.state.run.depth+1,6)
 	header.add_child(label(chapter,14,MUTED))
+	if not session.state.run.is_empty() and session.state.phase != "result":
+		header.add_child(button("원정 효과",show_variants))
 	header.add_child(button("도움말",show_help))
 	header.add_child(button("소리 " + ("끔" if session.state.mute else "켬"),action("mute")))
 	var line = HSeparator.new()
@@ -308,7 +310,9 @@ func town():
 
 func blessing():
 	heading("A SMALL MERCY","출발의 축복","이번 여정에 함께할 작은 불빛 하나를 고르세요.")
-	stage(240)
+	var climate = session.variants.weather(session.state.run)
+	if not climate.is_empty(): paragraph(main,"숲의 환경 · "+climate.name+" / "+climate.description,13,TEAL)
+	stage(210)
 	var row = HBoxContainer.new()
 	row.add_theme_constant_override("separation",14)
 	main.add_child(row)
@@ -324,7 +328,9 @@ func blessing():
 func map_screen():
 	var run = session.state.run
 	heading("THE JOURNEY", "잊힌 숲" if run.act == 0 else "왕의 폐성", "연결된 길에서 다음 목적지를 고르세요. 모닥불에서는 체력을 회복하거나 카드를 강화합니다.")
-	stage(155)
+	var climate = session.variants.weather(run)
+	if not climate.is_empty(): paragraph(main,climate.name+" · "+climate.description,13,TEAL)
+	stage(135)
 	var scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	main.add_child(scroll)
@@ -344,8 +350,14 @@ func map_screen():
 			var node = run.map[run.act][depth][lane]
 			var enabled = depth == run.depth and lane in Expedition.available(run)
 			var text_value = ("✓ " if node.visited else "") + marks[node.kind]+"  "+names[node.kind]
+			var omen = session.variants.omen(node)
+			if node.has("omen"): text_value += "\n"+omen.name
 			var b = button(text_value,action("node",{"lane":lane}),enabled,not enabled)
-			b.custom_minimum_size.y = 58
+			b.add_theme_font_size_override("font_size",12)
+			b.tooltip_text = omen.description if node.has("omen") else names[node.kind]
+			if omen.id in ["ambush","cursed","swarm","forged"]: b.tooltip_text += "\n돌파 시 정산 잔불 +2"
+			b.add_theme_color_override("font_disabled_color",MUTED)
+			b.custom_minimum_size.y = 68
 			column.add_child(b)
 			if depth < 5: column.add_child(label("→ " + "/".join(node.links.map(func(n): return str(int(n)+1))),10,MUTED))
 	paragraph(main,"숲 6지점 → 수문장 → 폐성 6지점 → 재의 왕   ·   다음 막 진입 시 체력 18 회복",12,TEAL)
@@ -362,20 +374,33 @@ func combat():
 	main.add_child(top)
 	top.add_child(label("TURN %02d" % battle.turn,16,GOLD))
 	var help_text = label("    카드를 선택한 뒤 대상을 클릭하세요" if selected >= 0 else "    적의 의도를 살피고 카드를 선택하세요",13,MUTED)
+	help_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	help_text.clip_text = true
 	top.add_child(help_text)
+	if not battle.environment.is_empty():
+		var climate = label(battle.environment.name+" · "+battle.omen.get("name",""),12,TEAL)
+		climate.tooltip_text = battle.environment.description+"\n"+battle.omen.get("description","")
+		top.add_child(climate)
 	var scene = stage(230)
 	# Enemy hit areas contain public status and locked intents.
 	for i in range(battle.enemies.size()):
 		var enemy = battle.enemies[i]
 		var target_button = Button.new()
+		target_button.clip_text = true
+		target_button.set_meta("enemy_uid",enemy.uid)
 		var title_text = enemy.name
 		if enemy.get("boss",false): title_text += " · " + {"fury":"격노","bulwark":"성채","plague":"역병"}[enemy.variant]
-		target_button.text = title_text+"  %d / %d\n" % [enemy.hp,enemy.max_hp] + (Policy.label(enemy.intent) if enemy.hp > 0 else "쓰러짐") + "\n방어 %d · 힘 %d" % [enemy.block,enemy.get("strength",0)] + status_text(enemy)
+		if enemy.has("trait"): title_text += " · "+enemy.trait.name
+		target_button.text = title_text+"\n체력 %d/%d · 방어 %d · 힘 %d\n" % [enemy.hp,enemy.max_hp,enemy.block,enemy.get("strength",0)] + (Policy.label(enemy.intent) if enemy.hp > 0 else "쓰러짐") + status_text(enemy)
+		target_button.tooltip_text = enemy.name+status_text(enemy)+"\n"+enemy.get("trait",{}).get("description","")
+		if enemy.get("phase_rules",false): target_button.tooltip_text += "\n턴 시작에 체력이 절반 이하이면 1회 각성: 힘 +2 (격노는 +3), 성채 방어 +8, 역병은 플레이어 중독 +2. 예고는 턴 중 바뀌지 않습니다."
 		target_button.position = Vector2(0,6)
-		target_button.set_anchor(SIDE_LEFT,0.43+i*0.25)
-		target_button.set_anchor(SIDE_RIGHT,0.68+i*0.25)
-		target_button.offset_bottom = 82
-		target_button.add_theme_font_size_override("font_size",13)
+		var center = Stage.enemy_x(i,battle.enemies.size())
+		var half_width = 0.1 if battle.enemies.size() == 3 else 0.135
+		target_button.set_anchor(SIDE_LEFT,center-half_width)
+		target_button.set_anchor(SIDE_RIGHT,center+half_width)
+		target_button.offset_bottom = 100
+		target_button.add_theme_font_size_override("font_size",11 if battle.enemies.size() == 3 else 12)
 		target_button.add_theme_stylebox_override("normal",box_style(Color(0.04,0.07,0.09,0.85),GOLD if selected >= 0 else Color("49605e")))
 		target_button.add_theme_stylebox_override("hover",box_style(Color("273c3d"),GOLD,2))
 		target_button.disabled = enemy.hp <= 0
@@ -383,6 +408,8 @@ func combat():
 			if selected >= 0: command({"type":"play","index":selected,"target":enemy.uid,"serial":session.state.serial}))
 		scene.add_child(target_button)
 	var hero_status = label("방어 %d  ·  힘 %d" % [battle.hero.block,battle.hero.get("strength",0)] + status_text(battle.hero),13,TEAL)
+	hero_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hero_status.set_anchor(SIDE_RIGHT,0.32)
 	hero_status.position = Vector2(12,12)
 	scene.add_child(hero_status)
 	var bar = HBoxContainer.new()
@@ -412,8 +439,9 @@ func combat():
 
 func status_text(actor: Dictionary) -> String:
 	var parts: Array = []
-	for key in ["poison","weak","vulnerable"]:
-		if actor.get(key,0) > 0: parts.append({"poison":"독","weak":"약화","vulnerable":"취약"}[key]+" %d" % actor[key])
+	for key in ["poison","weak","vulnerable","bleed","thorns","evade"]:
+		if actor.get(key,0) > 0: parts.append({"poison":"독","weak":"약화","vulnerable":"취약","bleed":"출혈","thorns":"가시","evade":"회피"}[key]+" %d" % actor[key])
+	if actor.get("awakened",false): parts.append("각성")
 	return "\n"+" · ".join(parts) if not parts.is_empty() else ""
 
 func card_view(card: Dictionary, width: int = 180, highlighted: bool = false) -> Button:
@@ -437,7 +465,7 @@ func card_view(card: Dictionary, width: int = 180, highlighted: bool = false) ->
 	var glyph = Glyph.new()
 	glyph.kind = card.icon
 	glyph.ink = TEAL if card.icon in ["shield","poison","eye"] else GOLD
-	glyph.custom_minimum_size = Vector2(width-20,58)
+	glyph.custom_minimum_size = Vector2(width-20,50 if width < 160 else 58)
 	glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(glyph)
 	var description = label(session.content.describe(card),12,PAPER)
@@ -468,7 +496,8 @@ func event_screen():
 	paragraph(main,encounter.text,19,PAPER)
 	for i in range(encounter.choices.size()):
 		var choice = encounter.choices[i]
-		main.add_child(button(choice.label,action("event",{"index":i}),false,session.state.run.gold < choice.get("cost",0)))
+		var duplicate = choice.kind == "pact" and session.state.run.get("pacts",[]).any(func(p): return p.id == choice.id)
+		main.add_child(button(choice.label,action("event",{"index":i}),false,duplicate or session.state.run.gold < choice.get("cost",0)))
 
 func rest_screen():
 	heading("BY THE FIRE", "잠시, 검을 내려놓고", "바람이 잦아들었다. 작은 불 옆에서 다음 발걸음을 준비한다.")
@@ -532,6 +561,7 @@ func result_screen():
 	paragraph(main,narrative,18,PAPER)
 	main.add_child(label("잔불 +%d   ·   방문 %d지점   ·   처치 %d마리" % [run.result.payout,run.visited,run.kills],20,GOLD))
 	paragraph(main,"의뢰 완료" if run.result.quest_done else "의뢰 미완료",14,TEAL)
+	if run.get("risk_clears",0) > 0: paragraph(main,"위험 경로 %d회 돌파 · 정산 잔불 +%d 포함" % [run.risk_clears,run.risk_clears*2],13,GOLD)
 	main.add_child(button("잿골 마을로   →",action("town"),true))
 
 func modal(title: String) -> VBoxContainer:
@@ -566,7 +596,40 @@ func close_modal():
 
 func show_help():
 	var v = modal("잔불을 지키는 법")
-	paragraph(v,"1. 마을에서 출발하고 축복 하나를 고릅니다. 지도에서 연결된 지점을 선택하세요.\n\n2. 매 턴 에너지 3, 손패 5장. 카드 비용은 왼쪽 위 숫자입니다. 공격 카드를 누른 뒤 적을 클릭하세요. 방어·회복 카드는 즉시 사용됩니다.\n\n3. 턴 종료 시 예고된 적 행동이 실행됩니다. 방어는 다음 내 턴 시작에 초기화되고, 버린 카드는 뽑기 더미가 비면 다시 섞입니다. 소멸은 이번 전투에서 제외됩니다.\n\n4. 중독은 자기 행동 종료 시 체력에 직접 피해를 주고 1 감소합니다. 약화는 공격 피해 −25%, 취약은 받는 피해 +50%. 힘은 전투 동안 유지됩니다. 방어 파괴는 현재 방어를 없앱니다.\n\n5. 전투 보상과 상점으로 덱을 성장시키세요. 장비는 무기·방어구 하나씩, 각인은 카드 1개 / 장비 2개까지입니다.\n\n6. 숲과 폐성에서 각각 6지점을 지나 왕을 쓰러뜨리세요. 사망·귀환 시 원정 물품은 사라지고 잔불과 마을 해금은 남습니다.\n\n마우스로 조작합니다. 카드가 많으면 가로 스크롤할 수 있습니다. 모든 행동 뒤 자동 저장됩니다.",15,PAPER)
+	var scroll = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(scroll)
+	var page = VBoxContainer.new()
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(page)
+	v = page
+	paragraph(v,"1. 마을에서 출발하고 축복 하나를 고릅니다. 지도에서 연결된 지점을 선택하세요.\n\n2. 매 턴 에너지 3, 손패 5장. 카드 비용은 왼쪽 위 숫자입니다. 공격 카드를 누른 뒤 적을 클릭하세요. 방어·회복 카드는 즉시 사용됩니다.\n\n3. 턴 종료 시 예고된 적 행동이 실행됩니다. 방어는 다음 내 턴 시작에 초기화되고, 버린 카드는 뽑기 더미가 비면 다시 섞입니다. 소멸은 이번 전투에서 제외됩니다.\n\n4. 중독은 적은 행동 전, 플레이어는 모든 적 행동 후 발동하며 1 감소합니다. 약화는 공격 피해 −25%, 취약은 받는 피해 +50%. 힘은 전투 동안 유지됩니다. 방어 파괴는 현재 방어를 없앱니다.\n\n5. 전투 보상과 상점으로 덱을 성장시키세요. 장비는 무기·방어구 하나씩, 각인은 카드 1개 / 장비 2개까지입니다.\n\n6. 숲과 폐성에서 각각 6지점을 지나 왕을 쓰러뜨리세요. 사망·귀환 시 원정 물품은 사라지고 잔불과 마을 해금은 남습니다.\n\n마우스로 조작합니다. 카드가 많으면 가로 스크롤할 수 있습니다. 모든 행동 뒤 자동 저장됩니다.",15,PAPER)
+
+	paragraph(v,"확장 규칙 · 출혈은 공격 카드 사용 / 공격 행동 직전에 중첩만큼 체력을 잃고 1 감소합니다. 가시는 회피되지 않은 공격마다 공격자에게 방어 무시 피해를 반사합니다. 회피는 다음 공격을 막고 1 감소하며 최대 3입니다. 정화는 독·출혈·약화·취약을 지웁니다.\n환경은 막마다 고정되고, 지도에 표시된 징조와 적의 특성은 원정 효과에서 확인할 수 있습니다. 유물 2개를 모으면 조합 효과가 발동하며 계약은 이번 원정 동안 유지됩니다. 재의 왕은 턴 시작에 체력이 절반 이하이면 1회 각성합니다.\nv1.1.0 · 창 테두리를 드래그해 크기를 바꿀 수 있습니다.",14,TEAL)
+
+func show_variants():
+	var v = modal("이번 원정의 효과")
+	var scroll = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(scroll)
+	var page = VBoxContainer.new()
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(page)
+	var run = session.state.run
+	var climate = session.variants.weather(run)
+	paragraph(page,"환경 · "+(climate.name+" / "+climate.description if not climate.is_empty() else "이전 버전 원정 · 기존 규칙으로 이어집니다."),17,TEAL)
+	if run.get("rules_version",1) >= 2:
+		if session.state.phase in ["combat","reward","event","shop","rest","deck_choice"]:
+			var node = run.map[run.act][run.depth][run.lane]
+			if node.has("omen"):
+				var omen = session.variants.omen(node)
+				paragraph(page,"현재 징조 · "+omen.name+" / "+omen.description,15,GOLD)
+		paragraph(page,"매복·금단의 유적·군집·강철 행렬에서 승리하면 정산 잔불이 각각 2개 증가합니다.",13)
+	for pact in run.get("pacts",[]): paragraph(page,"계약 · "+pact.name+" / "+pact.description,14,Color("df998b"))
+	if session.state.phase == "combat":
+		for enemy in run.combat.enemies:
+			if enemy.has("trait"): paragraph(page,enemy.name+" · "+enemy.trait.name+" / "+enemy.trait.description,14,PAPER)
+	paragraph(page,"유물 조합은 덱 / 장비 / 유물에서 필요한 유물과 발동 상태를 확인하세요.",14)
 
 func show_npc(person: Dictionary):
 	var v = modal(person.name)
@@ -615,6 +678,12 @@ func show_inventory():
 				close_modal()
 				render(),true,session.state.phase == "combat"))
 	paragraph(contents,"유물  /  " + ("없음" if run.relics.is_empty() else "\n".join(run.relics.map(func(r): return r.name+" · "+r.description))),14,TEAL)
+	if run.get("rules_version",1) >= 2:
+		var owned = run.relics.map(func(r): return r.id)
+		for synergy in session.content.data.synergies:
+			var count = synergy.requires.filter(func(id): return id in owned).size()
+			var required = synergy.requires.map(func(id): return session.content.get_item("relics",id).name)
+			paragraph(contents,("발동 " if count == 2 else "준비 ")+synergy.name+" (%d/2) · " % count+" + ".join(required)+"\n"+synergy.description,13,GOLD if count == 2 else MUTED)
 	var grid = GridContainer.new()
 	grid.columns = 4
 	contents.add_child(grid)

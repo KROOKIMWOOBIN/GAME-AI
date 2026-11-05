@@ -1,4 +1,4 @@
-Ember Oath / 잔불의 서약 1.0.0
+Ember Oath / 잔불의 서약 1.1.0
 
 Runtime: Godot Engine 4.7.2 standard edition, Compatibility renderer.
 Copyright (c) 2014-present Godot Engine contributors.

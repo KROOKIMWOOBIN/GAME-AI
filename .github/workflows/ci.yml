@@ -29,9 +29,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: EmberOath-1.0.0-windows-x64
+          name: EmberOath-windows-x64
           path: |
-            dist/EmberOath-1.0.0-windows-x64.zip
+            dist/EmberOath-*-windows-x64.zip
             dist/SHA256SUMS.txt
             dist/EmberOath-Setup.exe
             artifacts/tests.json

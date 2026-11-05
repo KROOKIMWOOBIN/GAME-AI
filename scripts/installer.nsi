@@ -8,10 +8,10 @@ InstallDirRegKey HKCU "Software\EmberOath" "InstallDir"
 RequestExecutionLevel user
 ManifestDPIAware True
 SetCompressor /SOLID lzma
-VIProductVersion "1.0.0.0"
+VIProductVersion "${GAME_VERSION}.0"
 VIAddVersionKey /LANG=1042 "ProductName" "잔불의 서약"
 VIAddVersionKey /LANG=1042 "FileDescription" "잔불의 서약 설치 프로그램"
-VIAddVersionKey /LANG=1042 "FileVersion" "1.0.0"
+VIAddVersionKey /LANG=1042 "FileVersion" "${GAME_VERSION}"
 VIAddVersionKey /LANG=1042 "LegalCopyright" "Ember Oath contributors"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\EmberOath.exe"
@@ -46,7 +46,7 @@ Section "게임 파일 (필수)" MainFiles
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "Software\EmberOath" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\EmberOath" "DisplayName" "잔불의 서약"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\EmberOath" "DisplayVersion" "1.0.0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\EmberOath" "DisplayVersion" "${GAME_VERSION}"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\EmberOath" "Publisher" "Ember Oath"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\EmberOath" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\EmberOath" "DisplayIcon" "$INSTDIR\EmberOath.exe"

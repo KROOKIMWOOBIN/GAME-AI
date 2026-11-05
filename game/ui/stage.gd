@@ -10,6 +10,11 @@ var worlds = preload("res://game/assets/worlds.png")
 var sprites = preload("res://game/assets/actors-v2.png")
 var frames = JSON.parse_string(FileAccess.get_file_as_string("res://game/assets/actor-frames.json")).frames
 
+static func enemy_x(index: int, count: int) -> float:
+	if count == 1: return 0.65
+	if count == 2: return 0.55+index*0.27
+	return 0.45+index*0.22
+
 func _ready():
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -36,6 +41,10 @@ func _draw():
 		region.position.x += (region.size.x-crop_width)/2.0
 		region.size.x = crop_width
 	draw_texture_rect_region(worlds,Rect2(Vector2.ZERO,size),region)
+	if not run.is_empty():
+		var climate = session.variants.weather(run)
+		if not climate.is_empty() and climate.id != "clear":
+			draw_rect(Rect2(Vector2.ZERO,size),Color(Color(climate.color),0.055))
 	draw_rect(Rect2(0,0,size.x,55),Color(0.02,0.03,0.05,0.48))
 	for i in range(18):
 		var px = fposmod(i*71.3 + sin(timer*0.4+i)*12,size.x)
@@ -51,7 +60,7 @@ func _draw():
 			var pose = 3 if enemy.hp <= 0 else 0
 			if enemy.hp > 0 and impact and timer < 0.28:
 				pose = 1 if enemy_turn else (2 if enemy.uid in hit_targets else 0)
-			var x = size.x * (0.56 + i*0.25)
+			var x = size.x * enemy_x(i,battle.enemies.size())
 			if enemy.uid == target and enemy.hp > 0:
 				draw_line(Vector2(x-45,size.y-8),Vector2(x+45,size.y-8),Color("edb666"),3)
 			actor(enemy.sprite,pose,Vector2(x,size.y-12),1.6 if enemy.get("boss",false) or enemy.get("elite",false) else 1.4)

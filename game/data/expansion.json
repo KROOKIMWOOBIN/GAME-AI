@@ -1,0 +1,65 @@
+{
+  "cards": [
+    {"id":"puncture","name":"봉합을 찢는 칼","cost":1,"target":"enemy","rarity":"일반","icon":"blade","effects":{"attack":6,"bleed":4}},
+    {"id":"lance","name":"방패 관통","cost":1,"target":"enemy","rarity":"일반","icon":"blade","effects":{"pierce":9}},
+    {"id":"sidestep","name":"안개 걸음","cost":0,"target":"self","rarity":"희귀","icon":"eye","exhaust":true,"effects":{"evade":1,"draw":1}},
+    {"id":"briarwall","name":"가시의 성채","cost":2,"target":"self","rarity":"희귀","icon":"shield","exhaust":true,"effects":{"block":9,"thorns":3}},
+    {"id":"purify","name":"맑은 불꽃","cost":1,"target":"self","rarity":"일반","icon":"cross","effects":{"cleanse":1,"heal":3}},
+    {"id":"gale","name":"칼날 돌풍","cost":2,"target":"all","rarity":"희귀","icon":"blade","effects":{"all_attack":8,"draw":1}},
+    {"id":"fervor","name":"붉은 결의","cost":1,"target":"self","rarity":"희귀","icon":"flame","exhaust":true,"effects":{"strength":2,"block":3}},
+    {"id":"reaper","name":"수확의 서약","cost":2,"target":"enemy","rarity":"희귀","icon":"cross","effects":{"attack":12,"heal":3}}
+  ],
+  "relics": [
+    {"id":"briar","name":"잠든 가시관","description":"전투 시작 시 가시 2","bonus":{"thorns":2}},
+    {"id":"veil","name":"안개 비단","description":"전투 시작 시 회피 1","bonus":{"start_evade":1}},
+    {"id":"needle","name":"봉합사의 바늘","description":"출혈을 부여하는 카드의 출혈 +1","bonus":{"bleed_bonus":1}},
+    {"id":"bottle","name":"초록 유리병","description":"중독을 부여하는 카드의 중독 +1","bonus":{"poison_bonus":1}},
+    {"id":"drum","name":"전장의 북","description":"한 턴에 카드 3장 사용할 때마다 방어 3","bonus":{"combo_block":3}},
+    {"id":"chalice","name":"재생의 성배","description":"소멸 카드 사용 후 체력 2 회복","bonus":{"exhaust_heal":2}}
+  ],
+  "weather": [
+    {"id":"clear","name":"고요한 밤","description":"추가 환경 효과 없음","effects":{},"color":"879ba5"},
+    {"id":"embers","name":"잿불바람","description":"플레이어와 적의 공격 피해 +1","effects":{"attack":1},"color":"d99b61"},
+    {"id":"mist","name":"짙은 안개","description":"전투 시작 시 플레이어와 적 모두 회피 1","effects":{"start_evade":1},"color":"8dbfb9"},
+    {"id":"dew","name":"생명의 이슬","description":"매 턴 시작 시 살아 있는 모두 체력 1 회복","effects":{"regen":1},"color":"a7bc86"},
+    {"id":"storm","name":"검은 뇌우","description":"턴 종료의 모든 적 행동 후 모두 방어 무시 피해 2","effects":{"hazard":2},"color":"b4a5d1"},
+    {"id":"drought","name":"메마른 달","description":"전투 중 회복량 절반(내림), 전투 골드 +8","effects":{"healing_percent":50,"gold":8},"color":"d1b683"}
+  ],
+  "omens": [
+    {"id":"none","name":"평범한 길","description":"추가 위험과 보상 없음","bonus":{},"enemy":{},"gold":0},
+    {"id":"cache","name":"숨은 보급품","description":"승리 시 추가 골드 15","bonus":{},"enemy":{},"gold":15},
+    {"id":"ambush","name":"매복","description":"적의 힘 +1, 첫 턴 카드 +1장, 추가 골드 15","bonus":{"draw":1},"enemy":{"strength":1},"gold":15},
+    {"id":"sanctuary","name":"수호의 길","description":"시작 방어 +8, 골드 보상 -5","bonus":{"start_block":8},"enemy":{},"gold":-5},
+    {"id":"cursed","name":"금단의 유적","description":"플레이어 첫 턴 약화 1, 승리 시 추가 유물 1","bonus":{"start_weak":1},"enemy":{},"gold":0,"relic":true},
+    {"id":"swarm","name":"군집","description":"적 +1마리(최대 3), 적 기본 체력·공격력 72%, 추가 골드 12","bonus":{},"enemy":{},"gold":12},
+    {"id":"forged","name":"강철 행렬","description":"적 시작 방어 +6, 승리 시 추가 장비 1","bonus":{},"enemy":{"block":6},"gold":0,"equipment":true}
+  ],
+  "traits": [
+    {"id":"armored","name":"철갑","description":"전투 시작 시 방어 +6","start_block":6},
+    {"id":"venomous","name":"독성","description":"일반 공격 적중 시 중독 2"},
+    {"id":"bloodthirsty","name":"혈광","description":"일반 공격 적중 시 출혈 2"},
+    {"id":"regenerating","name":"재생","description":"매 턴 시작 시 체력 3 회복","regen":3},
+    {"id":"skirmisher","name":"잔영","description":"전투 시작 시 회피 1","evade":1},
+    {"id":"volatile","name":"불안정","description":"처치 시 플레이어에게 방어 무시 피해 4","death_damage":4}
+  ],
+  "synergies": [
+    {"id":"ash_oath","name":"타오르는 서약","requires":["coal","fang"],"description":"전투 시작 시 추가 힘 +2","bonus":{"strength":2}},
+    {"id":"thorn_citadel","name":"가시의 왕좌","requires":["briar","shell"],"description":"추가 가시 2, 시작 방어 +5","bonus":{"thorns":2,"start_block":5}},
+    {"id":"mist_walk","name":"안개의 순례","requires":["veil","feather"],"description":"첫 턴 카드 +1장, 시작 회피 +1","bonus":{"draw":1,"start_evade":1}},
+    {"id":"venom_craft","name":"독의 봉합술","requires":["needle","bottle"],"description":"카드 중독 +2, 출혈 +1","bonus":{"poison_bonus":2,"bleed_bonus":1}},
+    {"id":"fire_ritual","name":"재생의 의식","requires":["chalice","hourglass"],"description":"소멸 카드 사용 후 방어 3","bonus":{"exhaust_block":3}}
+  ],
+  "pacts": [
+    {"id":"blood","name":"피의 계약","description":"이번 원정 최대 체력 -8, 모든 공격 피해 +2","max_hp":-8,"bonus":{"attack":2}},
+    {"id":"glass","name":"유리의 계약","description":"매 전투 첫 턴 약화 1, 첫 턴 에너지 +1","max_hp":0,"bonus":{"start_weak":1,"first_energy":1}},
+    {"id":"poverty","name":"행상인의 계약","description":"상점 가격 +15%, 전투 골드 +15","max_hp":0,"bonus":{"gold":15},"shop_percent":15}
+  ],
+  "events": [
+    {"id":"blood_pact","name":"붉은 서명","text":"잊힌 이름이 계약서 위에서 꿈틀거린다. 대가와 보상은 이번 원정 내내 따라온다.","choices":[{"label":"피의 계약 · 최대 체력 -8 / 공격 피해 +2","kind":"pact","id":"blood"},{"label":"서명을 거부한다 · 체력 +6","kind":"heal","value":6}]},
+    {"id":"glass_pact","name":"유리로 된 등불","text":"밝은 등불은 그림자를 짙게 만든다. 더 빨리 움직이는 대신, 첫 일격이 흔들릴 것이다.","choices":[{"label":"유리의 계약 · 매 전투 첫 턴 약화 1 / 에너지 +1","kind":"pact","id":"glass"},{"label":"등불을 내려놓는다 · 20골드","kind":"gold","value":20}]},
+    {"id":"merchant_pact","name":"왕의 차용증","text":"행상인은 손해 보는 장사를 하지 않는다. 다음 상점에서 받을 이자를 웃으며 적는다.","choices":[{"label":"행상인의 계약 · 상점 가격 +15% / 전투 골드 +15","kind":"pact","id":"poverty"},{"label":"차용증을 태운다 · 카드 강화","kind":"upgrade"}]},
+    {"id":"herbalist","name":"안개 속 약초꾼","text":"늙은 약초꾼이 독도 약도 같은 뿌리에서 나온다며 병 하나를 건넨다.","choices":[{"label":"35골드로 초록 유리병 획득 (보유 시 30골드)","kind":"named_relic","id":"bottle","cost":35},{"label":"상처를 맡긴다 · 체력 +14","kind":"heal","value":14}]},
+    {"id":"thorn_crown","name":"가시나무의 왕관","text":"가시에 찔린 손에서 피가 맺힌다. 왕관은 상처를 기억하고, 다음 칼날에 되돌려줄 것이다.","choices":[{"label":"체력 -6, 잠든 가시관 획득 (보유 시 30골드)","kind":"named_relic","id":"briar","hp":-6},{"label":"가지로 방패를 수선한다 · 카드 강화","kind":"upgrade"}]},
+    {"id":"mist_dancer","name":"그림자와의 춤","text":"안개 속 검객이 먼저 움직여 보라고 손짓한다. 한 번뿐인 기회라도 충분할 때가 있다.","choices":[{"label":"안개 걸음 카드 획득","kind":"named_card","id":"sidestep"},{"label":"검객의 호흡을 배운다 · 카드 제거","kind":"remove"}]}
+  ]
+}

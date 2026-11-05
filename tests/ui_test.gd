@@ -109,6 +109,10 @@ func run():
 	await click_button(find_button("턴 종료   →"))
 	check(ui.session.state.run.combat.turn == 2,"end turn by mouse")
 	await screenshot("enemy-action")
+	await click_button(find_button("원정 효과"))
+	check(ui.overlay != null,"run effects opens from combat")
+	await screenshot("run-effects")
+	await click_button(find_button("닫기"))
 	# The remaining route uses the same production commands to visit every screen.
 	var seen = {}
 	var s = ui.session
@@ -144,9 +148,42 @@ func run():
 	s.apply({"type":"town"})
 	s.apply({"type":"new","seed":472})
 	s.apply({"type":"blessing","index":0})
-	s.apply({"type":"node","lane":0})
+	# Showcase a legal three-enemy combination and an active relic set.
+	s.state.run.depth = 3
+	s.state.run.lane = 1
+	s.state.run.map[0][3][1].omen = "swarm"
+	s.state.run.weather[0] = s.content.get_item("weather","storm")
+	s.state.run.node_kind = "combat"
+	s.state.run.relics = [s.content.get_item("relics","briar"),s.content.get_item("relics","shell")]
+	s.start_combat(s.state.run.map[0][3][1])
+	s.state.run.combat.hand = ["sidestep","briarwall","puncture","lance","purify"].map(func(id): return s.content.card(id,s.stream("reward")))
 	ui.render()
 	await settle_frames()
+	await screenshot("swarm")
+	var targets: Array = []
+	all_buttons(ui.base,targets)
+	targets = targets.filter(func(b): return b.has_meta("enemy_uid"))
+	check(targets.size() == 3,"three enemy targets are available")
+	for i in range(targets.size()):
+		check(targets[i].get_global_rect().end.x <= ui.size.x,"swarm target fits viewport")
+		for j in range(i+1,targets.size()): check(not targets[i].get_global_rect().intersects(targets[j].get_global_rect()),"swarm target hit areas do not overlap")
+	var all_cards: Array = []
+	all_buttons(ui.base,all_cards)
+	for b in all_cards:
+		if b.tooltip_text.begins_with("방패 관통"):
+			await click_button(b)
+			break
+	targets = []
+	all_buttons(ui.base,targets)
+	for b in targets:
+		if b.get_meta("enemy_uid",-1) == 2:
+			await click_button(b)
+			break
+	check(s.events.any(func(e): return e.get("target",-1) == 2 and e.type in ["hit","evade"]),"third enemy receives the selected card")
+	await click_button(find_button("덱 / 장비 / 유물"))
+	await screenshot("relic-synergies")
+	check(ui.overlay != null,"relic set inventory opens")
+	await click_button(find_button("닫기"))
 	root.size = Vector2i(960,540)
 	await screenshot("combat-small")
 	check(find_button("턴 종료   →").get_global_rect().end.x <= ui.size.x,"small window end-turn remains visible")
