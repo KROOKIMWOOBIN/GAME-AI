@@ -4,7 +4,12 @@ $projectRoot = Split-Path -Parent $PSScriptRoot
 if (-not (Test-Path -LiteralPath (Join-Path $projectRoot 'dist/EmberOath/EmberOath.exe'))) { throw 'Build the game with package-windows.ps1 first' }
 $lock = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'nsis-lock.json') -Raw | ConvertFrom-Json
 $archivePath = Join-Path $projectRoot ".tools/$($lock.archive)"
-if (-not (Test-Path -LiteralPath $archivePath)) { Invoke-WebRequest -Uri $lock.url -OutFile $archivePath -UseBasicParsing }
+$vendoredArchive = Join-Path $projectRoot $lock.vendored
+if (-not (Test-Path -LiteralPath $vendoredArchive)) { throw 'Pinned NSIS archive is missing from source' }
+if ((Get-FileHash -LiteralPath $vendoredArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $lock.sha256) { throw 'Vendored NSIS checksum mismatch' }
+if (-not (Test-Path -LiteralPath $archivePath) -or (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $lock.sha256) {
+    Copy-Item -LiteralPath $vendoredArchive -Destination $archivePath -Force
+}
 if ((Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $lock.sha256) { throw 'NSIS checksum mismatch' }
 $compilerRoot = Join-Path $projectRoot '.tools/nsis'
 Expand-Archive -LiteralPath $archivePath -DestinationPath $compilerRoot -Force
