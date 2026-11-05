@@ -219,12 +219,8 @@ func bonuses() -> Dictionary:
 	for slot in state.run.equipment:
 		var gear = state.run.equipment[slot]
 		if gear.is_empty(): continue
-		var key = "attack" if slot == "weapon" else "block"
-		result[key] = result.get(key, 0) + gear.value
-		for intrinsic in gear.get("implicit",{}): result[intrinsic] = result.get(intrinsic,0)+gear.implicit[intrinsic]
-		for affix in gear.affixes:
-			var definition = content.get_item("gear_affixes",affix)
-			for stat in definition.bonus: result[stat] = result.get(stat,0)+definition.bonus[stat]
+		var extra = content.gear_bonuses(gear)
+		for key in extra: result[key] = result.get(key,0)+extra[key]
 	return result
 
 func start_combat(node: Dictionary) -> void:

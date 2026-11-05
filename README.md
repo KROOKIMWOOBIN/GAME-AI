@@ -5,15 +5,15 @@
 
 ## 실행
 
-**[Windows 설치 파일 다운로드 (.exe)](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest/download/EmberOath-Setup.exe)** · [설치 없이 실행하는 ZIP](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest/download/EmberOath-1.2.0-windows-x64.zip)
+**[Windows 설치 파일 다운로드 (.exe)](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest/download/EmberOath-Setup.exe)** · [설치 없이 실행하는 ZIP](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest/download/EmberOath-1.3.0-windows-x64.zip)
 
-배포 버전: **[잔불의 서약 1.2.0](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/tag/ember-oath-v1.2.0)**. 현재 저장소는 비공개이므로 다운로드하려면 GitHub 로그인과 저장소 접근 권한이 필요합니다. 로컬 빌드 결과는 `dist/EmberOath-Setup.exe`와 `dist/EmberOath-1.2.0-windows-x64.zip`에 있습니다.
+배포 버전: **[잔불의 서약 1.3.0](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/tag/ember-oath-v1.3.0)**. 현재 저장소는 비공개이므로 다운로드하려면 GitHub 로그인과 저장소 접근 권한이 필요합니다. 로컬 빌드 결과는 `dist/EmberOath-Setup.exe`와 `dist/EmberOath-1.3.0-windows-x64.zip`에 있습니다.
 
 설치 파일을 내려받아 실행하고 **설치**를 누르면 현재 사용자 계정에 설치되며 시작 메뉴와 선택한 바탕화면 바로가기가 생깁니다. 링크 클릭만으로 설치가 자동 실행되지는 않습니다. 제거는 Windows의 설치된 앱에서 할 수 있고 저장 데이터는 유지합니다. ZIP은 압축을 풀고 **EmberOath/EmberOath.exe**를 실행하세요. 개발 도구를 설치할 필요가 없습니다.
 
 ### 릴리스 갱신
 
-같은 버전의 배포본을 다시 빌드하려면 **Actions → Publish Ember Oath release → Run workflow**를 실행하세요. 검사를 통과하면 `ember-oath-v1.2.0` 릴리스의 설치 EXE·ZIP·체크섬·기획서 PDF를 갱신하고 최신 릴리스로 지정합니다. README 버튼은 GitHub의 `releases/latest/download/파일명` 주소로 해당 설치 파일을 직접 내려받습니다.
+같은 버전의 배포본을 다시 빌드하려면 **Actions → Publish Ember Oath release → Run workflow**를 실행하세요. 검사를 통과하면 `ember-oath-v1.3.0` 릴리스의 설치 EXE·ZIP·체크섬·기획서 PDF를 갱신하고 최신 릴리스로 지정합니다. README 버튼은 GitHub의 `releases/latest/download/파일명` 주소로 해당 설치 파일을 직접 내려받습니다.
 
 직접 다운로드 주소 형식은 [GitHub 공식 안내](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases)를 따릅니다.
 
@@ -25,6 +25,16 @@
 - 출발 시 전술 후보 3개 중 하나와 축복을 고릅니다. 전투 후 카드 3개 중 하나 또는 재정비 2개 중 하나를 선택하거나 건너뜁니다. **덱 / 장비 / 유물**에서 새 장비를 착용합니다.
 - 사망·승리·귀환 시 원정 물품을 잃고, 방문과 의뢰에 따른 잔불을 한 번 받습니다. 마을 NPC 세 명에게서 카드·축복·시장 기능을 해금합니다.
 - 왕을 쓰러뜨리면 이야기가 끝납니다. 이후 새 시드로 다시 출발할 수 있습니다.
+
+## 1.3 전투 연출과 UI/UX
+
+- **순차 전투 연출**: 적이 하나씩 행동하고, 타격·방어·회복·회피·중독·출혈·가시 피해를 서로 다른 색과 합성 효과음으로 표시합니다. 타격 궤적·입자·피격 포즈·체력 막대와 안개·빗줄기를 더했습니다.
+- **사용 전 예상 결과**: 카드를 선택한 뒤 적에 마우스를 올리면 약화·취약·관통·회피·반사까지 반영한 피해와 상태 변화를 보여줍니다. 실제 전투의 복사본으로 계산해 원정·난수를 바꾸지 않습니다.
+- **전투 기록과 더미 확인**: 최근 50개 기록을 저장하고 뽑기·버림·소멸 카드를 확인합니다. 뽑기 더미는 이름순으로 표시해 다음 드로우 순서를 노출하지 않습니다.
+- **보상 비교**: 카드 후보마다 덱 내 같은 기술의 수를 표시하고, 새 장비는 현재 장비와 나란히 비교하며 교체 시 얻고 잃는 수치를 보여줍니다.
+- **조작과 접근성**: 1~9 카드 선택/사용, Space 턴 종료, Esc·우클릭 선택 취소. 설정에서 빠른 연출과 움직임 줄이기를 저장합니다. 연출 중 중복 입력을 막고 창 크기가 바뀌어도 이펙트가 위치를 따라갑니다.
+
+[연출·조작 설명](docs/연출과조작.md) · [타격 이펙트](docs/screenshots/impact-effects.png) · [예상 결과](docs/screenshots/target-preview.png) · [장비 비교](docs/screenshots/equipment-compare.png)
 
 ## 1.2 전술과 재정비 확장
 
@@ -87,7 +97,7 @@ $godotPath = '.\.tools\godot\Godot_v4.7.2-stable_win64_console.exe'
 .\scripts\verify-distribution.ps1 -CheckWindow
 .\scripts\verify-installer.ps1
 
-# 한글 7쪽 PDF 재생성 (게임 실행에는 불필요; Chrome/Edge 필요)
+# 한글 8쪽 PDF 재생성 (게임 실행에는 불필요; Chrome/Edge 필요)
 npm ci
 npm run docs
 ```
@@ -106,6 +116,7 @@ npm run docs
 | `game/core/save_store.gd` | 버전·검증·원자적 교체·백업 복구 |
 | `game/core/dice.gd` | 명시적 정수 PRNG, 지도·보상·전투·AI 난수 분리 |
 | `game/ui/` | 한국어 화면, 대상 선택, 도트 포즈 연출, 합성 효과음 |
+| `game/ui/combat_presenter.gd`, `battle_fx.gd` | 읽기 전용 결과 미리 보기, 순차 이펙트와 숫자 표시 |
 
 기존 다빈치 코드 구현은 Git 커밋 `2046b7c` 이전 이력에 보존되어 있습니다.
 

@@ -9,6 +9,7 @@ const Save = preload("res://game/core/save_store.gd")
 const Driver = preload("res://tests/driver.gd")
 const Expansion = preload("res://tests/expansion_tests.gd")
 const Choices = preload("res://tests/choice_tests.gd")
+const Presentation = preload("res://tests/presentation_tests.gd")
 var passed = 0
 var failures: Array = []
 var groups: Array = []
@@ -219,6 +220,10 @@ func run():
 	passed += choices.passed
 	failures.append_array(choices.failures)
 	groups.append("starting styles, alternative rewards, preparation, equipment compatibility, feasible quests and genuine v2 saves")
+	var presentation = Presentation.new().run()
+	passed += presentation.passed
+	failures.append_array(presentation.failures)
+	groups.append("400 read-only card previews, actual outcome equality, blocked-hit metadata, fatal recoil and status explanations")
 	var runs: Array = []
 	for seed_value in range(1,101):
 		var result = Driver.simulate(seed_value)

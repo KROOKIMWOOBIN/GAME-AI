@@ -20,10 +20,24 @@ func find_button(text_value: String, node = null):
 		if found != null: return found
 	return null
 
-func click_button(b):
+func wait_effects():
+	var deadline = Time.get_ticks_msec()+4000
+	while ui.busy and Time.get_ticks_msec() < deadline: await process_frame
+	check(not ui.busy,"presentation completes within four seconds")
+	await settle_frames()
+
+func click_button(b, finish_effects: bool = true):
+	await settle_frames()
 	if b == null or b.disabled:
-		failures.append("missing/disabled button")
+		failures.append("missing button" if b == null else "disabled button: "+b.text)
 		return
+	b.grab_focus()
+	await settle_frames()
+	var ancestor = b.get_parent()
+	while ancestor != null:
+		if ancestor is ScrollContainer: ancestor.ensure_control_visible(b)
+		ancestor = ancestor.get_parent()
+	await settle_frames()
 	var point = b.get_global_rect().get_center()
 	var motion = InputEventMouseMotion.new()
 	motion.position = point
@@ -43,12 +57,28 @@ func click_button(b):
 	root.push_input(up,true)
 	clicks += 1
 	await settle_frames()
+	if finish_effects: await wait_effects()
 
-func screenshot(id: String):
+func screenshot(id: String, during_effect: bool = false):
+	if not during_effect:
+		await wait_effects()
+		await create_timer(0.16).timeout
 	await settle_frames()
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("res://docs/screenshots/"+id+".png")
 	screens.append(id)
+
+func press_key(code: int):
+	var event = InputEventKey.new()
+	event.keycode = code
+	event.pressed = true
+	root.push_input(event,true)
+	event = InputEventKey.new()
+	event.keycode = code
+	event.pressed = false
+	root.push_input(event,true)
+	await settle_frames()
+	await wait_effects()
 
 func check(value: bool, text_value: String):
 	if not value:
@@ -74,6 +104,23 @@ func run():
 	check(ui.overlay != null,"help opens by mouse")
 	await screenshot("help")
 	await click_button(find_button("닫기"))
+	await click_button(find_button("설정"))
+	var settings_buttons: Array = []
+	all_buttons(ui,settings_buttons)
+	for b in settings_buttons:
+		if b.get_meta("setting","") == "fast_effects": await click_button(b)
+	check(ui.session.state.settings.fast_effects,"fast effects preference changed by mouse")
+	check(ui.store.load_game().settings.fast_effects,"effect preferences persist")
+	for b in settings_buttons:
+		if b.get_meta("setting","") == "reduced_motion":
+			await click_button(b)
+			check(ui.active_stage.reduced_motion,"reduced motion applies immediately")
+	await screenshot("settings")
+	for b in settings_buttons:
+		if b.get_meta("setting","") == "reduced_motion": await click_button(b)
+	check(not ui.active_stage.reduced_motion,"full effects can be restored")
+	await press_key(KEY_ESCAPE)
+	check(ui.overlay == null,"Escape closes modal")
 	ui.find_child("SeedInput",true,false).text = "472"
 	await click_button(find_button("새 원정 떠나기   →"))
 	check(ui.session.state.phase == "blessing","depart by mouse")
@@ -115,14 +162,45 @@ func run():
 		all_buttons(ui.base,buttons)
 		for b in buttons:
 			if b.text.begins_with(enemy.name):
+				ui.hovered_enemy = enemy.uid
+				ui.update_preview()
+				check(ui.preview_label.text.contains(enemy.name),"target prediction names the hovered enemy")
+				await screenshot("target-preview")
 				var energy = ui.session.state.run.combat.energy
-				await click_button(b)
+				await click_button(b,false)
+				check(ui.busy and find_button("턴 종료   →").disabled,"combat controls lock during presentation")
+				var serial = ui.session.state.serial
+				ui.command({"type":"end_turn","serial":serial})
+				check(ui.session.state.serial == serial,"rapid input cannot skip an effect sequence")
+				var during = ui.store.load_game()
+				check(during.serial == serial and during.run.combat.hand == ui.session.state.run.combat.hand and during.run.rng == ui.session.state.run.rng,"resolved action is saved before its animation finishes")
+				await screenshot("impact-effects",true)
+				root.size = Vector2i(1100,820)
+				await settle_frames(4)
+				check(ui.fx.bounds == ui.active_stage.get_global_rect(),"effects follow the stage when resized mid-animation")
+				await screenshot("effect-resize",true)
+				root.size = Vector2i(1280,720)
+				await wait_effects()
 				check(ui.session.state.run.combat.energy < energy,"target click plays selected card")
 				await screenshot("combat-hit")
 				break
 	await click_button(find_button("턴 종료   →"))
 	check(ui.session.state.run.combat.turn == 2,"end turn by mouse")
 	await screenshot("enemy-action")
+	await click_button(find_button("전투 기록"))
+	check(ui.overlay != null and not ui.session.state.run.ui_log.is_empty(),"combat log opens and contains resolved actions")
+	await screenshot("combat-log")
+	await press_key(KEY_ESCAPE)
+	var pile_buttons: Array = []
+	all_buttons(ui.base,pile_buttons)
+	for b in pile_buttons:
+		if b.get_meta("pile","") == "draw":
+			var rng_before = ui.session.state.run.rng.duplicate()
+			await click_button(b)
+			check(ui.session.state.run.rng == rng_before,"pile inspection does not shuffle")
+			await screenshot("draw-pile")
+			await press_key(KEY_ESCAPE)
+			break
 	await click_button(find_button("원정 효과"))
 	check(ui.overlay != null,"run effects opens from combat")
 	await screenshot("run-effects")
@@ -172,6 +250,15 @@ func run():
 	var actions = 0
 	while s.state.phase != "result" and actions < 1600:
 		var phase = s.state.phase
+		if phase == "reward" and not s.state.run.get("pending_gear",{}).is_empty() and not seen.has("equipment-equip"):
+			ui.render()
+			await click_button(find_button("발견한 장비 확인 / 착용"))
+			await screenshot("equipment-reward-compare")
+			var gear_id = s.state.run.pending_gear.id
+			var slot = s.state.run.pending_gear.slot
+			await click_button(find_button("새 장비 착용 (같은 슬롯 교체)"))
+			check(s.state.run.pending_gear.is_empty() and s.state.run.equipment[slot].id == gear_id,"reward gear comparison equips exactly once")
+			seen["equipment-equip"] = true
 		if not seen.has(phase):
 			ui.render()
 			await screenshot(phase)
@@ -184,7 +271,7 @@ func run():
 				ui.session = s
 		var cmd = Driver.next_command(s)
 		check(s.apply(cmd),"route command "+str(cmd))
-		if not s.state.run.get("pending_gear",{}).is_empty() and s.state.phase != "combat": s.equip_pending()
+		if not s.state.run.get("pending_gear",{}).is_empty() and not s.state.phase in ["combat","reward"]: s.equip_pending()
 		actions += 1
 	check(s.state.phase == "result" and s.state.run.result.outcome == "victory","unmodified boss route")
 	ui.render()
@@ -213,11 +300,19 @@ func run():
 	var new_gear = s.content.equipment("serpentblade",s.stream("reward"))
 	new_gear.affixes = ["venom_tip","ritual"]
 	s.state.run.equipment.weapon = new_gear
+	s.state.run.pending_gear = s.content.equipment("ritualstaff",s.stream("reward"))
 	s.start_combat(s.state.run.map[0][3][1])
 	s.state.run.combat.hand = ["sidestep","briarwall","puncture","lance","purify"].map(func(id): return s.content.card(id,s.stream("reward")))
 	ui.render()
 	await settle_frames()
 	await screenshot("swarm")
+	for column in range(8):
+		for pose in range(4):
+			check(ui.active_stage.frames[pose*8+column].bounds[3]*ui.active_stage.actor_scale(column,1.6) <= ui.active_stage.size.y-19.9,"all actor poses fit the compact battle scene")
+	await press_key(KEY_4)
+	check(ui.selected == 3,"number shortcut selects matching attack card")
+	await press_key(KEY_ESCAPE)
+	check(ui.selected == -1,"Escape cancels target selection")
 	var targets: Array = []
 	all_buttons(ui.base,targets)
 	targets = targets.filter(func(b): return b.has_meta("enemy_uid"))
@@ -241,6 +336,9 @@ func run():
 	await click_button(find_button("덱 / 장비 / 유물"))
 	await screenshot("relic-synergies")
 	check(ui.overlay != null,"relic set inventory opens")
+	await click_button(find_button("새 장비 비교 / 착용"))
+	await screenshot("equipment-compare")
+	check(find_button("새 장비 착용 (같은 슬롯 교체)").disabled,"equipment comparison cannot equip during combat")
 	await click_button(find_button("닫기"))
 	root.size = Vector2i(960,540)
 	await screenshot("combat-small")
@@ -252,6 +350,9 @@ func run():
 		check(find_button("턴 종료   →").get_global_rect().end.x <= ui.size.x,"end turn visible at "+str(window_size))
 		check(ui.status_label.get_global_rect().end.y <= ui.size.y,"footer visible at "+str(window_size))
 		await screenshot("resize-%dx%d" % [window_size.x,window_size.y])
+	var old_turn = s.state.run.combat.turn
+	await press_key(KEY_SPACE)
+	check(s.state.phase == "combat" and s.state.run.combat.turn == old_turn+1,"Space ends exactly one turn")
 	ui.store.save_game(s.state)
 	var saved_hand = s.state.run.combat.hand.duplicate(true)
 	var store = ui.store

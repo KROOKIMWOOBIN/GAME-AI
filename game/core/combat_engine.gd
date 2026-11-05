@@ -55,10 +55,12 @@ func heal(actor: Dictionary, amount: int) -> int:
 	var before = actor.hp
 	var value = floori(amount*environment_effect("healing_percent",100)/100.0)
 	actor.hp = mini(actor.max_hp,actor.hp+maxi(0,value))
+	if actor.hp > before: events.append({"type":"heal","target":actor.get("uid",-1),"value":actor.hp-before})
 	return actor.hp-before
 
 func cleanse(actor: Dictionary) -> void:
 	for key in ["poison","bleed","weak","vulnerable"]: actor[key] = 0
+	events.append({"type":"cleanse","target":actor.get("uid",-1),"text":"해로운 상태 제거"})
 
 func start_turn() -> void:
 	state.turn += 1
@@ -100,7 +102,7 @@ func damage(target: Dictionary, amount: int, source: Dictionary = {}, ignore_blo
 	var value = amount
 	if target.get("evade",0) > 0:
 		target.evade -= 1
-		events.append({"type":"evade","target":target.get("uid",-1),"value":0})
+		events.append({"type":"evade","target":target.get("uid",-1),"source":source.get("uid",-1),"value":0})
 		return 0
 	if source.get("weak", 0) > 0:
 		value = floori(value * 0.75)
@@ -110,7 +112,7 @@ func damage(target: Dictionary, amount: int, source: Dictionary = {}, ignore_blo
 	target.block -= blocked
 	var dealt = maxi(0, value - blocked)
 	target.hp = maxi(0, target.hp - dealt)
-	events.append({"type":"hit", "target":target.get("uid", -1), "value":dealt})
+	events.append({"type":"hit", "target":target.get("uid", -1), "source":source.get("uid",-1), "value":dealt,"blocked":blocked,"pierce":ignore_block})
 	if value > 0 and target.get("thorns",0) > 0 and source.has("hp") and source.get("uid",-2) != target.get("uid",-1):
 		source.hp = maxi(0,source.hp-target.thorns)
 		events.append({"type":"reflect","target":source.get("uid",-1),"value":target.thorns})
@@ -138,6 +140,7 @@ func play(index: int, target: int) -> bool:
 	for key in card.effects:
 		if hero.hp <= 0: break
 		var value = int(card.effects[key])
+		var status_before = hero.get(key,0) if key in ["strength","thorns","evade"] else target_enemy.get(key,0)
 		match key:
 			"attack", "pierce":
 				state.turn_stats.attack += damage(target_enemy, value + hero.get("strength", 0) + state.bonuses.get("attack", 0)+environment_effect("attack"), hero,key == "pierce")
@@ -149,6 +152,7 @@ func play(index: int, target: int) -> bool:
 			"block":
 				hero.block += value + state.bonuses.get("block", 0)
 				state.turn_stats.block += value
+				events.append({"type":"block","target":-1,"value":value+state.bonuses.get("block",0)})
 			"heal": heal(hero,value)
 			"draw": draw_cards(value)
 			"energy": state.energy = mini(8, state.energy + value)
@@ -158,17 +162,22 @@ func play(index: int, target: int) -> bool:
 			"cleanse": cleanse(hero)
 			"bleed", "poison": target_enemy[key] = target_enemy.get(key,0)+value+state.bonuses.get(key+"_bonus",0)
 			_: target_enemy[key] = target_enemy.get(key, 0) + value
+		if key in ["strength","thorns","evade","bleed","poison","weak","vulnerable"]:
+			var recipient = hero if key in ["strength","thorns","evade"] else target_enemy
+			if recipient[key] > status_before: events.append({"type":"status","key":key,"target":recipient.uid,"value":recipient[key]-status_before})
 	if card.get("exhaust", false):
 		state.exhaust.append(card)
 		if hero.hp > 0:
 			heal(hero,state.bonuses.get("exhaust_heal",0))
 			hero.block += state.bonuses.get("exhaust_block",0)
+			if state.bonuses.get("exhaust_block",0) > 0: events.append({"type":"block","target":-1,"value":state.bonuses.exhaust_block})
 	else:
 		state.discard.append(card)
 	if hero.hp > 0 and state.played%3 == 0:
 		var gained = state.bonuses.get("combo_block",0)
 		hero.block += gained
 		state.turn_stats.block += gained
+		if gained > 0: events.append({"type":"block","target":-1,"value":gained})
 	events.append({"type":"card", "text":card.name + " 사용"})
 	check_result()
 	return true
@@ -229,6 +238,7 @@ func end_turn() -> void:
 		if action.kind in ["rally", "heal", "guard"] and target.is_empty():
 			action = {"kind":"guard","value":6,"target":enemy.uid}
 			target = enemy
+		events.append({"type":"intent","source":enemy.uid,"target":action.target,"kind":action.kind,"text":Policy.label(action)})
 		match action.kind:
 			"attack": damage(state.hero, action.value, enemy)
 			"venom", "rend":
@@ -239,7 +249,9 @@ func end_turn() -> void:
 			"crush":
 				state.hero.block = 0
 				damage(state.hero, action.value, enemy)
-			"guard": target.block += action.value
+			"guard":
+				target.block += action.value
+				events.append({"type":"block","target":target.uid,"value":action.value})
 			"heal": heal(target,action.value)
 			"rally": target.strength = target.get("strength", 0) + action.value
 			"hex": state.hero.weak = state.hero.get("weak", 0) + action.value + 1

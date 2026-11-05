@@ -6,6 +6,8 @@ const Glyph = preload("res://game/ui/glyph.gd")
 const Sound = preload("res://game/ui/sound.gd")
 const Policy = preload("res://game/core/enemy_policy.gd")
 const Expedition = preload("res://game/core/expedition.gd")
+const Presenter = preload("res://game/ui/combat_presenter.gd")
+const BattleFx = preload("res://game/ui/battle_fx.gd")
 const GOLD = Color("dfb373")
 const MUTED = Color("899599")
 const PAPER = Color("eee4d1")
@@ -21,7 +23,12 @@ var status_label: Label
 var active_stage
 var npc = ""
 var save_clock = 0.0
-var last_command_type = ""
+var fx
+var busy = false
+var hovered_card = -1
+var hovered_enemy = -1
+var preview_label: Label
+var rendered_phase = ""
 
 func _ready():
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -42,6 +49,9 @@ func _ready():
 	theme = ui_theme
 	sound = Sound.new()
 	add_child(sound)
+	fx = BattleFx.new()
+	add_child(fx)
+	fx.cue.connect(on_effect)
 	get_tree().auto_accept_quit = false
 	render()
 	# Exported integration smoke exercises the real embedded rules and user save directory.
@@ -118,6 +128,7 @@ func button(text_value: String, callback: Callable, prominent: bool = false, dis
 	b.add_theme_stylebox_override("hover",box_style(Color("3c3429"),GOLD))
 	b.add_theme_stylebox_override("pressed",box_style(Color("594027"),GOLD,2))
 	b.add_theme_stylebox_override("disabled",box_style(Color("121920"),Color("293137")))
+	b.add_theme_stylebox_override("focus",box_style(Color(0,0,0,0),TEAL,2))
 	b.add_theme_color_override("font_color",GOLD if prominent else PAPER)
 	b.add_theme_color_override("font_disabled_color",Color("505b61"))
 	b.pressed.connect(callback)
@@ -134,14 +145,105 @@ func panel(parent, fill: Color = Color("101820")) -> VBoxContainer:
 	return v
 
 func command(data: Dictionary):
+	if busy: return
+	var before = session.state.run.get("combat",{}).duplicate(true) if session.state.phase == "combat" and data.type in ["play","end_turn"] else {}
 	if session.apply(data):
-		last_command_type = data.type
 		selected = -1
+		hovered_card = -1
+		hovered_enemy = -1
+		if not before.is_empty() or (data.type == "node" and session.state.phase == "combat"): record_combat(before,data)
 		if not store.save_game(session.state): session.message = store.error
 		if not session.state.mute:
-			sound.cue("card" if data.type == "play" else ("victory" if session.state.phase == "reward" else "click"))
+			sound.cue("card" if data.type == "play" else "click")
+		if not before.is_empty() and active_stage != null and is_instance_valid(active_stage):
+			busy = true
+			lock_controls(base)
+			active_stage.present(before)
+			status_label.text = "적의 행동을 확인하는 중…" if data.type == "end_turn" else "카드 효과 적용 중…"
+			fx.play(session.events,active_stage,before,settings())
+			await fx.finished
+			busy = false
+			if not session.state.mute and session.state.phase in ["reward","result"]:
+				sound.cue("death" if session.state.run.get("result",{}).get("outcome","") == "death" else "victory")
 		render()
 	elif status_label != null: status_label.text = session.message
+
+func settings() -> Dictionary: return session.state.get("settings",{})
+
+func lock_controls(node):
+	if node is Button: node.disabled = true
+	for child in node.get_children(): lock_controls(child)
+
+func on_effect(event: Dictionary):
+	if active_stage != null and is_instance_valid(active_stage): active_stage.cue(event)
+	if session.state.mute: return
+	var kind = {"hit":"hit","block":"block","heal":"heal","poison":"poison","bleed":"hit","reflect":"hit","evade":"magic","boss_phase":"magic"}.get(event.type,"")
+	if event.type == "hit" and event.value == 0: kind = "block"
+	if kind != "": sound.cue(kind)
+
+func record_combat(before: Dictionary, data: Dictionary):
+	var run = session.state.run
+	var battle = before if not before.is_empty() else run.combat
+	if before.is_empty(): run.ui_log = ["전투 시작"]
+	if not run.has("ui_log"): run.ui_log = []
+	if data.type == "play" and data.index >= 0 and data.index < before.hand.size(): run.ui_log.append("▶ "+before.hand[data.index].name+" 사용")
+	if data.type == "end_turn": run.ui_log.append("─ %d턴 종료 ─" % before.turn)
+	for event in session.events:
+		if event.type == "card": continue
+		var text_value = Presenter.event_text(event,battle)
+		if text_value != "": run.ui_log.append(text_value)
+	while run.ui_log.size() > 50: run.ui_log.pop_front()
+
+func _input(event):
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and selected >= 0 and not busy:
+		selected = -1
+		render()
+		get_viewport().set_input_as_handled()
+	if not event is InputEventKey or not event.pressed or event.echo: return
+	if event.keycode == KEY_ESCAPE:
+		if overlay != null: close_modal()
+		elif selected >= 0 and not busy:
+			selected = -1
+			render()
+		get_viewport().set_input_as_handled()
+		return
+	if busy or overlay != null or session.state.phase != "combat": return
+	if event.keycode == KEY_SPACE:
+		get_viewport().set_input_as_handled()
+		command({"type":"end_turn","serial":session.state.serial})
+	elif event.keycode >= KEY_1 and event.keycode <= KEY_9:
+		get_viewport().set_input_as_handled()
+		activate_card(event.keycode-KEY_1)
+
+func activate_card(index: int):
+	if busy or session.state.phase != "combat" or index < 0 or index >= session.state.run.combat.hand.size(): return
+	var card = session.state.run.combat.hand[index]
+	if card.cost > session.state.run.combat.energy: return
+	if card.target == "enemy":
+		selected = index if selected != index else -1
+		render()
+	else: command({"type":"play","index":index,"target":-1,"serial":session.state.serial})
+
+func update_preview():
+	if busy or preview_label == null or not is_instance_valid(preview_label) or session.state.phase != "combat": return
+	var battle = session.state.run.combat
+	var index = selected if selected >= 0 else hovered_card
+	if index < 0 or index >= battle.hand.size():
+		preview_label.text = "카드에 마우스를 올려 효과 확인 · 1~9 카드 / Space 턴 종료 / Esc·우클릭 선택 취소"
+		preview_label.add_theme_color_override("font_color",MUTED)
+		return
+	var card = battle.hand[index]
+	if card.cost > battle.energy:
+		preview_label.text = "%s · 에너지 %d 필요 / 현재 %d" % [card.name,card.cost,battle.energy]
+		preview_label.add_theme_color_override("font_color",Color("ed9d90"))
+		return
+	if card.target == "enemy" and hovered_enemy < 0:
+		preview_label.text = card.name+" · "+session.content.describe(card).replace("\n"," / ")+"  → 적에 마우스를 올려 예상 결과 확인"
+		preview_label.add_theme_color_override("font_color",GOLD)
+		return
+	var projected = Presenter.preview(battle,index,hovered_enemy,int(session.state.run.rng.combat))
+	preview_label.text = card.name+" → "+Presenter.preview_text(projected)
+	preview_label.add_theme_color_override("font_color",Color("ed9d90") if projected.fatal else TEAL)
 
 func action(type: String, extra: Dictionary = {}) -> Callable:
 	var data = extra.duplicate(true)
@@ -150,6 +252,7 @@ func action(type: String, extra: Dictionary = {}) -> Callable:
 	return func(): command(data)
 
 func render():
+	preview_label = null
 	if base != null:
 		remove_child(base)
 		base.queue_free()
@@ -189,6 +292,7 @@ func render():
 	if not session.state.run.is_empty() and session.state.phase != "result":
 		header.add_child(button("원정 효과",show_variants))
 	header.add_child(button("도움말",show_help))
+	header.add_child(button("설정",show_settings))
 	header.add_child(button("소리 " + ("끔" if session.state.mute else "켬"),action("mute")))
 	var line = HSeparator.new()
 	all.add_child(line)
@@ -224,6 +328,12 @@ func render():
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	all.add_child(status_label)
 	if store.error != "": status_label.text = store.error
+	if fx != null: move_child(fx,get_child_count()-1)
+	if overlay != null: move_child(overlay,get_child_count()-1)
+	if rendered_phase != session.state.phase and not settings().get("reduced_motion",false):
+		base.modulate.a = 0
+		create_tween().tween_property(base,"modulate:a",1.0,0.14)
+	rendered_phase = session.state.phase
 
 func make_sidebar(sidebar):
 	var meta = session.state.meta
@@ -277,10 +387,8 @@ func stage(height: float = 220) -> Control:
 	main.add_child(frame)
 	active_stage = Stage.new()
 	active_stage.session = session
+	active_stage.reduced_motion = settings().get("reduced_motion",false)
 	active_stage.target = selected_target()
-	active_stage.impact = session.events.any(func(e): return e.type == "hit")
-	active_stage.enemy_turn = last_command_type == "end_turn"
-	active_stage.hit_targets = session.events.filter(func(e): return e.type == "hit").map(func(e): return e.target)
 	active_stage.custom_minimum_size.y = height
 	active_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	frame.add_child(active_stage)
@@ -384,7 +492,7 @@ func map_screen():
 func selected_target() -> int:
 	if session.state.phase != "combat" or selected < 0: return -1
 	for enemy in session.state.run.combat.enemies:
-		if enemy.hp > 0: return enemy.uid
+		if enemy.hp > 0 and enemy.uid == hovered_enemy: return enemy.uid
 	return -1
 
 func combat():
@@ -400,7 +508,7 @@ func combat():
 		var climate = label(battle.environment.name+" · "+battle.omen.get("name",""),12,TEAL)
 		climate.tooltip_text = battle.environment.description+"\n"+battle.omen.get("description","")
 		top.add_child(climate)
-	var scene = stage(230)
+	var scene = stage(195)
 	# Enemy hit areas contain public status and locked intents.
 	for i in range(battle.enemies.size()):
 		var enemy = battle.enemies[i]
@@ -411,7 +519,7 @@ func combat():
 		if enemy.get("boss",false): title_text += " · " + {"fury":"격노","bulwark":"성채","plague":"역병"}[enemy.variant]
 		if enemy.has("trait"): title_text += " · "+enemy.trait.name
 		target_button.text = title_text+"\n체력 %d/%d · 방어 %d · 힘 %d\n" % [enemy.hp,enemy.max_hp,enemy.block,enemy.get("strength",0)] + (Policy.label(enemy.intent) if enemy.hp > 0 else "쓰러짐") + status_text(enemy)
-		target_button.tooltip_text = enemy.name+status_text(enemy)+"\n"+enemy.get("trait",{}).get("description","")
+		target_button.tooltip_text = enemy.name+"\n"+Presenter.status_help(enemy)+"\n"+enemy.get("trait",{}).get("description","")
 		if enemy.get("phase_rules",false): target_button.tooltip_text += "\n턴 시작에 체력이 절반 이하이면 1회 각성: 힘 +2 (격노는 +3), 성채 방어 +8, 역병은 플레이어 중독 +2. 예고는 턴 중 바뀌지 않습니다."
 		target_button.position = Vector2(0,6)
 		var center = Stage.enemy_x(i,battle.enemies.size())
@@ -423,23 +531,54 @@ func combat():
 		target_button.add_theme_stylebox_override("normal",box_style(Color(0.04,0.07,0.09,0.85),GOLD if selected >= 0 else Color("49605e")))
 		target_button.add_theme_stylebox_override("hover",box_style(Color("273c3d"),GOLD,2))
 		target_button.disabled = enemy.hp <= 0
+		target_button.mouse_entered.connect(func():
+			hovered_enemy = enemy.uid
+			active_stage.target = enemy.uid if selected >= 0 else -1
+			update_preview())
+		target_button.mouse_exited.connect(func():
+			if hovered_enemy == enemy.uid: hovered_enemy = -1
+			active_stage.target = -1
+			update_preview())
 		target_button.pressed.connect(func():
 			if selected >= 0: command({"type":"play","index":selected,"target":enemy.uid,"serial":session.state.serial}))
 		scene.add_child(target_button)
+		var health = ProgressBar.new()
+		health.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		health.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		health.offset_top = -7
+		health.max_value = enemy.max_hp
+		health.value = enemy.hp
+		health.show_percentage = false
+		var fill = StyleBoxFlat.new()
+		fill.bg_color = Color("b76856")
+		health.add_theme_stylebox_override("fill",fill)
+		target_button.add_child(health)
 	var hero_status = label("방어 %d  ·  힘 %d" % [battle.hero.block,battle.hero.get("strength",0)] + status_text(battle.hero),13,TEAL)
 	hero_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hero_status.set_anchor(SIDE_RIGHT,0.32)
 	hero_status.position = Vector2(12,12)
 	scene.add_child(hero_status)
+	hero_status.tooltip_text = Presenter.status_help(battle.hero)
+	preview_label = paragraph(main,"",13,TEAL)
+	preview_label.custom_minimum_size.y = 40
+	preview_label.max_lines_visible = 2
+	preview_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var bar = HBoxContainer.new()
 	main.add_child(bar)
 	bar.add_child(label("◈  에너지 %d / 3" % battle.energy,20,GOLD))
-	var pile = label("    뽑기 %d  ·  버림 %d  ·  소멸 %d" % [battle.draw.size(),battle.discard.size(),battle.exhaust.size()],12,MUTED)
-	pile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.add_child(pile)
+	for pile in [{"id":"draw","name":"뽑기"},{"id":"discard","name":"버림"},{"id":"exhaust","name":"소멸"}]:
+		var b = button("%s %d" % [pile.name,battle[pile.id].size()],func(): show_pile(pile.id,pile.name))
+		b.add_theme_font_size_override("font_size",12)
+		b.set_meta("pile",pile.id)
+		bar.add_child(b)
+	var spacer = Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(spacer)
+	bar.add_child(button("전투 기록",show_log))
 	bar.add_child(button("턴 종료   →",action("end_turn"),true))
 	var scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.follow_focus = true
 	main.add_child(scroll)
 	var hand = HBoxContainer.new()
 	hand.add_theme_constant_override("separation",8)
@@ -448,13 +587,19 @@ func combat():
 		var card = battle.hand[i]
 		var b = card_view(card,145,selected == i)
 		b.disabled = card.cost > battle.energy
-		b.pressed.connect(func():
-			if card.target == "enemy":
-				selected = i if selected != i else -1
-				session.events = []
-				render()
-			else: command({"type":"play","index":i,"target":-1,"serial":session.state.serial}))
+		b.set_meta("hand_index",i)
+		b.tooltip_text += "\n단축키 %d" % (i+1)
+		if b.disabled: b.tooltip_text += "\n에너지 부족 · %d 필요 / 현재 %d" % [card.cost,battle.energy]
+		b.mouse_entered.connect(func():
+			hovered_card = i
+			update_preview())
+		b.mouse_exited.connect(func():
+			if hovered_card == i: hovered_card = -1
+			update_preview())
+		b.pressed.connect(func(): activate_card(i))
 		hand.add_child(b)
+		if selected == i: b.call_deferred("grab_focus")
+	update_preview()
 
 func status_text(actor: Dictionary) -> String:
 	var parts: Array = []
@@ -463,7 +608,7 @@ func status_text(actor: Dictionary) -> String:
 	if actor.get("awakened",false): parts.append("각성")
 	return "\n"+" · ".join(parts) if not parts.is_empty() else ""
 
-func card_view(card: Dictionary, width: int = 180, highlighted: bool = false) -> Button:
+func card_view(card: Dictionary, width: int = 180, highlighted: bool = false, context: String = "") -> Button:
 	var b = button("",func(): pass)
 	b.custom_minimum_size = Vector2(width,208)
 	b.add_theme_stylebox_override("normal",box_style(Color("24272a") if not highlighted else Color("373027"),GOLD if highlighted else Color("655947"),2 if highlighted else 1))
@@ -490,6 +635,7 @@ func card_view(card: Dictionary, width: int = 180, highlighted: bool = false) ->
 	var description = label(session.content.describe(card),12,PAPER)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(description)
+	if context != "": v.add_child(label(context,11,TEAL))
 	for child in v.get_children(): child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return b
 
@@ -508,7 +654,7 @@ func reward():
 	row.add_theme_constant_override("separation",18)
 	page.add_child(row)
 	for i in range(loot.cards.size()):
-		var b = card_view(loot.cards[i],225)
+		var b = card_view(loot.cards[i],225,false,"덱에 같은 기술 %d장" % session.state.run.deck.filter(func(c): return c.id == loot.cards[i].id).size())
 		b.custom_minimum_size.y = 238
 		b.pressed.connect(action("reward",{"index":i}))
 		row.add_child(b)
@@ -524,7 +670,7 @@ func reward():
 			b.custom_minimum_size.y = 68
 			b.set_meta("salvage_index",i)
 			options.add_child(b)
-	if not session.state.run.get("pending_gear",{}).is_empty(): page.add_child(button("발견한 장비 확인 / 착용",show_inventory,true))
+	if not session.state.run.get("pending_gear",{}).is_empty(): main.add_child(button("발견한 장비 확인 / 착용",show_gear_compare,true))
 	main.add_child(button("카드를 받지 않고 계속",action("reward",{"index":-1})))
 
 func event_screen():
@@ -574,7 +720,7 @@ func shop():
 
 func deck_selection():
 	var remove = session.state.run.choice.mode == "remove"
-	heading("MEMORIES", "지울 기억을 고르세요" if remove else "강화할 기술을 고르세요", "강화 시 기본 수치가 증가하며, 호환되는 각인이 하나까지 새겨집니다.")
+	heading("MEMORIES", "지울 기억을 고르세요" if remove else "강화할 기술을 고르세요", "선택한 카드가 이번 원정의 덱에서 사라집니다." if remove else "강화 시 기본 수치가 증가하며, 호환되는 각인이 하나까지 새겨집니다.")
 	if session.state.run.choice.get("reward_selection",false):
 		paragraph(main,"카드를 확정하면 체력 %d 지불 · 취소하면 원래 보상 선택으로 돌아갑니다." % session.state.run.choice.cost_hp,13,GOLD)
 	var scroll = ScrollContainer.new()
@@ -620,6 +766,8 @@ func modal(title: String) -> VBoxContainer:
 	outer.offset_bottom = 285
 	outer.add_theme_stylebox_override("panel",box_style(Color("111b24"),GOLD))
 	overlay.add_child(outer)
+	overlay.gui_input.connect(func(event):
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and not outer.get_global_rect().has_point(event.global_position): close_modal())
 	var v = VBoxContainer.new()
 	v.add_theme_constant_override("separation",14)
 	outer.add_child(v)
@@ -636,6 +784,77 @@ func close_modal():
 		overlay.queue_free()
 		overlay = null
 
+func show_settings():
+	var v = modal("조작과 연출")
+	paragraph(v,"변경한 설정은 자동 저장되며 다음 실행에도 유지됩니다.",14)
+	for option in [{"id":"fast_effects","title":"빠른 전투 연출","text":"효과 사이의 대기 시간을 줄입니다. 규칙과 보상은 같습니다."},{"id":"reduced_motion","title":"움직임 줄이기","text":"화면 흔들림·타격 번쩍임·떠오르는 입자와 배경 움직임을 끕니다. 결과 숫자는 표시합니다."}]:
+		var check = CheckButton.new()
+		check.text = option.title
+		check.button_pressed = settings().get(option.id,false)
+		check.set_meta("setting",option.id)
+		check.toggled.connect(func(value):
+			if not session.state.has("settings"): session.state.settings = {}
+			session.state.settings[option.id] = value
+			if active_stage != null and is_instance_valid(active_stage): active_stage.reduced_motion = settings().get("reduced_motion",false)
+			store.save_game(session.state))
+		v.add_child(check)
+		paragraph(v,option.text,14)
+	paragraph(v,"1~9 · 손패 카드 선택 / 사용\nSpace · 턴 종료\nEsc / 우클릭 · 카드 선택 취소\nEsc / 창 바깥 클릭 · 설명 창 닫기\n창 테두리 드래그 · 크기 조절",15,TEAL)
+
+func show_log():
+	var v = modal("전투 기록 · 최근 50개")
+	var scroll = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(scroll)
+	var page = VBoxContainer.new()
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(page)
+	var history = session.state.run.get("ui_log",[]).duplicate()
+	history.reverse()
+	if history.is_empty(): paragraph(page,"다음 행동부터 기록이 쌓입니다. 적의 의도는 전투 화면에서 확인하세요.")
+	for line in history: paragraph(page,line,14,TEAL if line.begins_with("▶") else PAPER)
+
+func show_pile(id: String, title: String):
+	var v = modal(title+" 더미")
+	paragraph(v,"남은 카드의 목록입니다. 표시 순서는 실제 뽑기 순서와 무관합니다." if id == "draw" else ("이번 전투에서 다시 뽑을 수 없는 카드입니다." if id == "exhaust" else "뽑기 더미가 비면 다시 섞이는 카드입니다."),14,TEAL)
+	var scroll = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(scroll)
+	var grid = GridContainer.new()
+	grid.columns = 4
+	scroll.add_child(grid)
+	var cards = Presenter.pile_cards(session.state.run.combat[id])
+	if cards.is_empty(): paragraph(grid,"비어 있습니다.")
+	for card in cards: grid.add_child(card_view(card,180))
+
+func show_gear_compare():
+	var gear = session.state.run.get("pending_gear",{})
+	if gear.is_empty(): return
+	var current = session.state.run.equipment[gear.slot]
+	var v = modal("장비 비교 · "+("무기" if gear.slot == "weapon" else "방어구"))
+	var row = HBoxContainer.new()
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(row)
+	for entry in [{"title":"현재 착용","gear":current},{"title":"발견한 장비","gear":gear}]:
+		var p = panel(row)
+		p.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		p.add_child(label(entry.title,13,TEAL))
+		p.add_child(label(entry.gear.get("name","미착용"),20,GOLD))
+		paragraph(p,gear_description(entry.gear),15,PAPER)
+	var before = session.content.gear_bonuses(current)
+	var after = session.content.gear_bonuses(gear)
+	var changes = []
+	var terms = {"attack":"공격 피해","block":"카드 방어","heal":"시작 회복","start_block":"시작 방어","gold":"전투 골드","poison_bonus":"카드 중독","bleed_bonus":"카드 출혈","thorns":"시작 가시","start_evade":"시작 회피","draw":"첫 턴 드로우","exhaust_block":"소멸 시 방어"}
+	for key in terms:
+		var delta = after.get(key,0)-before.get(key,0)
+		if delta != 0: changes.append("%s %+d" % [terms[key],delta])
+	paragraph(v,"교체 시 변화 · "+("수치 변화 없음" if changes.is_empty() else " / ".join(changes)),14,TEAL)
+	v.add_child(button("새 장비 착용 (같은 슬롯 교체)",func():
+		if session.equip_pending():
+			store.save_game(session.state)
+			close_modal()
+			render(),true,session.state.phase == "combat"))
+
 func show_help():
 	var v = modal("잔불을 지키는 법")
 	var scroll = ScrollContainer.new()
@@ -648,7 +867,7 @@ func show_help():
 	paragraph(v,"1. 마을에서 출발하고 축복 하나를 고릅니다. 지도에서 연결된 지점을 선택하세요.\n\n2. 매 턴 에너지 3, 손패 5장. 카드 비용은 왼쪽 위 숫자입니다. 공격 카드를 누른 뒤 적을 클릭하세요. 방어·회복 카드는 즉시 사용됩니다.\n\n3. 턴 종료 시 예고된 적 행동이 실행됩니다. 방어는 다음 내 턴 시작에 초기화되고, 버린 카드는 뽑기 더미가 비면 다시 섞입니다. 소멸은 이번 전투에서 제외됩니다.\n\n4. 중독은 적은 행동 전, 플레이어는 모든 적 행동 후 발동하며 1 감소합니다. 약화는 공격 피해 −25%, 취약은 받는 피해 +50%. 힘은 전투 동안 유지됩니다. 방어 파괴는 현재 방어를 없앱니다.\n\n5. 전투 보상과 상점으로 덱을 성장시키세요. 장비는 무기·방어구 하나씩, 각인은 카드 1개 / 장비 2개까지입니다.\n\n6. 숲과 폐성에서 각각 6지점을 지나 왕을 쓰러뜨리세요. 사망·귀환 시 원정 물품은 사라지고 잔불과 마을 해금은 남습니다.\n\n마우스로 조작합니다. 카드가 많으면 가로 스크롤할 수 있습니다. 모든 행동 뒤 자동 저장됩니다.",15,PAPER)
 	paragraph(v,"1.2 전술 확장 · 출발 화면에서 시작 전술 3개 중 하나를 선택한 뒤 축복을 받습니다. 전술마다 12장 덱과 이익·대가가 다릅니다. 전투 후에는 카드 3장 중 1장 또는 무작위 재정비 2개 중 1개를 고릅니다. 카드 제거의 체력 5는 카드를 확정할 때 지불하며 취소하면 보상으로 돌아갑니다. 모닥불의 정찰은 회복·강화 대신 다음 전투 첫 턴 카드 +1장과 방어 +5를 준비합니다. 준비는 첫 턴 카드 +2장 / 방어 +12까지 누적되고 다음 전투에서 한 번 소비됩니다.",14,GOLD)
 
-	paragraph(v,"확장 규칙 · 출혈은 공격 카드 사용 / 공격 행동 직전에 중첩만큼 체력을 잃고 1 감소합니다. 가시는 회피되지 않은 공격마다 공격자에게 방어 무시 피해를 반사합니다. 회피는 다음 공격을 막고 1 감소하며 최대 3입니다. 정화는 독·출혈·약화·취약을 지웁니다.\n환경은 막마다 고정되고, 지도에 표시된 징조와 적의 특성은 원정 효과에서 확인할 수 있습니다. 유물 2개를 모으면 조합 효과가 발동하며 계약은 이번 원정 동안 유지됩니다. 재의 왕은 턴 시작에 체력이 절반 이하이면 1회 각성합니다.\nv1.2.0 · 창 테두리를 드래그해 크기를 바꿀 수 있습니다.",14,TEAL)
+	paragraph(v,"확장 규칙 · 출혈은 공격 카드 사용 / 공격 행동 직전에 중첩만큼 체력을 잃고 1 감소합니다. 가시는 회피되지 않은 공격마다 공격자에게 방어 무시 피해를 반사합니다. 회피는 다음 공격을 막고 1 감소하며 최대 3입니다. 정화는 독·출혈·약화·취약을 지웁니다.\n환경은 막마다 고정되고, 지도에 표시된 징조와 적의 특성은 원정 효과에서 확인할 수 있습니다. 유물 2개를 모으면 조합 효과가 발동하며 계약은 이번 원정 동안 유지됩니다. 재의 왕은 턴 시작에 체력이 절반 이하이면 1회 각성합니다.\nv1.3.0 · 창 테두리를 드래그해 크기를 바꿀 수 있습니다.",14,TEAL)
 
 func show_variants():
 	var v = modal("이번 원정의 효과")
@@ -716,11 +935,7 @@ func show_inventory():
 	if not run.get("pending_gear",{}).is_empty():
 		var gear = run.pending_gear
 		paragraph(contents,"새 장비  /  " + gear.name + "\n" + gear_description(gear),15,GOLD)
-		contents.add_child(button("새 장비 착용 (같은 슬롯 교체)",func():
-			if session.equip_pending():
-				store.save_game(session.state)
-				close_modal()
-				render(),true,session.state.phase == "combat"))
+		contents.add_child(button("새 장비 비교 / 착용",show_gear_compare))
 	paragraph(contents,"유물  /  " + ("없음" if run.relics.is_empty() else "\n".join(run.relics.map(func(r): return r.name+" · "+r.description))),14,TEAL)
 	if run.get("rules_version",1) >= 2:
 		var owned = run.relics.map(func(r): return r.id)

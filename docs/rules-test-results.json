@@ -9,9 +9,10 @@
     "AI heal, crush, support, privacy and fallback",
     "variant rules, 250 decorated maps, relic sets, pacts and genuine v1 save compatibility",
     "starting styles, alternative rewards, preparation, equipment compatibility, feasible quests and genuine v2 saves",
+    "400 read-only card previews, actual outcome equality, blocked-hit metadata, fatal recoil and status explanations",
     "100 full expeditions"
   ],
-  "passed": 39576,
+  "passed": 41682,
   "runs": [
     {
       "actions": 160,

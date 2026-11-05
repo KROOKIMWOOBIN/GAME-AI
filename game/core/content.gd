@@ -100,3 +100,12 @@ func gear_description(gear: Dictionary) -> String:
 		var affix = get_item("gear_affixes",id)
 		lines.append("%s: %s" % [affix.name,affix.description])
 	return "\n".join(lines)
+
+func gear_bonuses(gear: Dictionary) -> Dictionary:
+	if gear.is_empty(): return {}
+	var result = {"attack" if gear.slot == "weapon" else "block":gear.value}
+	for key in gear.get("implicit",{}): result[key] = result.get(key,0)+gear.implicit[key]
+	for id in gear.affixes:
+		var affix = get_item("gear_affixes",id)
+		for key in affix.bonus: result[key] = result.get(key,0)+affix.bonus[key]
+	return result

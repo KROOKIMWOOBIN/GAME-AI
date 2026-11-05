@@ -52,6 +52,7 @@ const doc = `# 《잔불의 서약》 검증 기록
 | 옵션 | 16,000개 카드 생성·강화 조합의 호환성·고정성, 6,000개 장비의 반올림 범위·옵션 수, 별도 1,200개 장비의 슬롯 호환·중복 검사 |
 | 확장 | 250개 시드의 환경·징조·정예 특성, 출혈·회피·가시·관통·정화, 보스 각성, 위험 보상과 계약 중복 거부 |
 | 전술·재정비 | 500개 시드의 전술 전환·의뢰 배정과 모든 경로 열거 비교, 재정비 5종·200개 후보 쌍, 카드 선택 중 저장·취소·체력 비용·중복 거부·정찰 상한과 1회 소비 |
+| 미리 보기·표시 | 400개 카드/상태 조합의 전투·난수 불변과 실제 결과 일치, 반사·출혈 사망 경고, 방어 흡수 메타데이터, 더미 순서 숨김·원본 불변, 합성 효과음 9종 PCM 검사 |
 | 호환 | 1.0.0·1.1.0 태그 소스로 생성한 실제 전투·보상 저장, 강화 각 30개·1.1 장비 120개·상점 품목·가격·난수 상태 일치 |
 | 저장 | 전투 중 상태, 손패·의도·난수와 제시된 보상 복원, 같은 입력 후 동일 상태 |
 | 복구 | 체크섬이 손상된 본 저장을 검증된 백업으로 복구하고 다시 저장 |
@@ -62,9 +63,9 @@ const doc = `# 《잔불의 서약》 검증 기록
 
 ## 실제 창과 크기 변경
 
-Godot의 Windows 네이티브 창에서 **마우스 이벤트 ${ui.clicks}회**로 도움말·출발·전술·축복·지도·공격 카드·적 대상·턴 종료·재정비·취소·카드 확정·휴식 정찰·마을 복귀를 확인했다. 같은 창에서 생산 코드 명령 ${ui.route_actions}개로 시드 3의 보스를 처치하고, 별도 원정에서 카드를 쓰지 않아 사망·정산을 확인했다. 완주 전체가 사람의 마우스 플레이였다는 의미는 아니다.
+Godot의 Windows 네이티브 창에서 **마우스 이벤트 ${ui.clicks}회**로 도움말·설정·출발·전술·축복·지도·카드·적 대상·턴 종료·재정비·취소·확정·정찰·장비 비교/착용·기록·더미 확인·마을 복귀를 확인했다. 1~9 선택, Esc 취소/닫기, Space 단일 턴 종료도 키 이벤트로 검사했다. 같은 창에서 생산 코드 명령 ${ui.route_actions}개로 시드 3의 보스를 처치하고, 별도 원정에서 카드를 쓰지 않아 사망·정산을 확인했다. 완주 전체가 사람의 마우스 플레이였다는 의미는 아니다.
 
-총 ${ui.screenshots.length}회 화면을 캡처했다. 대기·공격·피격·쓰러짐과 한국어를 육안 검수했고, 스프라이트 사이 이펙트 혼입을 수정한 뒤 다시 확인했다.
+총 ${ui.screenshots.length}회 화면을 캡처했다. 대기·공격·피격·쓰러짐과 한국어를 육안 검수했고, 스프라이트 사이 이펙트 혼입을 수정한 뒤 다시 확인했다. 1.3의 작은 전투 영역에서는 8명 × 4포즈가 모두 세로 경계 안에 들어오는지 추가로 자동 검사했다.
 
 - [마을](screenshots/town.png), [축복](screenshots/blessing.png), [지도](screenshots/map.png), [전투](screenshots/combat.png).
 - [공격·피격](screenshots/combat-hit.png), [적 공격](screenshots/enemy-action.png), [상점](screenshots/shop.png), [보상](screenshots/reward.png).
@@ -72,6 +73,8 @@ Godot의 Windows 네이티브 창에서 **마우스 이벤트 ${ui.clicks}회**�
 - [1100×820](screenshots/resize-1100x820.png), [1440×700](screenshots/resize-1440x700.png), [800×450](screenshots/resize-800x450.png), [1000×1000](screenshots/resize-1000x1000.png).
 - [적 3마리](screenshots/swarm.png), [원정 효과](screenshots/run-effects.png), [유물 조합](screenshots/relic-synergies.png). 세 번째 적 대상 선택과 대상 영역 비중첩도 검사했다.
 - [전술 선택](screenshots/starting-styles.png), [재정비 후보](screenshots/salvage-reward.png), [제거 대상 선택](screenshots/salvage-card-choice.png). 긴 의뢰를 표시하는 사이드바는 스크롤해 작은 창에서도 하단 안내를 유지한다.
+- [타격 연출](screenshots/impact-effects.png), [예상 결과](screenshots/target-preview.png), [전투 기록](screenshots/combat-log.png), [더미](screenshots/draw-pile.png), [장비 비교](screenshots/equipment-compare.png), [보상 장비 착용](screenshots/equipment-reward-compare.png), [설정](screenshots/settings.png).
+- [연출 도중 크기 변경](screenshots/effect-resize.png): 이펙트가 장면의 새 위치를 따라가는지, 연출 중 행동 입력이 거부되는지, 연출이 끝나기 전에 결과·손패·난수·화면 세대가 저장되어 있는지 확인했다. 빠른 연출과 움직임 줄이기 설정의 저장·적용·복귀도 검사했다.
 
 창 테두리의 크기 조절과 최대화를 활성화했다. 최소 크기는 800×450이며 가로·세로 비율에 맞춰 UI를 확장한다. 위 창 크기 모두에서 턴 종료 버튼과 상태 안내가 뷰포트 안에 있음을 검사했다. 배포 EXE에서는 Win32 크기 조절 테두리 스타일과 실제 창 크기 변경도 확인했다. 네이티브 창의 스타일과 크기 변경 검사이며, OS 커서를 이용한 장시간 수동 드래그 측정은 아니다.
 

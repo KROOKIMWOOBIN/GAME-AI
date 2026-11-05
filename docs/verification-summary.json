@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-11-05T06:42:13.084Z",
+  "generated_at": "2026-11-05T07:14:32.929Z",
   "engine": "4.7.2-stable (official)",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "checks": {
-    "passed": 39576,
+    "passed": 41682,
     "failed": 0
   },
   "ui": {
-    "clicks": 21,
+    "clicks": 30,
     "display": "Windows",
     "failures": [],
     "renderer": "NVIDIA GeForce GTX 1660 SUPER",
@@ -15,12 +15,18 @@
     "screenshots": [
       "town",
       "help",
+      "settings",
       "starting-styles",
       "blessing",
       "map",
       "combat",
+      "target-preview",
+      "impact-effects",
+      "effect-resize",
       "combat-hit",
       "enemy-action",
+      "combat-log",
+      "draw-pile",
       "run-effects",
       "salvage-reward",
       "salvage-card-choice",
@@ -31,11 +37,13 @@
       "event",
       "rest",
       "deck_choice",
+      "equipment-reward-compare",
       "shop",
       "victory",
       "death",
       "swarm",
       "relic-synergies",
+      "equipment-compare",
       "combat-small",
       "resize-1100x820",
       "resize-1440x700",
@@ -113,7 +121,7 @@
     "engine": "4.7.2-stable (official)",
     "equipment": 12,
     "fingerprint": "d0e29aacec47817330fdd482eaaca344452baea6e96d85bf6f45f82b9d30715f",
-    "game_version": "1.2.0",
+    "game_version": "1.3.0",
     "ok": true,
     "phase": "combat",
     "quests": 9,
@@ -129,22 +137,22 @@
   },
   "installer": {
     "start_menu": true,
-    "existing_save_preserved": true,
-    "uninstall": true,
-    "test_path": "D:\\2026-ai-project\\artifacts\\설치 검사 공백",
-    "install": true,
     "ok": true,
-    "play": true
+    "existing_save_preserved": true,
+    "install": true,
+    "test_path": "D:\\2026-ai-project\\artifacts\\설치 검사 공백",
+    "play": true,
+    "uninstall": true
   },
   "setup": {
     "name": "EmberOath-Setup.exe",
-    "bytes": 44391216,
-    "sha256": "1284d3adb41b08393514c0ef57e11fcb9c17d0945b740b682b0d69f146e40543"
+    "bytes": 44415308,
+    "sha256": "0a297b3addb395c100badf0dde241607df7cf62f58ee111691ab9f9cdcb60b33"
   },
   "zip": {
-    "name": "EmberOath-1.2.0-windows-x64.zip",
-    "bytes": 56444423,
-    "sha256": "474f59911f8614a95f284a3c362465009194e7de3752248e5d33d4364a92af4c"
+    "name": "EmberOath-1.3.0-windows-x64.zip",
+    "bytes": 56467696,
+    "sha256": "2831c45c9937b4d38083fdd978924272b642b77aaafa1d29a12d0b8f985b5b24"
   },
   "limitations": [
     "No timed human playtest; 20–30 minutes is a target, not a measured result.",
