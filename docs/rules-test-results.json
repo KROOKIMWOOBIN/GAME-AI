@@ -1,0 +1,1015 @@
+{
+  "engine": "4.7.2-stable (official)",
+  "failed": 0,
+  "failures": [],
+  "groups": [
+    "combat rules",
+    "500 seeded maps, 12000 card variants, 3000 equipment rolls",
+    "save, restore, determinism, backup, duplicate reward and settlement",
+    "AI heal, crush, support, privacy and fallback",
+    "100 full expeditions"
+  ],
+  "passed": 16646,
+  "runs": [
+    {
+      "actions": 184,
+      "combats": 6,
+      "hp": 49,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 1,
+      "turns": 38,
+      "visited": 12
+    },
+    {
+      "actions": 149,
+      "combats": 6,
+      "hp": 82,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 2,
+      "turns": 29,
+      "visited": 12
+    },
+    {
+      "actions": 152,
+      "combats": 6,
+      "hp": 70,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 3,
+      "turns": 27,
+      "visited": 12
+    },
+    {
+      "actions": 146,
+      "combats": 6,
+      "hp": 55,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 4,
+      "turns": 27,
+      "visited": 12
+    },
+    {
+      "actions": 130,
+      "combats": 6,
+      "hp": 41,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 5,
+      "turns": 20,
+      "visited": 12
+    },
+    {
+      "actions": 165,
+      "combats": 6,
+      "hp": 46,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 6,
+      "turns": 36,
+      "visited": 12
+    },
+    {
+      "actions": 131,
+      "combats": 6,
+      "hp": 31,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 7,
+      "turns": 27,
+      "visited": 12
+    },
+    {
+      "actions": 126,
+      "combats": 6,
+      "hp": 63,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 8,
+      "turns": 23,
+      "visited": 12
+    },
+    {
+      "actions": 154,
+      "combats": 6,
+      "hp": 72,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 9,
+      "turns": 32,
+      "visited": 12
+    },
+    {
+      "actions": 162,
+      "combats": 6,
+      "hp": 68,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 10,
+      "turns": 32,
+      "visited": 12
+    },
+    {
+      "actions": 149,
+      "combats": 6,
+      "hp": 62,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 11,
+      "turns": 31,
+      "visited": 12
+    },
+    {
+      "actions": 134,
+      "combats": 6,
+      "hp": 82,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 12,
+      "turns": 26,
+      "visited": 12
+    },
+    {
+      "actions": 128,
+      "combats": 6,
+      "hp": 45,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 13,
+      "turns": 23,
+      "visited": 12
+    },
+    {
+      "actions": 139,
+      "combats": 6,
+      "hp": 82,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 14,
+      "turns": 26,
+      "visited": 12
+    },
+    {
+      "actions": 151,
+      "combats": 6,
+      "hp": 48,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 15,
+      "turns": 31,
+      "visited": 12
+    },
+    {
+      "actions": 159,
+      "combats": 6,
+      "hp": 43,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 16,
+      "turns": 32,
+      "visited": 12
+    },
+    {
+      "actions": 130,
+      "combats": 6,
+      "hp": 42,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 17,
+      "turns": 26,
+      "visited": 12
+    },
+    {
+      "actions": 127,
+      "combats": 6,
+      "hp": 73,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 18,
+      "turns": 25,
+      "visited": 12
+    },
+    {
+      "actions": 155,
+      "combats": 6,
+      "hp": 55,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 19,
+      "turns": 27,
+      "visited": 12
+    },
+    {
+      "actions": 142,
+      "combats": 6,
+      "hp": 74,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 20,
+      "turns": 30,
+      "visited": 12
+    },
+    {
+      "actions": 178,
+      "combats": 6,
+      "hp": 46,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 21,
+      "turns": 38,
+      "visited": 12
+    },
+    {
+      "actions": 154,
+      "combats": 6,
+      "hp": 27,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 22,
+      "turns": 30,
+      "visited": 12
+    },
+    {
+      "actions": 152,
+      "combats": 6,
+      "hp": 82,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 23,
+      "turns": 29,
+      "visited": 12
+    },
+    {
+      "actions": 153,
+      "combats": 6,
+      "hp": 41,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 24,
+      "turns": 29,
+      "visited": 12
+    },
+    {
+      "actions": 131,
+      "combats": 6,
+      "hp": 82,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 25,
+      "turns": 23,
+      "visited": 12
+    },
+    {
+      "actions": 124,
+      "combats": 6,
+      "hp": 43,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 26,
+      "turns": 25,
+      "visited": 12
+    },
+    {
+      "actions": 142,
+      "combats": 6,
+      "hp": 50,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 27,
+      "turns": 29,
+      "visited": 12
+    },
+    {
+      "actions": 156,
+      "combats": 6,
+      "hp": 49,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 28,
+      "turns": 32,
+      "visited": 12
+    },
+    {
+      "actions": 172,
+      "combats": 6,
+      "hp": 54,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 29,
+      "turns": 32,
+      "visited": 12
+    },
+    {
+      "actions": 147,
+      "combats": 6,
+      "hp": 56,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 30,
+      "turns": 32,
+      "visited": 12
+    },
+    {
+      "actions": 137,
+      "combats": 6,
+      "hp": 67,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 31,
+      "turns": 25,
+      "visited": 12
+    },
+    {
+      "actions": 148,
+      "combats": 6,
+      "hp": 49,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 32,
+      "turns": 29,
+      "visited": 12
+    },
+    {
+      "actions": 132,
+      "combats": 6,
+      "hp": 72,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 33,
+      "turns": 26,
+      "visited": 12
+    },
+    {
+      "actions": 119,
+      "combats": 6,
+      "hp": 47,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 34,
+      "turns": 22,
+      "visited": 12
+    },
+    {
+      "actions": 139,
+      "combats": 6,
+      "hp": 47,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 35,
+      "turns": 28,
+      "visited": 12
+    },
+    {
+      "actions": 168,
+      "combats": 6,
+      "hp": 49,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 36,
+      "turns": 33,
+      "visited": 12
+    },
+    {
+      "actions": 145,
+      "combats": 6,
+      "hp": 66,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 37,
+      "turns": 26,
+      "visited": 12
+    },
+    {
+      "actions": 157,
+      "combats": 6,
+      "hp": 62,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 38,
+      "turns": 34,
+      "visited": 12
+    },
+    {
+      "actions": 133,
+      "combats": 6,
+      "hp": 63,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 39,
+      "turns": 23,
+      "visited": 12
+    },
+    {
+      "actions": 151,
+      "combats": 6,
+      "hp": 32,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 40,
+      "turns": 29,
+      "visited": 12
+    },
+    {
+      "actions": 137,
+      "combats": 6,
+      "hp": 55,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 41,
+      "turns": 24,
+      "visited": 12
+    },
+    {
+      "actions": 152,
+      "combats": 6,
+      "hp": 67,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 42,
+      "turns": 32,
+      "visited": 12
+    },
+    {
+      "actions": 140,
+      "combats": 6,
+      "hp": 29,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 43,
+      "turns": 29,
+      "visited": 12
+    },
+    {
+      "actions": 128,
+      "combats": 6,
+      "hp": 20,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 44,
+      "turns": 25,
+      "visited": 12
+    },
+    {
+      "actions": 134,
+      "combats": 6,
+      "hp": 50,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 45,
+      "turns": 25,
+      "visited": 12
+    },
+    {
+      "actions": 142,
+      "combats": 6,
+      "hp": 68,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 46,
+      "turns": 27,
+      "visited": 12
+    },
+    {
+      "actions": 169,
+      "combats": 6,
+      "hp": 50,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 47,
+      "turns": 35,
+      "visited": 12
+    },
+    {
+      "actions": 163,
+      "combats": 6,
+      "hp": 48,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 48,
+      "turns": 32,
+      "visited": 12
+    },
+    {
+      "actions": 136,
+      "combats": 6,
+      "hp": 20,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 49,
+      "turns": 27,
+      "visited": 12
+    },
+    {
+      "actions": 144,
+      "combats": 6,
+      "hp": 66,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 50,
+      "turns": 30,
+      "visited": 12
+    },
+    {
+      "actions": 143,
+      "combats": 6,
+      "hp": 68,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 51,
+      "turns": 27,
+      "visited": 12
+    },
+    {
+      "actions": 191,
+      "combats": 6,
+      "hp": 57,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 52,
+      "turns": 38,
+      "visited": 12
+    },
+    {
+      "actions": 139,
+      "combats": 6,
+      "hp": 0,
+      "outcome": "death",
+      "phase": "result",
+      "seed": 53,
+      "turns": 27,
+      "visited": 12
+    },
+    {
+      "actions": 158,
+      "combats": 6,
+      "hp": 25,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 54,
+      "turns": 31,
+      "visited": 12
+    },
+    {
+      "actions": 122,
+      "combats": 6,
+      "hp": 49,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 55,
+      "turns": 22,
+      "visited": 12
+    },
+    {
+      "actions": 157,
+      "combats": 6,
+      "hp": 64,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 56,
+      "turns": 31,
+      "visited": 12
+    },
+    {
+      "actions": 147,
+      "combats": 6,
+      "hp": 42,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 57,
+      "turns": 32,
+      "visited": 12
+    },
+    {
+      "actions": 158,
+      "combats": 6,
+      "hp": 56,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 58,
+      "turns": 28,
+      "visited": 12
+    },
+    {
+      "actions": 161,
+      "combats": 6,
+      "hp": 61,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 59,
+      "turns": 32,
+      "visited": 12
+    },
+    {
+      "actions": 173,
+      "combats": 6,
+      "hp": 29,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 60,
+      "turns": 38,
+      "visited": 12
+    },
+    {
+      "actions": 147,
+      "combats": 6,
+      "hp": 46,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 61,
+      "turns": 26,
+      "visited": 12
+    },
+    {
+      "actions": 142,
+      "combats": 6,
+      "hp": 17,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 62,
+      "turns": 25,
+      "visited": 12
+    },
+    {
+      "actions": 147,
+      "combats": 6,
+      "hp": 62,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 63,
+      "turns": 28,
+      "visited": 12
+    },
+    {
+      "actions": 146,
+      "combats": 6,
+      "hp": 0,
+      "outcome": "death",
+      "phase": "result",
+      "seed": 64,
+      "turns": 25,
+      "visited": 12
+    },
+    {
+      "actions": 125,
+      "combats": 6,
+      "hp": 32,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 65,
+      "turns": 23,
+      "visited": 12
+    },
+    {
+      "actions": 143,
+      "combats": 6,
+      "hp": 55,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 66,
+      "turns": 28,
+      "visited": 12
+    },
+    {
+      "actions": 126,
+      "combats": 6,
+      "hp": 38,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 67,
+      "turns": 22,
+      "visited": 12
+    },
+    {
+      "actions": 143,
+      "combats": 6,
+      "hp": 38,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 68,
+      "turns": 25,
+      "visited": 12
+    },
+    {
+      "actions": 132,
+      "combats": 6,
+      "hp": 77,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 69,
+      "turns": 28,
+      "visited": 12
+    },
+    {
+      "actions": 131,
+      "combats": 6,
+      "hp": 56,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 70,
+      "turns": 27,
+      "visited": 12
+    },
+    {
+      "actions": 141,
+      "combats": 6,
+      "hp": 61,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 71,
+      "turns": 26,
+      "visited": 12
+    },
+    {
+      "actions": 136,
+      "combats": 6,
+      "hp": 38,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 72,
+      "turns": 28,
+      "visited": 12
+    },
+    {
+      "actions": 140,
+      "combats": 6,
+      "hp": 52,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 73,
+      "turns": 28,
+      "visited": 12
+    },
+    {
+      "actions": 132,
+      "combats": 6,
+      "hp": 43,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 74,
+      "turns": 24,
+      "visited": 12
+    },
+    {
+      "actions": 128,
+      "combats": 6,
+      "hp": 69,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 75,
+      "turns": 24,
+      "visited": 12
+    },
+    {
+      "actions": 139,
+      "combats": 6,
+      "hp": 35,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 76,
+      "turns": 28,
+      "visited": 12
+    },
+    {
+      "actions": 154,
+      "combats": 6,
+      "hp": 33,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 77,
+      "turns": 27,
+      "visited": 12
+    },
+    {
+      "actions": 125,
+      "combats": 6,
+      "hp": 54,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 78,
+      "turns": 26,
+      "visited": 12
+    },
+    {
+      "actions": 154,
+      "combats": 6,
+      "hp": 76,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 79,
+      "turns": 29,
+      "visited": 12
+    },
+    {
+      "actions": 135,
+      "combats": 6,
+      "hp": 52,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 80,
+      "turns": 27,
+      "visited": 12
+    },
+    {
+      "actions": 171,
+      "combats": 6,
+      "hp": 55,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 81,
+      "turns": 36,
+      "visited": 12
+    },
+    {
+      "actions": 166,
+      "combats": 6,
+      "hp": 41,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 82,
+      "turns": 35,
+      "visited": 12
+    },
+    {
+      "actions": 134,
+      "combats": 6,
+      "hp": 46,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 83,
+      "turns": 28,
+      "visited": 12
+    },
+    {
+      "actions": 131,
+      "combats": 6,
+      "hp": 24,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 84,
+      "turns": 25,
+      "visited": 12
+    },
+    {
+      "actions": 127,
+      "combats": 6,
+      "hp": 24,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 85,
+      "turns": 23,
+      "visited": 12
+    },
+    {
+      "actions": 139,
+      "combats": 6,
+      "hp": 74,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 86,
+      "turns": 28,
+      "visited": 12
+    },
+    {
+      "actions": 148,
+      "combats": 6,
+      "hp": 37,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 87,
+      "turns": 28,
+      "visited": 12
+    },
+    {
+      "actions": 143,
+      "combats": 6,
+      "hp": 49,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 88,
+      "turns": 31,
+      "visited": 12
+    },
+    {
+      "actions": 165,
+      "combats": 6,
+      "hp": 12,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 89,
+      "turns": 36,
+      "visited": 12
+    },
+    {
+      "actions": 130,
+      "combats": 6,
+      "hp": 47,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 90,
+      "turns": 28,
+      "visited": 12
+    },
+    {
+      "actions": 139,
+      "combats": 6,
+      "hp": 66,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 91,
+      "turns": 25,
+      "visited": 12
+    },
+    {
+      "actions": 163,
+      "combats": 6,
+      "hp": 61,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 92,
+      "turns": 33,
+      "visited": 12
+    },
+    {
+      "actions": 139,
+      "combats": 6,
+      "hp": 56,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 93,
+      "turns": 24,
+      "visited": 12
+    },
+    {
+      "actions": 159,
+      "combats": 6,
+      "hp": 82,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 94,
+      "turns": 32,
+      "visited": 12
+    },
+    {
+      "actions": 138,
+      "combats": 6,
+      "hp": 0,
+      "outcome": "death",
+      "phase": "result",
+      "seed": 95,
+      "turns": 27,
+      "visited": 12
+    },
+    {
+      "actions": 157,
+      "combats": 6,
+      "hp": 82,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 96,
+      "turns": 30,
+      "visited": 12
+    },
+    {
+      "actions": 152,
+      "combats": 6,
+      "hp": 57,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 97,
+      "turns": 29,
+      "visited": 12
+    },
+    {
+      "actions": 145,
+      "combats": 6,
+      "hp": 66,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 98,
+      "turns": 31,
+      "visited": 12
+    },
+    {
+      "actions": 145,
+      "combats": 6,
+      "hp": 57,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 99,
+      "turns": 30,
+      "visited": 12
+    },
+    {
+      "actions": 128,
+      "combats": 6,
+      "hp": 46,
+      "outcome": "victory",
+      "phase": "result",
+      "seed": 100,
+      "turns": 23,
+      "visited": 12
+    }
+  ]
+}

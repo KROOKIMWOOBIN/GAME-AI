@@ -1,0 +1,9 @@
+{
+  "start_menu": true,
+  "ok": true,
+  "play": true,
+  "test_path": "D:\\2026-ai-project\\artifacts\\설치 검사 공백",
+  "install": true,
+  "uninstall": true,
+  "existing_save_preserved": true
+}

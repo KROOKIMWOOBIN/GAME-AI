@@ -1,113 +1,85 @@
-﻿param([string]$ZipPath, [switch]$CheckWindow)
+param([switch]$CheckWindow)
 $ErrorActionPreference = 'Stop'
-$projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-Set-Location -LiteralPath $projectRoot
-if (-not $ZipPath) {
-    $appVersion = ([xml](Get-Content -LiteralPath 'pom.xml' -Raw)).project.version
-    $ZipPath = "dist\DaVinciCode-$appVersion-windows-x64.zip"
-}
-$zip = [IO.Path]::GetFullPath((Join-Path $projectRoot $ZipPath))
-if (-not (Test-Path -LiteralPath $zip)) { throw "ZIP 없음: $zip" }
-$expected = ((Get-Content -LiteralPath (Join-Path (Split-Path $zip) 'SHA256SUMS.txt') -Raw).Trim() -split '\s+')[0]
-$actual = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLower()
-if ($actual -ne $expected) { throw '배포 ZIP 체크섬 불일치' }
-# A unique path containing both spaces and Korean characters also verifies portable path handling.
-$testRoot = Join-Path $projectRoot ('target\portable test 한글 ' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
-New-Item -ItemType Directory -Path $testRoot -Force | Out-Null
-Expand-Archive -LiteralPath $zip -DestinationPath $testRoot
-$exe = Join-Path $testRoot 'DaVinciCode\DaVinciCode.exe'
-$resultFile = Join-Path $testRoot 'smoke-result.txt'
-$oldPath = $env:PATH
-$oldJavaHome = $env:JAVA_HOME
-$oldJreHome = $env:JRE_HOME
-$oldJavaOptions = $env:JAVA_TOOL_OPTIONS
-$oldJdkOptions = $env:JDK_JAVA_OPTIONS
-$oldPackageDebug = $env:JPACKAGE_DEBUG
-$oldLauncherDebug = $env:_JAVA_LAUNCHER_DEBUG
+$projectRoot = Split-Path -Parent $PSScriptRoot
+$smokeRoot = Join-Path $projectRoot 'artifacts/배포 검사 공백'
+New-Item -ItemType Directory -Force $smokeRoot | Out-Null
+Expand-Archive -LiteralPath (Join-Path $projectRoot 'dist/EmberOath-1.0.0-windows-x64.zip') -DestinationPath $smokeRoot -Force
+$exePath = Join-Path $smokeRoot 'EmberOath/EmberOath.exe'
+$resultPath = Join-Path $smokeRoot 'smoke.json'
+$stdoutPath = Join-Path $smokeRoot 'stdout.txt'
+$stderrPath = Join-Path $smokeRoot 'stderr.txt'
+$savedPathValue = $env:PATH
 try {
     $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
-    Remove-Item Env:JAVA_HOME,Env:JRE_HOME,Env:JAVA_TOOL_OPTIONS,Env:JDK_JAVA_OPTIONS -ErrorAction SilentlyContinue
-    if (Get-Command java -ErrorAction SilentlyContinue) { throw 'PATH에 외부 Java가 남아 있습니다.' }
-    $env:JPACKAGE_DEBUG = 'true'
-    $env:_JAVA_LAUNCHER_DEBUG = 'true'
-    $stdoutFile = Join-Path $projectRoot 'target\distribution-stdout.txt'
-    $stderrFile = Join-Path $projectRoot 'target\distribution-stderr.txt'
-    $process = Start-Process -FilePath $exe -ArgumentList @('--smoke-test', ('"' + $resultFile + '"')) -PassThru -WindowStyle Hidden -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
-    $null = $process.Handle # Keep the native exit-code handle open even for a very short process.
-    if (-not $process.WaitForExit(30000)) { $process.Kill(); throw '배포 EXE 실행 시간 초과' }
-    if ($process.ExitCode -ne 0) {
-        Get-Content -LiteralPath $stdoutFile,$stderrFile -Encoding UTF8
-        if (Test-Path -LiteralPath $resultFile) { Get-Content -LiteralPath $resultFile -Encoding UTF8 }
-        throw "배포 EXE 실패: $($process.ExitCode)"
-    }
-    $env:JPACKAGE_DEBUG = $oldPackageDebug
-    $env:_JAVA_LAUNCHER_DEBUG = $oldLauncherDebug
-    if (-not (Test-Path -LiteralPath $resultFile)) { throw '배포 EXE 결과 파일 누락' }
-    $result = Get-Content -LiteralPath $resultFile -Raw -Encoding UTF8
-    if ($result -notmatch 'PASS: 20 completed games') { throw '전체 경기 검사 실패' }
-    if ($result -notmatch 'DaVinciCode\\runtime') { throw '동봉한 런타임을 사용하지 않았습니다.' }
-    $report = "ZIP SHA256: $actual`nExternal java command: absent`n" + $result
+    $proc = Start-Process -FilePath $exePath -ArgumentList @('--headless','--','--save-file','user://portable-smoke.json','--smoke-test',('"'+$resultPath+'"')) -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
+    if (-not $proc.WaitForExit(30000)) { $proc.Kill(); throw 'Portable smoke timed out' }
+    if ($proc.ExitCode -ne 0) { throw "Portable smoke exit $($proc.ExitCode)" }
+    $result = Get-Content -LiteralPath $resultPath -Raw | ConvertFrom-Json
+    if (-not $result.ok -or $result.cards -ne 24 -or $result.phase -ne 'combat') { throw 'Portable smoke failed' }
+    if ((Get-Content -LiteralPath $stderrPath -Raw) -match '(SCRIPT ERROR|ERROR:)') { throw 'Runtime errors in exported game' }
+    $resumePath = Join-Path $smokeRoot 'resume.json'
+    $resumeProcess = Start-Process -FilePath $exePath -ArgumentList @('--headless','--','--save-file','user://portable-smoke.json','--smoke-test',('"'+$resumePath+'"'),'--resume-probe') -WindowStyle Hidden -PassThru -RedirectStandardError (Join-Path $smokeRoot 'resume-stderr.txt')
+    if (-not $resumeProcess.WaitForExit(30000)) { $resumeProcess.Kill(); throw 'Portable resume timed out' }
+    if ($resumeProcess.ExitCode -ne 0) { throw 'Portable resume failed' }
+    $resumed = Get-Content -LiteralPath $resumePath -Raw | ConvertFrom-Json
+    if (-not $resumed.ok -or -not $resumed.resumed -or $resumed.fingerprint -ne $result.fingerprint) { throw 'Save state differs after process restart' }
+    $result | Add-Member -NotePropertyName restart_verified -NotePropertyValue $true
     if ($CheckWindow) {
-        Add-Type @'
+        if (-not ('EmberWindowProbe' -as [type])) {
+            Add-Type @'
 using System;
-using System.Text;
 using System.Runtime.InteropServices;
-public static class DaVinciWindowProbe {
-    private delegate bool Callback(IntPtr h, IntPtr l);
-    [DllImport("user32.dll")] private static extern bool EnumWindows(Callback c, IntPtr l);
-    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
-    [DllImport("user32.dll", CharSet=CharSet.Unicode)] private static extern int GetWindowText(IntPtr h, StringBuilder t, int n);
-    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
-    public static IntPtr Find(uint processId) {
+public static class EmberWindowProbe {
+    public static string Trace = "";
+    [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left, Top, Right, Bottom; }
+    public delegate bool EnumProc(IntPtr handle, IntPtr state);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc callback, IntPtr state);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr handle, out uint processId);
+    [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr handle, out Rect rectangle);
+    [DllImport("user32.dll", EntryPoint="GetWindowLongPtrW")] static extern IntPtr GetWindowLongPtr(IntPtr handle, int index);
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr handle, IntPtr after, int x, int y, int width, int height, uint flags);
+    static IntPtr Find(int processId) {
         IntPtr found = IntPtr.Zero;
-        EnumWindows((h, l) => {
-            uint p; GetWindowThreadProcessId(h, out p);
-            if (p == processId) {
-                var text = new StringBuilder(512); GetWindowText(h, text, 512);
-                if (text.ToString().Contains("다빈치 코드")) { found = h; return false; }
-            }
+        EnumWindows((handle, state) => {
+            uint owner; Rect rectangle;
+            GetWindowThreadProcessId(handle, out owner);
+            if (owner == processId && GetClientRect(handle, out rectangle) && rectangle.Right >= 800 && rectangle.Bottom >= 450 && (GetWindowLongPtr(handle,-16).ToInt64() & 0x40000) != 0) found = handle;
             return true;
         }, IntPtr.Zero);
         return found;
     }
+    public static bool HasWindow(int processId) {
+        return Find(processId) != IntPtr.Zero;
+    }
+    public static bool CanResize(int processId) {
+        IntPtr handle = Find(processId);
+        long style = handle == IntPtr.Zero ? 0 : GetWindowLongPtr(handle, -16).ToInt64();
+        Trace = "handle=" + handle + " style=" + style.ToString("X");
+        if (handle == IntPtr.Zero || (style & 0x40000) == 0) return false;
+        Rect before, after;
+        GetClientRect(handle, out before);
+        if (!SetWindowPos(handle, IntPtr.Zero, 0, 0, 1100, 820, 0x16)) { Trace += " SetWindowPos failed"; return false; }
+        System.Threading.Thread.Sleep(200);
+        GetClientRect(handle, out after);
+        Trace += " before=" + before.Right + "x" + before.Bottom + " after=" + after.Right + "x" + after.Bottom;
+        return before.Right != after.Right && before.Bottom != after.Bottom;
+    }
 }
 '@
-        for ($launch = 1; $launch -le 2; $launch++) {
-            $ui = Start-Process -FilePath $exe -PassThru -WindowStyle Hidden
-            $ready = $false
-            for ($attempt = 0; $attempt -lt 50; $attempt++) {
-                Start-Sleep -Milliseconds 100
-                $ui.Refresh()
-                if ($ui.HasExited) { throw '배포 GUI가 예기치 않게 종료되었습니다.' }
-                $windowHandle = [DaVinciWindowProbe]::Find($ui.Id)
-                # The Windows jpackage launcher creates a child instance to host the JVM.
-                if ($windowHandle -eq [IntPtr]::Zero) {
-                    $children = Get-CimInstance Win32_Process -Filter "ParentProcessId = $($ui.Id)"
-                    foreach ($child in $children) {
-                        $windowHandle = [DaVinciWindowProbe]::Find($child.ProcessId)
-                        if ($windowHandle -ne [IntPtr]::Zero) { break }
-                    }
-                }
-                if ($windowHandle -ne [IntPtr]::Zero) { $ready = $true; break }
-            }
-            if (-not $ready) { $ui.Kill(); throw '배포 GUI 창을 확인할 수 없습니다.' }
-            $report += "GUI launch $launch`: Korean Swing window created (hidden launch)`n"
-            if (-not [DaVinciWindowProbe]::PostMessage($windowHandle, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)) {
-                $ui.Kill(); throw '배포 GUI 종료 요청 실패'
-            }
-            if (-not $ui.WaitForExit(10000)) { $ui.Kill(); throw '배포 GUI가 종료되지 않았습니다.' }
-            if ($ui.ExitCode -ne 0) { throw '배포 GUI 비정상 종료' }
         }
+        $windowProcess = Start-Process -FilePath $exePath -ArgumentList @('--','--save-file','user://portable-smoke.json') -WindowStyle Hidden -PassThru
+        try {
+            $windowProcess.WaitForInputIdle(15000) | Out-Null
+            for ($attempt = 0; $attempt -lt 30; $attempt++) {
+                Start-Sleep -Milliseconds 200
+                $windowProcess.Refresh()
+                if ($windowProcess.HasExited -or [EmberWindowProbe]::HasWindow($windowProcess.Id)) { break }
+            }
+            if ($windowProcess.HasExited -or -not [EmberWindowProbe]::HasWindow($windowProcess.Id)) { throw 'Exported game has no native window' }
+            if (-not [EmberWindowProbe]::CanResize($windowProcess.Id)) { throw ('Native resize check failed: ' + [EmberWindowProbe]::Trace) }
+            $result | Add-Member -NotePropertyName native_resize_verified -NotePropertyValue $true
+        } finally { if (-not $windowProcess.HasExited) { $windowProcess.Kill() } }
     }
-    $report += "Network adapter: unchanged; physical disconnection not tested`n"
-    [IO.File]::WriteAllText((Join-Path $projectRoot 'docs\distribution-smoke.txt'), $report, [Text.UTF8Encoding]::new($false))
-    Write-Output $report
-} finally {
-    $env:PATH = $oldPath
-    $env:JAVA_HOME = $oldJavaHome
-    $env:JRE_HOME = $oldJreHome
-    $env:JAVA_TOOL_OPTIONS = $oldJavaOptions
-    $env:JDK_JAVA_OPTIONS = $oldJdkOptions
-    $env:JPACKAGE_DEBUG = $oldPackageDebug
-    $env:_JAVA_LAUNCHER_DEBUG = $oldLauncherDebug
-}
+    $result | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $projectRoot 'docs/distribution-smoke.json') -Encoding utf8
+    Write-Output 'PASS: Korean/space path, embedded resources, isolated PATH, combat and user save round trip'
+} finally { $env:PATH = $savedPathValue }

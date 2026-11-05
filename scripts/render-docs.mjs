@@ -16,7 +16,7 @@ for (const candidate of candidates) {
 }
 if (!executablePath) throw new Error('Chrome/Edge 경로를 BROWSER_PATH에 지정하세요.');
 const sheets = markdown.split(/<!--\s*pagebreak\s*-->/).map(m => `<section class="sheet">${marked.parse(m)}</section>`).join('\n');
-const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>다빈치 코드 기획서</title>
+const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>잔불의 서약 기획서</title>
 <style>
 @page { size: A4; }
 * { box-sizing: border-box; }
@@ -46,14 +46,14 @@ try {
   await page.pdf({ path: pdfPath, format: 'A4', printBackground: true,
     margin: { top: '17mm', bottom: '18mm', left: '17mm', right: '17mm' },
     displayHeaderFooter: true, headerTemplate: '<span></span>',
-    footerTemplate: '<div style="font-family:Arial;font-size:8px;color:#76818d;width:100%;padding:0 17mm;display:flex;justify-content:space-between"><span>DA VINCI CODE · PROJECT PROPOSAL</span><span class="pageNumber"></span></div>' });
+    footerTemplate: '<div style="font-family:Arial;font-size:8px;color:#76818d;width:100%;padding:0 17mm;display:flex;justify-content:space-between"><span>EMBER OATH · PROJECT PROPOSAL</span><span class="pageNumber"></span></div>' });
   const pdf = await getDocument({ data: new Uint8Array(await fs.readFile(pdfPath)), useSystemFonts: true }).promise;
-  if (pdf.numPages !== 7) throw new Error(`7쪽 예상, 실제 ${pdf.numPages}쪽. 레이아웃을 확인하세요.`);
+  if (pdf.numPages !== 5) throw new Error(`5쪽 예상, 실제 ${pdf.numPages}쪽. 레이아웃을 확인하세요.`);
   for (let i = 1; i <= pdf.numPages; i++) {
     const p = await pdf.getPage(i);
     const text = (await p.getTextContent()).items.map(item => item.str).join(' ');
     if (!/[가-힣]/.test(text) || text.length < 200) throw new Error(`${i}쪽 한글 텍스트가 누락되었습니다.`);
     console.log(`PDF page ${i}: ${text.length} text characters`);
   }
-  console.log(`기획서 PDF 생성 및 한글 텍스트 확인: ${pdfPath} (7 pages)`);
+  console.log(`기획서 PDF 생성 및 한글 텍스트 확인: ${pdfPath} (5 pages)`);
 } finally { await browser.close(); }

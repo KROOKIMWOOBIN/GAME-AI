@@ -1,0 +1,12 @@
+{
+  "cards": 24,
+  "engine": "4.7.2-stable (official)",
+  "fingerprint": "27604f467b10221bfa6a2ac6f54a23d9abf7c0cf72545920a90cde363cb9f19d",
+  "ok": true,
+  "phase": "combat",
+  "resumed": false,
+  "save_dir": "C:/Users/User/AppData/Roaming/Godot/app_userdata/잔불의 서약",
+  "turn": 2,
+  "restart_verified": true,
+  "native_resize_verified": true
+}

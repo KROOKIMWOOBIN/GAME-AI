@@ -1,0 +1,37 @@
+name: Publish Ember Oath release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .tools
+          key: ember-tools-${{ hashFiles('scripts/*-lock.json') }}
+      - name: Build and test EXE, ZIP and installer
+        run: ./scripts/package-windows.ps1
+      - name: Verify portable game and installer
+        run: |
+          ./scripts/verify-distribution.ps1
+          ./scripts/verify-installer.ps1
+      - name: Publish downloadable assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = 'ember-oath-v1.0.0'
+          gh release view $tag --json id 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag dist/EmberOath-Setup.exe dist/EmberOath-1.0.0-windows-x64.zip dist/SHA256SUMS.txt docs/기획서.pdf --clobber
+            if ($LASTEXITCODE -ne 0) { throw 'Asset upload failed' }
+            gh release edit $tag --latest --title '잔불의 서약 1.0.0' --notes-file docs/release-notes.md
+          } else {
+            gh release create $tag dist/EmberOath-Setup.exe dist/EmberOath-1.0.0-windows-x64.zip dist/SHA256SUMS.txt docs/기획서.pdf --latest --target $env:GITHUB_SHA --title '잔불의 서약 1.0.0' --notes-file docs/release-notes.md
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Release publication failed' }

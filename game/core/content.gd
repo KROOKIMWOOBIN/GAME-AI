@@ -1,0 +1,78 @@
+extends RefCounted
+var data: Dictionary
+
+func _init():
+	data = normalize(JSON.parse_string(FileAccess.get_file_as_string("res://game/data/content.json")))
+
+static func normalize(value, key: String = ""):
+	if value is Dictionary:
+		var result = {}
+		for k in value: result[k] = normalize(value[k],k)
+		return result
+	if value is Array:
+		return value.map(func(v): return normalize(v))
+	if value is float and value == floor(value) and not key in ["elapsed","score"]:
+		return int(value)
+	return value
+
+func get_item(group: String, id: String) -> Dictionary:
+	for item in data[group]:
+		if item.id == id:
+			return item.duplicate(true)
+	return {}
+
+func card(id: String, dice, random_option: bool = false) -> Dictionary:
+	var c = get_item("cards", id)
+	c.upgraded = false
+	c.affix = ""
+	if random_option and dice.between(0, 3) == 0:
+		add_affix(c, dice)
+	return c
+
+func add_affix(c: Dictionary, dice) -> void:
+	if c.get("affix", "") != "":
+		return
+	var options = ["ward"]
+	if c.effects.has("attack") or c.effects.has("all_attack"):
+		options.append("keen")
+	if not c.effects.has("draw") and not c.effects.has("energy"):
+		options.append("mending")
+	c.affix = dice.pick(options)
+	match c.affix:
+		"ward": c.effects.block = c.effects.get("block", 0) + 2
+		"keen":
+			var key = "attack" if c.effects.has("attack") else "all_attack"
+			c.effects[key] += 2
+		"mending": c.effects.heal = c.effects.get("heal", 0) + 1
+
+func upgrade(c: Dictionary, dice) -> void:
+	if c.get("upgraded", false):
+		return
+	c.upgraded = true
+	for key in c.effects:
+		if key in ["attack", "all_attack", "block", "heal"]:
+			c.effects[key] += 3
+		elif key in ["poison", "strength"]:
+			c.effects[key] += 1
+	add_affix(c, dice)
+
+func describe(c: Dictionary) -> String:
+	var terms = {"attack":"피해 %d", "all_attack":"모든 적에게 피해 %d", "block":"방어 %d", "draw":"카드 %d장 뽑기", "energy":"에너지 +%d", "heal":"체력 %d 회복", "poison":"중독 %d", "weak":"약화 %d턴", "vulnerable":"취약 %d턴", "strength":"힘 +%d"}
+	var lines: Array = []
+	for key in c.effects:
+		lines.append(terms[key] % c.effects[key])
+	if c.get("exhaust", false):
+		lines.append("소멸")
+	if c.get("affix", "") != "":
+		lines.append("각인: " + {"ward":"수호", "keen":"예리", "mending":"재생"}[c.affix])
+	return "\n".join(lines)
+
+func equipment(id: String, dice) -> Dictionary:
+	var e = get_item("equipment", id)
+	e.value = maxi(1, roundi(e.base * dice.between(80, 120) / 100.0))
+	e.affixes = []
+	var options = ["vigor", "barrier", "fortune"]
+	dice.shuffle(options)
+	for i in range(dice.between(0, 2)):
+		e.affixes.append(options[i])
+	return e

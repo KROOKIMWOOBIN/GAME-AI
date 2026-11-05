@@ -1,0 +1,373 @@
+{
+  "worlds.png": {
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "sha256": "c3bf18aed32cbb4b3102b302d5335a72b4657d9235bf7d6dfe4b05fe93f611aa"
+  },
+  "actors-v2.png": {
+    "width": 1774,
+    "height": 887,
+    "mode": "RGBA",
+    "sha256": "09d1df7ed185fe75ae9127ac8675a12472ea71c4d03b18b14ad6113d6dccabeb",
+    "alpha_range": [
+      0,
+      255
+    ],
+    "fully_transparent_fraction": 0.7507343324406528,
+    "frames": [
+      {
+        "row": 0,
+        "column": 0,
+        "opaque_pixels": 4157,
+        "bounds": [
+          95,
+          114,
+          82,
+          95
+        ]
+      },
+      {
+        "row": 0,
+        "column": 1,
+        "opaque_pixels": 3092,
+        "bounds": [
+          314,
+          152,
+          83,
+          58
+        ]
+      },
+      {
+        "row": 0,
+        "column": 2,
+        "opaque_pixels": 3631,
+        "bounds": [
+          540,
+          109,
+          64,
+          100
+        ]
+      },
+      {
+        "row": 0,
+        "column": 3,
+        "opaque_pixels": 4104,
+        "bounds": [
+          754,
+          118,
+          77,
+          91
+        ]
+      },
+      {
+        "row": 0,
+        "column": 4,
+        "opaque_pixels": 4531,
+        "bounds": [
+          965,
+          114,
+          70,
+          95
+        ]
+      },
+      {
+        "row": 0,
+        "column": 5,
+        "opaque_pixels": 6765,
+        "bounds": [
+          1171,
+          90,
+          83,
+          119
+        ]
+      },
+      {
+        "row": 0,
+        "column": 6,
+        "opaque_pixels": 4346,
+        "bounds": [
+          1386,
+          110,
+          70,
+          99
+        ]
+      },
+      {
+        "row": 0,
+        "column": 7,
+        "opaque_pixels": 5001,
+        "bounds": [
+          1595,
+          108,
+          89,
+          101
+        ]
+      },
+      {
+        "row": 1,
+        "column": 0,
+        "opaque_pixels": 3895,
+        "bounds": [
+          80,
+          325,
+          115,
+          76
+        ]
+      },
+      {
+        "row": 1,
+        "column": 1,
+        "opaque_pixels": 3349,
+        "bounds": [
+          312,
+          345,
+          89,
+          56
+        ]
+      },
+      {
+        "row": 1,
+        "column": 2,
+        "opaque_pixels": 3247,
+        "bounds": [
+          509,
+          325,
+          101,
+          76
+        ]
+      },
+      {
+        "row": 1,
+        "column": 3,
+        "opaque_pixels": 3680,
+        "bounds": [
+          726,
+          329,
+          112,
+          73
+        ]
+      },
+      {
+        "row": 1,
+        "column": 4,
+        "opaque_pixels": 4086,
+        "bounds": [
+          940,
+          329,
+          117,
+          72
+        ]
+      },
+      {
+        "row": 1,
+        "column": 5,
+        "opaque_pixels": 5488,
+        "bounds": [
+          1150,
+          311,
+          117,
+          91
+        ]
+      },
+      {
+        "row": 1,
+        "column": 6,
+        "opaque_pixels": 4043,
+        "bounds": [
+          1370,
+          323,
+          105,
+          79
+        ]
+      },
+      {
+        "row": 1,
+        "column": 7,
+        "opaque_pixels": 4737,
+        "bounds": [
+          1584,
+          324,
+          104,
+          78
+        ]
+      },
+      {
+        "row": 2,
+        "column": 0,
+        "opaque_pixels": 3715,
+        "bounds": [
+          93,
+          517,
+          75,
+          82
+        ]
+      },
+      {
+        "row": 2,
+        "column": 1,
+        "opaque_pixels": 3508,
+        "bounds": [
+          314,
+          539,
+          82,
+          60
+        ]
+      },
+      {
+        "row": 2,
+        "column": 2,
+        "opaque_pixels": 3251,
+        "bounds": [
+          534,
+          516,
+          74,
+          84
+        ]
+      },
+      {
+        "row": 2,
+        "column": 3,
+        "opaque_pixels": 3933,
+        "bounds": [
+          746,
+          521,
+          81,
+          79
+        ]
+      },
+      {
+        "row": 2,
+        "column": 4,
+        "opaque_pixels": 3892,
+        "bounds": [
+          956,
+          517,
+          78,
+          83
+        ]
+      },
+      {
+        "row": 2,
+        "column": 5,
+        "opaque_pixels": 5301,
+        "bounds": [
+          1163,
+          501,
+          94,
+          99
+        ]
+      },
+      {
+        "row": 2,
+        "column": 6,
+        "opaque_pixels": 4096,
+        "bounds": [
+          1381,
+          516,
+          82,
+          84
+        ]
+      },
+      {
+        "row": 2,
+        "column": 7,
+        "opaque_pixels": 4401,
+        "bounds": [
+          1597,
+          512,
+          87,
+          88
+        ]
+      },
+      {
+        "row": 3,
+        "column": 0,
+        "opaque_pixels": 2746,
+        "bounds": [
+          78,
+          761,
+          111,
+          43
+        ]
+      },
+      {
+        "row": 3,
+        "column": 1,
+        "opaque_pixels": 2165,
+        "bounds": [
+          308,
+          769,
+          94,
+          33
+        ]
+      },
+      {
+        "row": 3,
+        "column": 2,
+        "opaque_pixels": 2271,
+        "bounds": [
+          515,
+          768,
+          100,
+          36
+        ]
+      },
+      {
+        "row": 3,
+        "column": 3,
+        "opaque_pixels": 2305,
+        "bounds": [
+          731,
+          768,
+          105,
+          35
+        ]
+      },
+      {
+        "row": 3,
+        "column": 4,
+        "opaque_pixels": 2487,
+        "bounds": [
+          943,
+          765,
+          105,
+          40
+        ]
+      },
+      {
+        "row": 3,
+        "column": 5,
+        "opaque_pixels": 3679,
+        "bounds": [
+          1153,
+          746,
+          108,
+          59
+        ]
+      },
+      {
+        "row": 3,
+        "column": 6,
+        "opaque_pixels": 2867,
+        "bounds": [
+          1364,
+          762,
+          116,
+          43
+        ]
+      },
+      {
+        "row": 3,
+        "column": 7,
+        "opaque_pixels": 2818,
+        "bounds": [
+          1582,
+          764,
+          115,
+          38
+        ]
+      }
+    ]
+  }
+}

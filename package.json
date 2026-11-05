@@ -1,7 +1,11 @@
 {
-  "name": "da-vinci-code-docs",
+  "name": "ember-oath-docs",
   "private": true,
   "description": "Optional tools for the Korean A4 proposal PDF; not required to build or play the game",
-  "scripts": { "docs": "node scripts/render-docs.mjs" },
+  "scripts": {
+    "docs": "node scripts/render-docs.mjs",
+    "report": "node scripts/write-verification.mjs",
+    "postinstall": "node -e \"require('node:fs').writeFileSync('node_modules/.gdignore', '')\""
+  },
   "devDependencies": { "marked": "17.0.1", "playwright-core": "1.58.2", "pdfjs-dist": "5.4.624" }
 }

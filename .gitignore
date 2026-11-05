@@ -7,3 +7,7 @@ node_modules/
 .vscode/
 Thumbs.db
 docs/.render/
+.godot/
+*.tmp
+*.bak
+artifacts/

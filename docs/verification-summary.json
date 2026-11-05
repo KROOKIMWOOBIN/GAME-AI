@@ -1,0 +1,99 @@
+{
+  "generated_at": "2026-11-05T05:26:52.264Z",
+  "engine": "4.7.2-stable (official)",
+  "checks": {
+    "passed": 16646,
+    "failed": 0
+  },
+  "ui": {
+    "clicks": 9,
+    "display": "Windows",
+    "failures": [],
+    "renderer": "NVIDIA GeForce GTX 1660 SUPER",
+    "route_actions": 152,
+    "screenshots": [
+      "town",
+      "help",
+      "blessing",
+      "map",
+      "combat",
+      "combat-hit",
+      "enemy-action",
+      "blessing",
+      "map",
+      "combat",
+      "reward",
+      "event",
+      "rest",
+      "deck_choice",
+      "shop",
+      "victory",
+      "death",
+      "combat-small",
+      "resize-1100x820",
+      "resize-1440x700",
+      "resize-800x450",
+      "resize-1000x1000"
+    ]
+  },
+  "expeditions": {
+    "outcomes": {
+      "victory": 97,
+      "death": 3
+    },
+    "winning_mean_turns": 28.46,
+    "winning_mean_actions": 145.43
+  },
+  "ai": {
+    "duels_per_policy": 400,
+    "note": "same encounter seed and deterministic player policy; AI RNG is isolated from card shuffle RNG",
+    "totals": {
+      "random": {
+        "enemy_wins": 10,
+        "hero_hp": 22999,
+        "turns": 2696
+      },
+      "scored": {
+        "enemy_wins": 49,
+        "hero_hp": 20145,
+        "turns": 2513
+      }
+    }
+  },
+  "distribution": {
+    "cards": 24,
+    "engine": "4.7.2-stable (official)",
+    "fingerprint": "27604f467b10221bfa6a2ac6f54a23d9abf7c0cf72545920a90cde363cb9f19d",
+    "ok": true,
+    "phase": "combat",
+    "resumed": false,
+    "save_dir": "C:/Users/User/AppData/Roaming/Godot/app_userdata/잔불의 서약",
+    "turn": 2,
+    "restart_verified": true,
+    "native_resize_verified": true
+  },
+  "installer": {
+    "start_menu": true,
+    "ok": true,
+    "play": true,
+    "test_path": "D:\\2026-ai-project\\artifacts\\설치 검사 공백",
+    "install": true,
+    "uninstall": true,
+    "existing_save_preserved": true
+  },
+  "setup": {
+    "name": "EmberOath-Setup.exe",
+    "bytes": 44367305,
+    "sha256": "85434e0bd71d27766789d9bd5eb132becfb599534456e8363814a727e243d318"
+  },
+  "zip": {
+    "name": "EmberOath-1.0.0-windows-x64.zip",
+    "bytes": 56418965,
+    "sha256": "0c6f2472d6db9087638998818f86268e3eb6b3c9dbfeaa15432f6352cdd66098"
+  },
+  "limitations": [
+    "No timed human playtest; 20–30 minutes is a target, not a measured result.",
+    "Remote CI and publication status are recorded separately in GitHub Actions and Releases.",
+    "Windows 10 and non-NVIDIA hardware were not tested."
+  ]
+}

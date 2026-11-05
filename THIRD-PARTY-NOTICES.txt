@@ -1,24 +1,27 @@
-Da Vinci Code offline game - third-party notices
+Ember Oath / 잔불의 서약 1.0.0
 
-Game rules reference:
-Winning Moves, Da Vinci Code, Eiji Wakasugi.
-https://winningmoves.de/media/d3/6a/d6/1625743254/Da_Vinci_Code.pdf
-This independent educational implementation contains no original game artwork.
-No affiliation with or endorsement by the game's publisher is implied.
-Game and product names belong to their respective owners.
+Runtime: Godot Engine 4.7.2 standard edition, Compatibility renderer.
+Copyright (c) 2014-present Godot Engine contributors.
+Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+MIT License. The full license and third-party component notices are included
+in GODOT-LICENSE.txt and GODOT-COPYRIGHT.txt alongside the executable.
+Source: https://github.com/godotengine/godot/tree/4.7.2-stable
+License information: https://godotengine.org/license/
 
-Windows binary distribution:
-Eclipse Temurin / OpenJDK 21.0.13+9 (64-bit Windows)
-Source: https://github.com/adoptium/temurin21-binaries/releases/tag/jdk-21.0.13%2B9
-License: GNU General Public License v2 with the Classpath Exception.
-The bundled runtime includes module-specific notices in runtime/legal.
-The launcher manifest is modified to request the UTF-8 process code page.
-The modification is reproduced by scripts/set-launcher-utf8.ps1 in this repository.
-Corresponding source is available from the above release (OpenJDK21U-sources archive)
-and https://github.com/adoptium/jdk21u/tree/jdk-21.0.13%2B9 .
+Font: Noto Sans CJK KR Regular (unmodified).
+Copyright 2014-2021 Adobe. SIL Open Font License 1.1.
+Full text: FONT-LICENSE.txt alongside the executable and game/assets/FONT-LICENSE.txt.
+Source: https://github.com/notofonts/noto-cjk/tree/main/Sans/OTF/Korean
 
-Build/test only (not included in the game JAR):
-Apache Maven and Maven Wrapper - Apache License 2.0 (wrapper scripts contain notices).
-JUnit 5 - Eclipse Public License 2.0.
-marked - MIT License; playwright-core - Apache License 2.0;
-pdfjs-dist - Apache License 2.0.
+Installer only: NSIS 3.13 (zlib/libpng license and bundled component licenses).
+Full text is installed as NSIS-LICENSE.txt by EmberOath-Setup.exe.
+Source: https://nsis.sourceforge.io/
+
+Artwork: original background and actor atlases generated with the built-in
+OpenAI image_gen tool for this project. Prompts, dimensions, frame measurements
+and validation are documented in docs/자산기록.md. No stock artwork is bundled.
+Card symbols and UI are drawn in GDScript. Sound cues are synthesized in code.
+
+Documentation tools (development only, not bundled in the game):
+marked: MIT; playwright-core: Apache-2.0; pdfjs-dist: Apache-2.0.
+The previous Java Da Vinci Code implementation remains in Git history.

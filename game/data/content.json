@@ -1,0 +1,71 @@
+{
+  "cards": [
+    {"id":"strike","name":"불씨 베기","cost":1,"target":"enemy","rarity":"기본","icon":"blade","effects":{"attack":7}},
+    {"id":"guard","name":"낡은 방패","cost":1,"target":"self","rarity":"기본","icon":"shield","effects":{"block":6}},
+    {"id":"spark","name":"흩날리는 재","cost":0,"target":"enemy","rarity":"기본","icon":"flame","exhaust":true,"effects":{"attack":4,"weak":1}},
+    {"id":"heavy","name":"서약의 일격","cost":2,"target":"enemy","rarity":"일반","icon":"blade","effects":{"attack":17}},
+    {"id":"ember","name":"잔불 폭풍","cost":2,"target":"all","rarity":"희귀","icon":"flame","effects":{"all_attack":11}},
+    {"id":"parry","name":"되받아치기","cost":1,"target":"enemy","rarity":"일반","icon":"blade","effects":{"attack":5,"block":5}},
+    {"id":"venom","name":"독 묻은 칼날","cost":1,"target":"enemy","rarity":"일반","icon":"poison","effects":{"attack":3,"poison":5}},
+    {"id":"focus","name":"고요한 호흡","cost":1,"target":"self","rarity":"일반","icon":"eye","effects":{"block":3,"draw":2}},
+    {"id":"lantern","name":"길잡이 등불","cost":0,"target":"self","rarity":"희귀","icon":"flame","exhaust":true,"effects":{"energy":1,"draw":1}},
+    {"id":"mend","name":"응급 붕대","cost":1,"target":"self","rarity":"일반","icon":"cross","exhaust":true,"effects":{"heal":8}},
+    {"id":"wall","name":"재의 성벽","cost":2,"target":"self","rarity":"일반","icon":"shield","effects":{"block":17}},
+    {"id":"expose","name":"갑옷의 틈","cost":1,"target":"enemy","rarity":"일반","icon":"blade","effects":{"attack":4,"vulnerable":2}},
+    {"id":"sweep","name":"넓게 베기","cost":1,"target":"all","rarity":"일반","icon":"blade","effects":{"all_attack":6}},
+    {"id":"oath","name":"불굴의 맹세","cost":1,"target":"self","rarity":"희귀","icon":"flame","exhaust":true,"effects":{"strength":3}},
+    {"id":"pierce","name":"잿빛 창","cost":1,"target":"enemy","rarity":"일반","icon":"blade","effects":{"attack":9}},
+    {"id":"silence","name":"침묵의 인장","cost":1,"target":"enemy","rarity":"희귀","icon":"eye","effects":{"weak":3,"poison":3}},
+    {"id":"bastion","name":"수호자의 유산","cost":2,"target":"self","rarity":"희귀","icon":"shield","effects":{"block":12,"draw":2}},
+    {"id":"phoenix","name":"다시 타오르다","cost":2,"target":"self","rarity":"희귀","icon":"cross","exhaust":true,"effects":{"heal":15,"strength":2}},
+    {"id":"plague","name":"검은 꽃","cost":2,"target":"enemy","rarity":"희귀","icon":"poison","effects":{"poison":10,"weak":1}},
+    {"id":"meteor","name":"추락하는 별","cost":3,"target":"all","rarity":"전설","icon":"flame","effects":{"all_attack":24}},
+    {"id":"resolve","name":"마지막 결의","cost":0,"target":"self","rarity":"희귀","icon":"shield","exhaust":true,"effects":{"block":8}},
+    {"id":"reckoning","name":"심판의 검","cost":2,"target":"enemy","rarity":"전설","icon":"blade","effects":{"attack":22,"vulnerable":1}},
+    {"id":"insight","name":"기억의 조각","cost":0,"target":"self","rarity":"희귀","icon":"eye","exhaust":true,"effects":{"draw":3}},
+    {"id":"cinder","name":"영원한 불꽃","cost":1,"target":"enemy","rarity":"전설","icon":"flame","effects":{"attack":8,"poison":4,"block":4}}
+  ],
+  "enemies": [
+    {"id":"wolf","name":"잿빛 늑대","hp":38,"power":8,"role":"attack","sprite":1},
+    {"id":"husk","name":"썩은 파수병","hp":48,"power":7,"role":"survival","sprite":2},
+    {"id":"wisp","name":"길 잃은 주술사","hp":33,"power":6,"role":"support","sprite":3},
+    {"id":"knight","name":"공허한 기사","hp":55,"power":9,"role":"attack","sprite":4},
+    {"id":"warden","name":"숲의 수문장","hp":145,"power":12,"role":"survival","sprite":5,"elite":true},
+    {"id":"inquisitor","name":"잿불 심문관","hp":125,"power":13,"role":"support","sprite":6,"elite":true},
+    {"id":"king","name":"재의 왕","hp":265,"power":17,"role":"attack","sprite":7,"boss":true}
+  ],
+  "relics": [
+    {"id":"coal","name":"꺼지지 않는 숯","description":"전투 시작 시 힘 +1","bonus":{"strength":1}},
+    {"id":"bell","name":"순례자의 종","description":"전투 시작 시 체력 3 회복","bonus":{"heal":3}},
+    {"id":"shell","name":"흑요석 껍질","description":"전투 시작 시 방어 8","bonus":{"start_block":8}},
+    {"id":"feather","name":"밤까마귀 깃털","description":"첫 턴 카드 1장 추가","bonus":{"draw":1}},
+    {"id":"hourglass","name":"멈춘 모래시계","description":"첫 턴 에너지 +1","bonus":{"first_energy":1}},
+    {"id":"fang","name":"붉은 송곳니","description":"모든 공격 피해 +1","bonus":{"attack":1}},
+    {"id":"thread","name":"은빛 실타래","description":"방어 카드의 방어 +2","bonus":{"block":2}},
+    {"id":"coin","name":"왕의 동전","description":"전투 골드 보상 +10","bonus":{"gold":10}},
+    {"id":"rune","name":"수호의 룬","description":"매 턴 시작 시 방어 3","bonus":{"barrier":3}},
+    {"id":"heart","name":"작은 태양","description":"전투 시작 시 체력 5 회복","bonus":{"heal":5}}
+  ],
+  "equipment": [
+    {"id":"sword","name":"순례자의 검","slot":"weapon","base":3},
+    {"id":"axe","name":"불씨 도끼","slot":"weapon","base":4},
+    {"id":"spear","name":"유리 창","slot":"weapon","base":2},
+    {"id":"mail","name":"쇠사슬 갑옷","slot":"armor","base":3},
+    {"id":"cloak","name":"안개 망토","slot":"armor","base":2},
+    {"id":"plate","name":"수문장 흉갑","slot":"armor","base":4}
+  ],
+  "events": [
+    {"id":"altar","name":"잊힌 제단","text":"이름 없는 신의 제단에 불씨가 남아 있다. 손을 뻗으면 무엇을 잃게 될까?","choices":[{"label":"피를 바치고 유물을 받는다 · 체력 −8","kind":"relic","hp":-8},{"label":"불씨를 나눈다 · 체력 +8","kind":"heal","value":8}]},
+    {"id":"traveler","name":"길 위의 여행자","text":"낡은 망토의 여행자가 새벽까지의 길을 묻는다. 그의 손에는 빛나는 카드 한 장이 들려 있다.","choices":[{"label":"식량을 나눈다 · 25골드로 카드 획득","kind":"card","cost":25},{"label":"방향을 알려준다 · 15골드 획득","kind":"gold","value":15}]},
+    {"id":"well","name":"검은 우물","text":"우물 속에서 당신의 목소리가 들린다. 아직 하지 않은 맹세의 메아리다.","choices":[{"label":"잊고 싶은 기억을 던진다 · 카드 제거","kind":"remove"},{"label":"차가운 물을 마신다 · 체력 +12","kind":"heal","value":12}]},
+    {"id":"forge","name":"버려진 화덕","text":"차갑게 식은 화덕. 마지막 석탄 하나가 검을 기다린다.","choices":[{"label":"카드 한 장 강화","kind":"upgrade"},{"label":"석탄을 판다 · 30골드 획득","kind":"gold","value":30}]},
+    {"id":"grave","name":"이름 없는 무덤","text":"묘비에는 같은 문장만 적혀 있다. 불이 꺼져도 우리는 돌아오리라.","choices":[{"label":"유품을 수습한다 · 장비 획득","kind":"equipment"},{"label":"꽃을 놓는다 · 체력 +10","kind":"heal","value":10}]},
+    {"id":"moths","name":"불꽃 나방","text":"황금빛 나방들이 상처 위로 내려앉는다. 잠깐의 온기가 기억을 흐린다.","choices":[{"label":"나방을 따라간다 · 체력 +15","kind":"heal","value":15},{"label":"빛을 가둔다 · 카드 획득","kind":"card"}]},
+    {"id":"bridge","name":"끊어진 다리","text":"다리 아래 반짝이는 상자가 보인다. 밧줄은 낡았지만 버틸 수 있을 것 같다.","choices":[{"label":"내려간다 · 체력 −6, 50골드","kind":"gold","value":50,"hp":-6},{"label":"돌아간다 · 안전하게 진행","kind":"leave"}]},
+    {"id":"library","name":"타버린 서고","text":"책장 사이에서 온전한 한 페이지가 발견된다. 잃어버린 기술의 기록이다.","choices":[{"label":"기술을 익힌다 · 카드 강화","kind":"upgrade"},{"label":"기록을 가져간다 · 카드 획득","kind":"card"}]},
+    {"id":"mirror","name":"금 간 거울","text":"거울 속의 당신은 더 이상 검을 들고 있지 않다. 평온한 모습이 낯설다.","choices":[{"label":"짐을 내려놓는다 · 카드 제거","kind":"remove"},{"label":"거울을 깨뜨린다 · 25골드 획득","kind":"gold","value":25}]},
+    {"id":"shrine","name":"작은 사당","text":"먼지 속의 불빛은 여전히 누군가를 기다린다. 당신은 잠시 무릎을 꿇는다.","choices":[{"label":"기도한다 · 체력 +18","kind":"heal","value":18},{"label":"봉헌한다 · 35골드로 유물 획득","kind":"relic","cost":35}]},
+    {"id":"smith","name":"떠돌이 대장장이","text":"왕이 사라진 뒤에도 누군가는 무기를 벼린다. 그는 값을 부르지 않고 손을 내민다.","choices":[{"label":"45골드로 장비 획득","kind":"equipment","cost":45},{"label":"함께 불을 지핀다 · 카드 강화","kind":"upgrade"}]},
+    {"id":"promise","name":"오래된 약속","text":"부서진 투구 안에 편지가 있다. 돌아올 때까지 이 작은 불을 지켜줘.","choices":[{"label":"약속을 잇는다 · 체력 −5, 유물 획득","kind":"relic","hp":-5},{"label":"편지를 마을로 가져간다 · 20골드","kind":"gold","value":20}]}
+  ]
+}

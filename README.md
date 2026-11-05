@@ -1,82 +1,88 @@
-# 다빈치 코드 · 추리 대전
+# 잔불의 서약 · Ember Oath
 
-Java Swing으로 만든 한국어 Windows 오프라인 게임입니다. **플레이어 1명과 공격형·균형형·신중형 AI 3명**이 조커를 포함한 26개 타일로 대결합니다. AI는 학습 데이터 없이 자신의 패와 공개 정보만으로 추론합니다.
+마을에서 출발해 숲과 폐성을 탐험하는 한국어 오프라인 덱 빌딩 로그라이트 RPG입니다. 적은 최근 행동에 반응하며, 다음 행동을 미리 보여줍니다. 외부 AI API·계정·인터넷 연결 없이 실행합니다.
 
-![메인 화면](docs/screenshots/menu.png)
+![잿골 마을](docs/screenshots/town.png)
+![전투](docs/screenshots/combat.png)
 
-## 바로 실행
+## 실행
 
-[Windows 배포본 다운로드](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest)에서 `DaVinciCode-1.2.0-windows-x64.zip`을 내려받아 **전체 압축을 해제한 뒤 `DaVinciCode/DaVinciCode.exe`를 실행**하세요. Java 실행 환경이 포함되어 있어 별도 Java 설치·인터넷 연결이 필요 없습니다. EXE와 `app`, `runtime` 폴더를 함께 유지하세요.
+**[Windows 설치 파일 다운로드 (.exe)](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest/download/EmberOath-Setup.exe)** · [설치 없이 실행하는 ZIP](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest/download/EmberOath-1.0.0-windows-x64.zip)
 
-- Windows 10 (1903 이상)/11 x64 대상입니다. 실제 빌드와 창 테스트 환경은 [검증 결과](docs/검증결과.md)에 기록합니다.
-- 첫 화면의 **게임 시작 · 설정 · 종료**에서 원하는 행동을 고릅니다.
-- **설정**에서 효과음 켜기·끄기, 음량 0~100%, 미리 듣기를 사용할 수 있습니다. 창을 닫으면 저장되어 다음 실행에도 적용됩니다.
-- 시작, 선택, 뽑기, 배치, 정답·오답, 승리·패배에 서로 다른 효과음 8종이 재생됩니다. 게임 중에도 설정을 열 수 있으며 그동안 AI 진행은 잠시 멈춥니다.
-- 게임 중 **메인 화면** 버튼은 진행 중인 경기를 끝내고 첫 화면으로 돌아갑니다. 다시 **게임 시작**을 누르면 새 경기입니다.
-- 처음 조커가 있으면 내 패 사이의 노란 **여기** 버튼으로 위치를 정합니다.
-- **노란 테두리가 지금 할 행동**, 파란색은 선택한 타일·숫자입니다. 상단 진행 표시와 오른쪽 안내가 단계에 맞춰 바뀝니다.
-- 중앙에서 색 선택 → 상대 타일 클릭 → 숫자/조커 선택 → **추측하기** 순서로 진행합니다.
-- 정답이면 계속하거나 멈춥니다. 오답이면 보관 타일이 공개됩니다.
-- 중앙이 비었을 때 오답이면 내 비공개 타일 하나를 눌러 공개합니다.
-- 내가 탈락해도 남은 AI끼리 끝까지 진행합니다. `Ctrl+N` 새 게임, `F1` 규칙 안내를 지원합니다.
+배포 버전: **[잔불의 서약 1.0.0](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/tag/ember-oath-v1.0.0)**. 현재 저장소는 비공개이므로 다운로드하려면 GitHub 로그인과 저장소 접근 권한이 필요합니다. 로컬 빌드 결과는 `dist/EmberOath-Setup.exe`와 `dist/EmberOath-1.0.0-windows-x64.zip`에 있습니다.
 
-진행 순서는 **① 뽑기 → ② 상대 타일 선택 → ③ 숫자 선택 → ④ 추측하기 → ⑤ 계속/멈추기 → ⑥ 내 패에 놓기**입니다. 상대 타일과 값을 직접 고르기 전에는 추측할 수 없습니다. 타일을 바꾸면 숫자 선택도 초기화됩니다. 중앙 소진·오답·조커 배치·AI 대기는 별도 안내를 표시하고 작은 창에서는 눌러야 할 위치로 자동 스크롤합니다. [상대 타일 선택 안내](docs/screenshots/guide-target.png) · [숫자 선택 안내](docs/screenshots/guide-value.png)
+설치 파일을 내려받아 실행하고 **설치**를 누르면 현재 사용자 계정에 설치되며 시작 메뉴와 선택한 바탕화면 바로가기가 생깁니다. 링크 클릭만으로 설치가 자동 실행되지는 않습니다. 제거는 Windows의 설치된 앱에서 할 수 있고 저장 데이터는 유지합니다. ZIP은 압축을 풀고 **EmberOath/EmberOath.exe**를 실행하세요. 개발 도구를 설치할 필요가 없습니다.
 
-## 기획서와 평가
+### 릴리스 갱신
 
-- [기획서 Markdown](docs/기획서.md) · [기획서 PDF (A4 7쪽)](docs/기획서.pdf)
-- [반복 실험 원시 CSV](docs/benchmark.csv) · [검증 결과](docs/검증결과.md)
-- 규칙 출처: [Winning Moves 제작사 규칙서](https://winningmoves.de/media/d3/6a/d6/1625743254/Da_Vinci_Code.pdf)
+같은 버전의 배포본을 다시 빌드하려면 **Actions → Publish Ember Oath release → Run workflow**를 실행하세요. 검사를 통과하면 `ember-oath-v1.0.0` 릴리스의 설치 EXE·ZIP·체크섬·기획서 PDF를 갱신하고 최신 릴리스로 지정합니다. README 버튼은 GitHub의 `releases/latest/download/파일명` 주소로 해당 설치 파일을 직접 내려받습니다.
 
-숫자 0~11과 조커를 흑백 각각 1개씩 사용하며 각자 3개로 시작합니다. 숫자는 오름차순, 같은 숫자는 검정 우선입니다. 조커를 제외한 숫자의 순서를 유지하며 합법적인 삽입 위치가 여러 개면 직접 선택합니다.
+직접 다운로드 주소 형식은 [GitHub 공식 안내](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases)를 따릅니다.
 
-## 개발 및 테스트
+- Windows x64, OpenGL 3.3 지원 GPU. 검증 환경: Windows 11 Pro / GTX 1660 SUPER.
+- 마우스로 조작합니다. 공격 카드 → 대상 적, 방어·회복 카드는 즉시 사용. 손패가 많으면 가로 스크롤합니다.
+- **창 테두리·모서리를 드래그**해 가로·세로 크기를 자유롭게 바꿀 수 있습니다. 최대화도 지원하며, 화면 비율에 맞춰 UI가 확장됩니다. 최소 크기는 800×450입니다.
+- 매 턴 에너지 3, 카드 5장. **턴 종료**를 누르면 예고한 적 행동이 실행됩니다.
+- 숲 6지점과 폐성 6지점. 전투·이벤트·행상인·모닥불·정예·보스가 이어집니다.
+- 보상 카드 3개 중 하나를 선택하거나 건너뜁니다. **덱 / 장비 / 유물**에서 새 장비를 착용합니다.
+- 사망·승리·귀환 시 원정 물품을 잃고, 방문과 의뢰에 따른 잔불을 한 번 받습니다. 마을 NPC 세 명에게서 카드·축복·시장 기능을 해금합니다.
+- 왕을 쓰러뜨리면 이야기가 끝납니다. 이후 새 시드로 다시 출발할 수 있습니다.
 
-JDK 21과 최초 의존성 다운로드용 인터넷이 필요합니다. 전역 Maven 설치는 필요 없습니다.
+## 저장과 이어하기
 
-```powershell
-$env:JAVA_HOME = 'C:\path\to\jdk-21'
-.\mvnw.cmd verify
-& "$env:JAVA_HOME\bin\java.exe" -jar target\da-vinci-code.jar
+행동·보상 처리 후 자동 저장하고, 재실행하면 해당 화면에서 이어집니다. 진행 중 원정이 있으면 마을 대신 진행 화면이 바로 열립니다.
+
+```text
+%APPDATA%\Godot\app_userdata\잔불의 서약\ember-oath.json
 ```
 
-Linux/macOS에서도 JDK 21로 `./mvnw verify`, `java -jar target/da-vinci-code.jar`를 사용할 수 있습니다. Windows 배포 파일은 Windows에서 생성합니다.
+단일 버전 저장에 영구 진행·원정·카드 각인·장비 옵션·제시된 보상·적 의도·난수 상태를 함께 보관합니다. 체크섬과 임시 파일 교체를 사용하며, 파일 손상 시 `.bak`의 마지막 검증된 저장으로 복구합니다. 두 사본 모두 손상되면 `.corrupt`로 원본을 보관하고 새 기록을 시작합니다.
+
+## 개발과 검증
+
+**Godot 4.7.2 표준판 / GDScript / Compatibility**. 버전과 다운로드 SHA-256은 [godot-lock.json](scripts/godot-lock.json)에 고정했습니다. 첫 개발 환경 설정에만 네트워크가 필요합니다. PowerShell 7 권장.
 
 ```powershell
-# 실제 데스크톱이 있는 환경에서 창 조작·전체 경기·스크린샷 검사 포함
-.\mvnw.cmd -Pui-test verify
+# 엔진·Windows 내보내기 템플릿 다운로드 및 체크섬 확인
+.\scripts\setup-godot.ps1
+$godotPath = '.\.tools\godot\Godot_v4.7.2-stable_win64_console.exe'
+& $godotPath --headless --editor --path . --import --quit
+& $godotPath --path .
 
-# 각 성향 한 명 대 무작위 AI 세 명, 성향별 400경기
-& "$env:JAVA_HOME\bin\java.exe" -jar target\da-vinci-code.jar --benchmark 400 docs\benchmark.csv
-node scripts/update-benchmark.mjs
+# 규칙·저장·생성·AI·100개 원정 자동 검사
+& $godotPath --headless --path . --script tests/run_tests.gd
 
-# Chrome/Edge가 설치된 환경에서 한글 PDF 재생성 (게임 빌드와는 무관)
+# 같은 시드와 플레이어 정책으로 점수 AI / 무작위 AI 비교
+& $godotPath --headless --path . --script tests/benchmark.gd
+
+# 실제 데스크톱·OpenGL 창에서 마우스 입력, 완주, 사망, 스크린샷, 크기 변경
+& $godotPath --path . --script tests/ui_test.gd -- --save-file user://ui-initial.json
+
+# 검사 후 EXE·배포 ZIP·설치 프로그램 생성
+.\scripts\package-windows.ps1
+.\scripts\verify-distribution.ps1 -CheckWindow
+.\scripts\verify-installer.ps1
+
+# 한글 5쪽 PDF 재생성 (게임 실행에는 불필요; Chrome/Edge 필요)
 npm ci
 npm run docs
-
-# 런타임 포함 EXE 폴더·ZIP 및 SHA256SUMS.txt 생성
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\package-windows.ps1
-
-# ZIP을 한글·공백 경로에 풀고, 외부 Java 없이 실행 확인
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify-distribution.ps1 -CheckWindow
 ```
 
-자동 UI 테스트는 별도 창을 열고 제어합니다. 기본 `verify`에는 데스크톱이 필요하지 않습니다. `--smoke-test <결과파일>` 옵션은 UI 없이 AI 20경기를 완주해 배포 런타임을 검사합니다. 벤치마크 CSV에는 성향·시드·좌석·승자·정답·시도·판단 시간·상대 무작위 AI 집계가 남습니다.
+## 구성
 
-## 구조
-
-| 코드 | 역할 |
+| 파일 | 역할 |
 | --- | --- |
-| `engine/GameEngine` | 규칙, 단계, 타일 고유 ID, 정렬, 공개와 승리 |
-| `engine/PlayerView` | 참가자별 불변 관측 정보, 비공개 값 제거 |
-| `ai/CandidateSolver` | 색별 유일성, 오답, 정렬, 선택적인 조커를 고려한 후보 전파 |
-| `ai/AiStrategy` | 관측 정보만 받는 행동 인터페이스 |
-| `ai/DeductionAi` | 최소 후보 우선 공격, 성향별 연속 추측 기준 4/2/1 |
-| `ui/GameFrame` | Swing UI, 비동기 판단, 새 게임 시 이전 작업 폐기 |
-| `ui/MainMenuPanel`, `ui/SettingsDialog` | 시작 화면, 사운드 설정, AI 일시 정지 |
-| `audio` | 효과음 합성·비동기 재생, 음소거·음량 및 사용자 설정 저장 |
-| `simulation` | 화면 없는 전체 경기, 반복 실험과 런타임 검사 |
+| `game/data/content.json` | 카드 24, 일반 적 4·정예 2·보스 1, 유물 10, 장비 6, 이벤트 12 |
+| `game/core/combat_engine.gd` | `apply(command)` 전투 상태 변경과 연출 이벤트 반환 |
+| `game/core/enemy_policy.gd` | `choose(observation, rng)` 공개 관측에 따른 행동 점수 |
+| `game/core/session.gd` | 마을·축복·지도·상점·보상·원정 정산 |
+| `game/core/expedition.gd` | 2막 지도, 연결과 휴식 보장, 의뢰 진행 |
+| `game/core/save_store.gd` | 버전·검증·원자적 교체·백업 복구 |
+| `game/core/dice.gd` | 명시적 정수 PRNG, 지도·보상·전투·AI 난수 분리 |
+| `game/ui/` | 한국어 화면, 대상 선택, 도트 포즈 연출, 합성 효과음 |
 
-게임 실행 JAR에는 외부 의존성이 없습니다. 온라인·계정·중간 저장은 제공하지 않습니다. 원작 규칙 및 런타임 출처는 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)를 확인하세요.
+기존 다빈치 코드 구현은 Git 커밋 `2046b7c` 이전 이력에 보존되어 있습니다.
 
-효과음은 `audio/SoundBank`에서 직접 합성하며 외부 음원 파일이나 다운로드가 필요하지 않습니다. Java Sound 재생은 별도 스레드에서 처리하고 음소거·메인 화면 이동·종료 시 대기 중인 효과음을 정리합니다. 출력 장치가 없어도 게임을 계속할 수 있습니다. [사운드 설정 화면](docs/screenshots/settings.png) · [게임 화면](docs/screenshots/game.png)
+[기획서](docs/기획서.md) · [PDF](docs/기획서.pdf) · [검증 기록](docs/검증결과.md) · [AI 원시 CSV](docs/ai-benchmark.csv) · [자산과 생성 프롬프트](docs/자산기록.md) · [라이선스](THIRD-PARTY-NOTICES.txt)
+
+원정 시간 목표는 20~30분입니다. 자동 플레이의 턴 수를 바탕으로 조정했으며, 사람을 대상으로 한 20~30분 측정은 아직 수행하지 않았습니다. 실제 창 자동 검증과 사람의 플레이테스트는 구별하여 [검증 기록](docs/검증결과.md)에 기재합니다.

@@ -1,0 +1,621 @@
+extends Control
+const Session = preload("res://game/core/session.gd")
+const Save = preload("res://game/core/save_store.gd")
+const Stage = preload("res://game/ui/stage.gd")
+const Glyph = preload("res://game/ui/glyph.gd")
+const Sound = preload("res://game/ui/sound.gd")
+const Policy = preload("res://game/core/enemy_policy.gd")
+const Expedition = preload("res://game/core/expedition.gd")
+const GOLD = Color("dfb373")
+const MUTED = Color("899599")
+const PAPER = Color("eee4d1")
+const TEAL = Color("91c9bd")
+var session
+var store
+var sound
+var base: Control
+var main: VBoxContainer
+var selected = -1
+var overlay: Control
+var status_label: Label
+var active_stage
+var npc = ""
+var save_clock = 0.0
+var last_command_type = ""
+
+func _ready():
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	get_window().unresizable = false
+	get_window().maximize_disabled = false
+	var args = OS.get_cmdline_user_args()
+	var save_path = "user://ember-oath.json"
+	for i in range(args.size()-1):
+		if args[i] == "--save-file": save_path = args[i+1]
+	store = Save.new(save_path)
+	session = Session.new(store.load_game())
+	if store.recovered: session.message = "백업 저장에서 진행을 복구했습니다."
+	elif store.error != "": session.message = store.error
+	var font = preload("res://game/assets/Korean-Regular.otf")
+	var ui_theme = Theme.new()
+	ui_theme.default_font = font
+	ui_theme.default_font_size = 14
+	theme = ui_theme
+	sound = Sound.new()
+	add_child(sound)
+	get_tree().auto_accept_quit = false
+	render()
+	# Exported integration smoke exercises the real embedded rules and user save directory.
+	if "--smoke-test" in args:
+		call_deferred("smoke", args)
+
+func smoke(args: PackedStringArray):
+	var index = args.find("--smoke-test")
+	var result_path = args[index+1] if index+1 < args.size() else "user://smoke.json"
+	var probe = session if "--resume-probe" in args else Session.new()
+	if not "--resume-probe" in args:
+		probe.apply({"type":"new","seed":472})
+		probe.apply({"type":"blessing","index":0})
+		probe.apply({"type":"node","lane":0})
+		probe.apply({"type":"play","index":0,"target":0})
+		probe.apply({"type":"end_turn"})
+	var ok = probe.state.phase == "combat" and probe.state.run.combat.turn == 2
+	if not "--resume-probe" in args: ok = ok and store.save_game(probe.state)
+	var fingerprint_state = probe.state.duplicate(true)
+	fingerprint_state.run.elapsed = 0.0
+	var fingerprint = JSON.stringify(fingerprint_state).sha256_text()
+	session = probe
+	render()
+	await get_tree().process_frame
+	var output = FileAccess.open(result_path,FileAccess.WRITE)
+	output.store_string(JSON.stringify({"ok":ok,"engine":Engine.get_version_info().string,"phase":probe.state.phase,"turn":probe.state.run.combat.turn,"fingerprint":fingerprint,"resumed":"--resume-probe" in args,"save_dir":OS.get_user_data_dir(),"cards":probe.content.data.cards.size()}))
+	output.close()
+	get_tree().quit(0 if ok else 1)
+
+func _notification(what):
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and session != null:
+		store.save_game(session.state)
+		get_tree().quit()
+
+func _process(delta):
+	if session != null and not session.state.run.is_empty() and not session.state.run.get("settled",false):
+		session.state.run.elapsed += delta
+		save_clock += delta
+		if save_clock >= 20:
+			store.save_game(session.state)
+			save_clock = 0
+
+func box_style(fill: Color, border: Color = Color("343d43"), width: int = 1) -> StyleBoxFlat:
+	var style = StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(width)
+	style.set_content_margin_all(12)
+	style.corner_radius_top_left = 4
+	style.corner_radius_top_right = 4
+	style.corner_radius_bottom_left = 4
+	style.corner_radius_bottom_right = 4
+	return style
+
+func label(text_value: String, font_size: int = 14, color: Color = PAPER) -> Label:
+	var l = Label.new()
+	l.text = text_value
+	l.add_theme_font_size_override("font_size",font_size)
+	l.add_theme_color_override("font_color",color)
+	return l
+
+func paragraph(parent, text_value: String, font_size: int = 15, color: Color = MUTED):
+	var l = label(text_value,font_size,color)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(l)
+	return l
+
+func button(text_value: String, callback: Callable, prominent: bool = false, disabled: bool = false) -> Button:
+	var b = Button.new()
+	b.text = text_value
+	b.custom_minimum_size.y = 42
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_stylebox_override("normal",box_style(Color("4a3426") if prominent else Color("182129"),GOLD if prominent else Color("3b464e")))
+	b.add_theme_stylebox_override("hover",box_style(Color("3c3429"),GOLD))
+	b.add_theme_stylebox_override("pressed",box_style(Color("594027"),GOLD,2))
+	b.add_theme_stylebox_override("disabled",box_style(Color("121920"),Color("293137")))
+	b.add_theme_color_override("font_color",GOLD if prominent else PAPER)
+	b.add_theme_color_override("font_disabled_color",Color("505b61"))
+	b.pressed.connect(callback)
+	b.disabled = disabled
+	return b
+
+func panel(parent, fill: Color = Color("101820")) -> VBoxContainer:
+	var p = PanelContainer.new()
+	p.add_theme_stylebox_override("panel",box_style(fill))
+	parent.add_child(p)
+	var v = VBoxContainer.new()
+	v.add_theme_constant_override("separation",10)
+	p.add_child(v)
+	return v
+
+func command(data: Dictionary):
+	if session.apply(data):
+		last_command_type = data.type
+		selected = -1
+		if not store.save_game(session.state): session.message = store.error
+		if not session.state.mute:
+			sound.cue("card" if data.type == "play" else ("victory" if session.state.phase == "reward" else "click"))
+		render()
+	elif status_label != null: status_label.text = session.message
+
+func action(type: String, extra: Dictionary = {}) -> Callable:
+	var data = extra.duplicate(true)
+	data.type = type
+	data.serial = session.state.serial
+	return func(): command(data)
+
+func render():
+	if base != null:
+		remove_child(base)
+		base.queue_free()
+	base = Control.new()
+	base.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(base)
+	var backdrop = ColorRect.new()
+	backdrop.color = Color("0a1017")
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	base.add_child(backdrop)
+	var margin = MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left",24)
+	margin.add_theme_constant_override("margin_right",24)
+	margin.add_theme_constant_override("margin_top",15)
+	margin.add_theme_constant_override("margin_bottom",12)
+	base.add_child(margin)
+	var all = VBoxContainer.new()
+	all.add_theme_constant_override("separation",12)
+	margin.add_child(all)
+	var header = HBoxContainer.new()
+	header.custom_minimum_size.y = 54
+	all.add_child(header)
+	var emblem = Glyph.new()
+	emblem.custom_minimum_size = Vector2(46,46)
+	header.add_child(emblem)
+	var brand = VBoxContainer.new()
+	header.add_child(brand)
+	brand.add_child(label("잔불의 서약",25,GOLD))
+	brand.add_child(label("E M B E R   O A T H",10,MUTED))
+	var space = Control.new()
+	space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(space)
+	var chapter = "불씨가 머무는 곳  /  잿골 마을"
+	if not session.state.run.is_empty(): chapter = ("제1막  /  잊힌 숲" if session.state.run.act == 0 else "제2막  /  왕의 폐성") + "   ·   %d / 6" % mini(session.state.run.depth+1,6)
+	header.add_child(label(chapter,14,MUTED))
+	header.add_child(button("도움말",show_help))
+	header.add_child(button("소리 " + ("끔" if session.state.mute else "켬"),action("mute")))
+	var line = HSeparator.new()
+	all.add_child(line)
+	var body = HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation",20)
+	all.add_child(body)
+	var sidebar = VBoxContainer.new()
+	sidebar.custom_minimum_size.x = 218
+	sidebar.add_theme_constant_override("separation",12)
+	body.add_child(sidebar)
+	make_sidebar(sidebar)
+	main = VBoxContainer.new()
+	main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	main.add_theme_constant_override("separation",12)
+	body.add_child(main)
+	match session.state.phase:
+		"town": town()
+		"blessing": blessing()
+		"map": map_screen()
+		"combat": combat()
+		"reward": reward()
+		"event": event_screen()
+		"rest": rest_screen()
+		"shop": shop()
+		"deck_choice": deck_selection()
+		"result": result_screen()
+	status_label = label(session.message,12,MUTED)
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	all.add_child(status_label)
+	if store.error != "": status_label.text = store.error
+
+func make_sidebar(sidebar):
+	var meta = session.state.meta
+	var run = session.state.run
+	sidebar.add_child(label("THE LAST LIGHT",11,GOLD))
+	sidebar.add_child(label("불씨를 지키는 자",20))
+	paragraph(sidebar,"돌아올 곳이 있다는 것.\n그것이 우리의 첫 번째 맹세였다.",13)
+	var info = panel(sidebar)
+	if run.is_empty() or session.state.phase == "result":
+		info.add_child(label("보관한 잔불     %d" % meta.embers,18,GOLD))
+		info.add_child(label("원정 %d회   ·   왕의 안식 %d회" % [meta.runs,meta.victories],12,MUTED))
+		info.add_child(label("마을 발전     %d / 3" % meta.unlocks.size(),13,TEAL))
+	else:
+		info.add_child(label("체력   %d / %d" % [run.hp,run.max_hp],20,Color("df998b")))
+		var hp = ProgressBar.new()
+		hp.max_value = run.max_hp
+		hp.value = run.hp
+		hp.show_percentage = false
+		hp.custom_minimum_size.y = 8
+		var hp_fill = StyleBoxFlat.new()
+		hp_fill.bg_color = Color("a95343")
+		var hp_back = StyleBoxFlat.new()
+		hp_back.bg_color = Color("38252a")
+		hp.add_theme_stylebox_override("fill",hp_fill)
+		hp.add_theme_stylebox_override("background",hp_back)
+		info.add_child(hp)
+		info.add_child(label("골드   %d     /     덱   %d장" % [run.gold,run.deck.size()],14,GOLD))
+		info.add_child(button("덱 / 장비 / 유물",show_inventory))
+		var quest = panel(sidebar)
+		quest.add_child(label("이번 원정의 의뢰",11,GOLD))
+		paragraph(quest,run.quest.text,14,PAPER)
+		quest.add_child(label("%d / %d   ·   잔불 +%d" % [Expedition.quest_progress(run),run.quest.goal,run.quest.reward],12,TEAL))
+		paragraph(sidebar,"SEED  %d" % run.seed,11)
+		var elapsed = int(run.elapsed)
+		sidebar.add_child(label("원정 시간  %02d:%02d" % [elapsed/60,elapsed%60],12,MUTED))
+	var spacer = Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sidebar.add_child(spacer)
+	if not run.is_empty() and not session.state.phase in ["blessing","result","deck_choice"]:
+		sidebar.add_child(button("마을로 귀환",confirm_return))
+	paragraph(sidebar,"진행은 자동으로 저장됩니다.\n창을 닫아도 이어할 수 있습니다.",11)
+
+func heading(kicker: String, title: String, description: String = ""):
+	main.add_child(label(kicker,11,GOLD))
+	main.add_child(label(title,26))
+	if description != "": paragraph(main,description,14)
+
+func stage(height: float = 220) -> Control:
+	var frame = PanelContainer.new()
+	frame.add_theme_stylebox_override("panel",box_style(Color("10151b"),Color("4a4640")))
+	main.add_child(frame)
+	active_stage = Stage.new()
+	active_stage.session = session
+	active_stage.target = selected_target()
+	active_stage.impact = session.events.any(func(e): return e.type == "hit")
+	active_stage.enemy_turn = last_command_type == "end_turn"
+	active_stage.hit_targets = session.events.filter(func(e): return e.type == "hit").map(func(e): return e.target)
+	active_stage.custom_minimum_size.y = height
+	active_stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	frame.add_child(active_stage)
+	return active_stage
+
+func town():
+	heading("SANCTUARY", "잿골 마을", "세상 끝의 작은 모닥불. 당신의 다음 이야기는 여기서 시작됩니다.")
+	stage(225)
+	var row = HBoxContainer.new()
+	row.add_theme_constant_override("separation",10)
+	main.add_child(row)
+	var npcs = [{"name":"대장장이 로엔","role":"무너진 시장 복구","id":"market","cost":15,"text":"상점 가격 10% 할인"},{"name":"기록관 세라","role":"잃어버린 기술 복원","id":"cards","cost":10,"text":"전설 카드 3종 해금"},{"name":"등불지기 이안","role":"새로운 시작의 축복","id":"blessings","cost":12,"text":"유물 축복 선택지 해금"}]
+	for person in npcs:
+		var card = panel(row)
+		card.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.add_child(label(person.name,17,GOLD))
+		paragraph(card,person.text,13)
+		card.add_child(button("이야기 나누기",func(): show_npc(person)))
+	var bottom = HBoxContainer.new()
+	main.add_child(bottom)
+	var seed_input = LineEdit.new()
+	seed_input.name = "SeedInput"
+	seed_input.placeholder_text = "원정 시드 (비우면 무작위)"
+	seed_input.custom_minimum_size.x = 290
+	bottom.add_child(seed_input)
+	var depart = button("새 원정 떠나기   →",func():
+		var seed_value = int(Time.get_unix_time_from_system()) if seed_input.text.strip_edges() == "" else seed_input.text.to_int()
+		command({"type":"new","seed":seed_value,"serial":session.state.serial}),true)
+	depart.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bottom.add_child(depart)
+
+func blessing():
+	heading("A SMALL MERCY","출발의 축복","이번 여정에 함께할 작은 불빛 하나를 고르세요.")
+	stage(240)
+	var row = HBoxContainer.new()
+	row.add_theme_constant_override("separation",14)
+	main.add_child(row)
+	for i in range(3):
+		var gift = session.state.run.blessings[i]
+		var p = panel(row)
+		p.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		p.add_child(label("0%d  /  BLESSING" % (i+1),11,GOLD))
+		p.add_child(label(gift.name,22))
+		paragraph(p,gift.text,15)
+		p.add_child(button("축복 받기",action("blessing",{"index":i}),true))
+
+func map_screen():
+	var run = session.state.run
+	heading("THE JOURNEY", "잊힌 숲" if run.act == 0 else "왕의 폐성", "연결된 길에서 다음 목적지를 고르세요. 모닥불에서는 체력을 회복하거나 카드를 강화합니다.")
+	stage(155)
+	var scroll = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	main.add_child(scroll)
+	var path_row = HBoxContainer.new()
+	path_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	path_row.add_theme_constant_override("separation",6)
+	scroll.add_child(path_row)
+	var names = {"combat":"교전","event":"흔적","rest":"모닥불","shop":"행상인","elite":"정예","boss":"수문장" if run.act == 0 else "재의 왕"}
+	var marks = {"combat":"⚔","event":"?","rest":"♨","shop":"◇","elite":"✦","boss":"♛"}
+	for depth in range(6):
+		var column = VBoxContainer.new()
+		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		column.custom_minimum_size.x = 115
+		path_row.add_child(column)
+		column.add_child(label("%02d" % (depth+1),12,GOLD if depth == run.depth else MUTED))
+		for lane in range(run.map[run.act][depth].size()):
+			var node = run.map[run.act][depth][lane]
+			var enabled = depth == run.depth and lane in Expedition.available(run)
+			var text_value = ("✓ " if node.visited else "") + marks[node.kind]+"  "+names[node.kind]
+			var b = button(text_value,action("node",{"lane":lane}),enabled,not enabled)
+			b.custom_minimum_size.y = 58
+			column.add_child(b)
+			if depth < 5: column.add_child(label("→ " + "/".join(node.links.map(func(n): return str(int(n)+1))),10,MUTED))
+	paragraph(main,"숲 6지점 → 수문장 → 폐성 6지점 → 재의 왕   ·   다음 막 진입 시 체력 18 회복",12,TEAL)
+
+func selected_target() -> int:
+	if session.state.phase != "combat" or selected < 0: return -1
+	for enemy in session.state.run.combat.enemies:
+		if enemy.hp > 0: return enemy.uid
+	return -1
+
+func combat():
+	var battle = session.state.run.combat
+	var top = HBoxContainer.new()
+	main.add_child(top)
+	top.add_child(label("TURN %02d" % battle.turn,16,GOLD))
+	var help_text = label("    카드를 선택한 뒤 대상을 클릭하세요" if selected >= 0 else "    적의 의도를 살피고 카드를 선택하세요",13,MUTED)
+	top.add_child(help_text)
+	var scene = stage(230)
+	# Enemy hit areas contain public status and locked intents.
+	for i in range(battle.enemies.size()):
+		var enemy = battle.enemies[i]
+		var target_button = Button.new()
+		var title_text = enemy.name
+		if enemy.get("boss",false): title_text += " · " + {"fury":"격노","bulwark":"성채","plague":"역병"}[enemy.variant]
+		target_button.text = title_text+"  %d / %d\n" % [enemy.hp,enemy.max_hp] + (Policy.label(enemy.intent) if enemy.hp > 0 else "쓰러짐") + "\n방어 %d · 힘 %d" % [enemy.block,enemy.get("strength",0)] + status_text(enemy)
+		target_button.position = Vector2(0,6)
+		target_button.set_anchor(SIDE_LEFT,0.43+i*0.25)
+		target_button.set_anchor(SIDE_RIGHT,0.68+i*0.25)
+		target_button.offset_bottom = 82
+		target_button.add_theme_font_size_override("font_size",13)
+		target_button.add_theme_stylebox_override("normal",box_style(Color(0.04,0.07,0.09,0.85),GOLD if selected >= 0 else Color("49605e")))
+		target_button.add_theme_stylebox_override("hover",box_style(Color("273c3d"),GOLD,2))
+		target_button.disabled = enemy.hp <= 0
+		target_button.pressed.connect(func():
+			if selected >= 0: command({"type":"play","index":selected,"target":enemy.uid,"serial":session.state.serial}))
+		scene.add_child(target_button)
+	var hero_status = label("방어 %d  ·  힘 %d" % [battle.hero.block,battle.hero.get("strength",0)] + status_text(battle.hero),13,TEAL)
+	hero_status.position = Vector2(12,12)
+	scene.add_child(hero_status)
+	var bar = HBoxContainer.new()
+	main.add_child(bar)
+	bar.add_child(label("◈  에너지 %d / 3" % battle.energy,20,GOLD))
+	var pile = label("    뽑기 %d  ·  버림 %d  ·  소멸 %d" % [battle.draw.size(),battle.discard.size(),battle.exhaust.size()],12,MUTED)
+	pile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(pile)
+	bar.add_child(button("턴 종료   →",action("end_turn"),true))
+	var scroll = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	main.add_child(scroll)
+	var hand = HBoxContainer.new()
+	hand.add_theme_constant_override("separation",8)
+	scroll.add_child(hand)
+	for i in range(battle.hand.size()):
+		var card = battle.hand[i]
+		var b = card_view(card,145,selected == i)
+		b.disabled = card.cost > battle.energy
+		b.pressed.connect(func():
+			if card.target == "enemy":
+				selected = i if selected != i else -1
+				session.events = []
+				render()
+			else: command({"type":"play","index":i,"target":-1,"serial":session.state.serial}))
+		hand.add_child(b)
+
+func status_text(actor: Dictionary) -> String:
+	var parts: Array = []
+	for key in ["poison","weak","vulnerable"]:
+		if actor.get(key,0) > 0: parts.append({"poison":"독","weak":"약화","vulnerable":"취약"}[key]+" %d" % actor[key])
+	return "\n"+" · ".join(parts) if not parts.is_empty() else ""
+
+func card_view(card: Dictionary, width: int = 180, highlighted: bool = false) -> Button:
+	var b = button("",func(): pass)
+	b.custom_minimum_size = Vector2(width,208)
+	b.add_theme_stylebox_override("normal",box_style(Color("24272a") if not highlighted else Color("373027"),GOLD if highlighted else Color("655947"),2 if highlighted else 1))
+	b.tooltip_text = card.name + "\n" + session.content.describe(card)
+	var margin = MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for key in ["margin_left","margin_right","margin_top","margin_bottom"]: margin.add_theme_constant_override(key,10)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(margin)
+	var v = VBoxContainer.new()
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_theme_constant_override("separation",3)
+	margin.add_child(v)
+	v.add_child(label("%d  /  %s" % [card.cost,card.rarity],11,GOLD))
+	var name_label = label(card.name + (" +" if card.get("upgraded",false) else ""),15,PAPER)
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(name_label)
+	var glyph = Glyph.new()
+	glyph.kind = card.icon
+	glyph.ink = TEAL if card.icon in ["shield","poison","eye"] else GOLD
+	glyph.custom_minimum_size = Vector2(width-20,58)
+	glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(glyph)
+	var description = label(session.content.describe(card),12,PAPER)
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(description)
+	for child in v.get_children(): child.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return b
+
+func reward():
+	var loot = session.state.run.reward
+	heading("VICTORY", "어둠 너머의 전리품", "골드 +%d   ·   카드 한 장을 고르거나 건너뛸 수 있습니다." % loot.gold)
+	if not loot.extras.is_empty(): paragraph(main," / ".join(loot.extras),14,TEAL)
+	var row = HBoxContainer.new()
+	row.add_theme_constant_override("separation",18)
+	main.add_child(row)
+	for i in range(loot.cards.size()):
+		var b = card_view(loot.cards[i],225)
+		b.custom_minimum_size.y = 280
+		b.pressed.connect(action("reward",{"index":i}))
+		row.add_child(b)
+	if not session.state.run.get("pending_gear",{}).is_empty(): main.add_child(button("발견한 장비 확인 / 착용",show_inventory,true))
+	main.add_child(button("카드를 받지 않고 계속",action("reward",{"index":-1})))
+
+func event_screen():
+	var encounter = session.state.run.event
+	heading("A TRACE OF THE PAST",encounter.name)
+	stage(180)
+	paragraph(main,encounter.text,19,PAPER)
+	for i in range(encounter.choices.size()):
+		var choice = encounter.choices[i]
+		main.add_child(button(choice.label,action("event",{"index":i}),false,session.state.run.gold < choice.get("cost",0)))
+
+func rest_screen():
+	heading("BY THE FIRE", "잠시, 검을 내려놓고", "바람이 잦아들었다. 작은 불 옆에서 다음 발걸음을 준비한다.")
+	stage(250)
+	main.add_child(button("휴식 · 최대 체력의 32% 회복",action("rest",{"mode":"heal"}),true))
+	main.add_child(button("연마 · 카드 한 장 강화",action("rest",{"mode":"upgrade"})))
+
+func shop():
+	heading("THE WANDERING MERCHANT","안개 속 행상인","골드로 기술과 장비를 준비하세요. 할인 품목은 원정마다 달라집니다.")
+	var scroll = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	main.add_child(scroll)
+	var grid = GridContainer.new()
+	grid.columns = 3
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(grid)
+	for i in range(session.state.run.shop.size()):
+		var product = session.state.run.shop[i]
+		var p = panel(grid)
+		p.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		p.get_parent().custom_minimum_size.x = 225
+		p.add_child(label(product.item.name,17,GOLD))
+		var desc = ""
+		match product.kind:
+			"card": desc = session.content.describe(product.item).replace("\n"," · ")
+			"relic": desc = product.item.description
+			"equipment": desc = gear_description(product.item)
+			"remove": desc = "덱에서 카드 1장 제거"
+			_: desc = "카드 1장 강화 / 각인"
+		paragraph(p,desc,12)
+		var owned = product.kind == "relic" and session.state.run.relics.any(func(r): return r.id == product.item.id)
+		p.add_child(button(("보유 중" if owned else ("품절" if product.sold else "%d 골드%s" % [product.price," · 할인" if product.get("discount",false) else ""])),action("buy",{"index":i}),false,product.sold or owned or session.state.run.gold < product.price))
+	main.add_child(button("길을 이어간다",action("leave_shop"),true))
+
+func deck_selection():
+	var remove = session.state.run.choice.mode == "remove"
+	heading("MEMORIES", "지울 기억을 고르세요" if remove else "강화할 기술을 고르세요", "강화 시 기본 수치가 증가하며, 호환되는 각인이 하나까지 새겨집니다.")
+	var scroll = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	main.add_child(scroll)
+	var grid = GridContainer.new()
+	grid.columns = 4
+	scroll.add_child(grid)
+	for i in range(session.state.run.deck.size()):
+		var card = session.state.run.deck[i]
+		var b = card_view(card,180)
+		b.disabled = (not remove and card.upgraded) or (remove and session.state.run.deck.size() <= 5)
+		b.pressed.connect(action("choose_card",{"index":i}))
+		grid.add_child(b)
+	main.add_child(button("선택하지 않고 계속",action("choose_card",{"index":-1})))
+
+func result_screen():
+	var run = session.state.run
+	var outcome = run.result.outcome
+	var title = {"victory":"마침내, 새벽","death":"불꽃은 재가 되어","return":"돌아온 발걸음"}[outcome]
+	heading("THE OATH REMAINS",title)
+	stage(180)
+	var narrative = "왕은 마지막 불씨를 당신에게 건넸다. 지키려 했던 것은 왕좌가 아니라, 돌아올 사람들을 기다리는 작은 불이었다.\n당신은 마을로 돌아가 등불을 걸었다. 이번에는 아무도 어둠 속에서 길을 잃지 않도록."
+	if outcome == "death": narrative = "검은 바닥에 떨어졌지만, 약속까지 사라진 것은 아니다.\n마을의 등불지기는 오늘도 문을 열어 둔다. 다음 불씨가 깨어날 때까지."
+	elif outcome == "return": narrative = "당신은 살아서 돌아왔다. 마을 사람들은 묻지 않고 불 옆에 자리를 내주었다.\n남은 이야기는 다음 여정에서 이어질 것이다."
+	paragraph(main,narrative,18,PAPER)
+	main.add_child(label("잔불 +%d   ·   방문 %d지점   ·   처치 %d마리" % [run.result.payout,run.visited,run.kills],20,GOLD))
+	paragraph(main,"의뢰 완료" if run.result.quest_done else "의뢰 미완료",14,TEAL)
+	main.add_child(button("잿골 마을로   →",action("town"),true))
+
+func modal(title: String) -> VBoxContainer:
+	if overlay != null: overlay.queue_free()
+	overlay = ColorRect.new()
+	overlay.color = Color(0,0,0,0.8)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(overlay)
+	var outer = PanelContainer.new()
+	outer.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	outer.offset_left = -420
+	outer.offset_right = 420
+	outer.offset_top = -285
+	outer.offset_bottom = 285
+	outer.add_theme_stylebox_override("panel",box_style(Color("111b24"),GOLD))
+	overlay.add_child(outer)
+	var v = VBoxContainer.new()
+	v.add_theme_constant_override("separation",14)
+	outer.add_child(v)
+	var top = HBoxContainer.new()
+	v.add_child(top)
+	var title_label = label(title,23,GOLD)
+	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title_label)
+	top.add_child(button("닫기",close_modal))
+	return v
+
+func close_modal():
+	if overlay != null:
+		overlay.queue_free()
+		overlay = null
+
+func show_help():
+	var v = modal("잔불을 지키는 법")
+	paragraph(v,"1. 마을에서 출발하고 축복 하나를 고릅니다. 지도에서 연결된 지점을 선택하세요.\n\n2. 매 턴 에너지 3, 손패 5장. 카드 비용은 왼쪽 위 숫자입니다. 공격 카드를 누른 뒤 적을 클릭하세요. 방어·회복 카드는 즉시 사용됩니다.\n\n3. 턴 종료 시 예고된 적 행동이 실행됩니다. 방어는 다음 내 턴 시작에 초기화되고, 버린 카드는 뽑기 더미가 비면 다시 섞입니다. 소멸은 이번 전투에서 제외됩니다.\n\n4. 중독은 자기 행동 종료 시 체력에 직접 피해를 주고 1 감소합니다. 약화는 공격 피해 −25%, 취약은 받는 피해 +50%. 힘은 전투 동안 유지됩니다. 방어 파괴는 현재 방어를 없앱니다.\n\n5. 전투 보상과 상점으로 덱을 성장시키세요. 장비는 무기·방어구 하나씩, 각인은 카드 1개 / 장비 2개까지입니다.\n\n6. 숲과 폐성에서 각각 6지점을 지나 왕을 쓰러뜨리세요. 사망·귀환 시 원정 물품은 사라지고 잔불과 마을 해금은 남습니다.\n\n마우스로 조작합니다. 카드가 많으면 가로 스크롤할 수 있습니다. 모든 행동 뒤 자동 저장됩니다.",15,PAPER)
+
+func show_npc(person: Dictionary):
+	var v = modal(person.name)
+	var quotes = {"market":"좋은 검도 빈 배를 채워주진 못하지. 시장에 다시 불을 켜자고.","cards":"우리가 잊어버린 이름을 기록하는 일이에요. 당신의 이야기도 여기에 남겠죠.","blessings":"등불 하나면 충분할 때도 있소. 돌아올 길을 기억하게 해주니까."}
+	paragraph(v,"“"+quotes[person.id]+"”",22,PAPER)
+	paragraph(v,person.role + "\n" + person.text,17,TEAL)
+	paragraph(v,"보관한 잔불 %d / 필요한 잔불 %d" % [session.state.meta.embers,person.cost],16,GOLD)
+	var owned = person.id in session.state.meta.unlocks
+	v.add_child(button("복구 완료" if owned else "잔불 %d개로 복구" % person.cost,func():
+		close_modal()
+		command({"type":"unlock","id":person.id,"serial":session.state.serial}),true,owned or session.state.meta.embers < person.cost))
+	paragraph(v,"이번 원정 의뢰는 출발할 때 자동으로 배정됩니다. 완료 후 귀환하면 보상이 함께 정산됩니다.",14)
+
+func confirm_return():
+	var v = modal("불빛을 따라 돌아갈까요")
+	paragraph(v,"현재 원정을 마치고 진행도와 완료한 의뢰에 따른 잔불을 받습니다.\n이번 원정의 카드·장비·유물·골드는 모두 사라집니다.",20,PAPER)
+	v.add_child(button("원정을 마치고 마을로 귀환",func():
+		close_modal()
+		command({"type":"return","serial":session.state.serial}),true))
+
+func gear_description(gear: Dictionary) -> String:
+	if gear.is_empty(): return "없음"
+	var description = ("공격 피해 +%d" if gear.slot == "weapon" else "카드 방어 +%d") % gear.value
+	for affix in gear.affixes:
+		description += " · " + {"vigor":"전투 시작 회복 +2","barrier":"시작 방어 +4","fortune":"전투 골드 +5"}[affix]
+	return description
+
+func show_inventory():
+	var v = modal("기억과 유산")
+	var run = session.state.run
+	var scroll = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(scroll)
+	var contents = VBoxContainer.new()
+	contents.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(contents)
+	for slot in ["weapon","armor"]:
+		var gear = run.equipment[slot]
+		paragraph(contents,("무기" if slot == "weapon" else "방어구") + "  /  " + (gear.name if not gear.is_empty() else "미착용") + "\n" + gear_description(gear),15,PAPER)
+	if not run.get("pending_gear",{}).is_empty():
+		var gear = run.pending_gear
+		paragraph(contents,"새 장비  /  " + gear.name + "\n" + gear_description(gear),15,GOLD)
+		contents.add_child(button("새 장비 착용 (같은 슬롯 교체)",func():
+			if session.equip_pending():
+				store.save_game(session.state)
+				close_modal()
+				render(),true,session.state.phase == "combat"))
+	paragraph(contents,"유물  /  " + ("없음" if run.relics.is_empty() else "\n".join(run.relics.map(func(r): return r.name+" · "+r.description))),14,TEAL)
+	var grid = GridContainer.new()
+	grid.columns = 4
+	contents.add_child(grid)
+	for card in run.deck: grid.add_child(card_view(card,180))
