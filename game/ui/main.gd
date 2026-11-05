@@ -33,6 +33,8 @@ var preview_label: Label
 var rendered_phase = ""
 var inspected_card = -1
 var prediction_bars = {}
+var save_status_label: Label
+var settings_save_label: Label
 
 func _ready():
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -57,6 +59,7 @@ func _ready():
 	add_child(fx)
 	fx.cue.connect(on_effect)
 	get_tree().auto_accept_quit = false
+	if store.last_saved_at == 0 and store.error == "": persist()
 	render()
 	# Exported integration smoke exercises the real embedded rules and user save directory.
 	if "--smoke-test" in args:
@@ -87,16 +90,59 @@ func smoke(args: PackedStringArray):
 
 func _notification(what):
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and session != null:
-		store.save_game(session.state)
-		get_tree().quit()
+		if persist(): get_tree().quit()
+		else: show_quit_error()
 
 func _process(delta):
 	if session != null and not session.state.run.is_empty() and not session.state.run.get("settled",false):
 		session.state.run.elapsed += delta
 		save_clock += delta
 		if save_clock >= 20:
-			store.save_game(session.state)
+			persist()
 			save_clock = 0
+
+func persist() -> bool:
+	var previous_error = store.error
+	var saved = store.save_game(session.state)
+	if saved:
+		save_clock = 0
+		if session.message == previous_error: session.message = "진행 상황을 로컬에 저장했습니다."
+	else: session.message = store.error
+	update_save_status()
+	return saved
+
+func save_status_text() -> String:
+	if store.error != "": return "저장 실패 · " + store.error
+	if store.last_saved_at == 0: return "아직 저장된 기록이 없습니다."
+	var local_time = store.last_saved_at + int(Time.get_time_zone_from_system().bias) * 60
+	return ("백업에서 복구 · " if store.recovered else "마지막 저장 · ") + Time.get_datetime_string_from_unix_time(local_time).replace("T", " ")
+
+func update_save_status():
+	for target in [save_status_label, settings_save_label]:
+		if is_instance_valid(target):
+			target.text = save_status_text()
+			target.add_theme_color_override("font_color",TEAL if store.error == "" else Color("df998b"))
+	if is_instance_valid(status_label): status_label.text = session.message
+
+func save_now():
+	if persist():
+		session.message = "현재 진행 상황을 로컬에 저장했습니다. 다음 실행에서 이어집니다."
+		update_save_status()
+
+func open_save_folder():
+	var result = OS.shell_open(ProjectSettings.globalize_path(store.path).get_base_dir())
+	if result != OK and is_instance_valid(settings_save_label):
+		settings_save_label.text = "저장 폴더를 열 수 없습니다: " + error_string(result)
+
+func show_quit_error():
+	var v = scroll_modal("저장하지 못했습니다")
+	paragraph(v,store.error,16,Color("df998b"))
+	paragraph(v,"최근 진행을 저장하지 못해 종료를 멈췄습니다. 저장 위치의 접근 권한과 여유 공간을 확인하세요.",15,PAPER)
+	v.add_child(button("다시 저장 후 종료",func():
+		if persist(): get_tree().quit()
+		else: show_quit_error(),true))
+	v.add_child(button("게임으로 돌아가기",close_modal))
+	v.add_child(button("저장하지 않고 종료",func(): get_tree().quit()))
 
 func box_style(fill: Color, border: Color = Color("343d43"), width: int = 1) -> StyleBoxFlat:
 	var style = StyleBoxFlat.new()
@@ -157,7 +203,7 @@ func command(data: Dictionary):
 		hovered_card = -1
 		hovered_enemy = -1
 		if not before.is_empty() or (data.type == "node" and session.state.phase == "combat"): record_combat(before,data)
-		if not store.save_game(session.state): session.message = store.error
+		persist()
 		if not session.state.mute:
 			sound.cue("card" if data.type == "play" else "click")
 		if not before.is_empty() and active_stage != null and is_instance_valid(active_stage):
@@ -388,6 +434,7 @@ func make_sidebar(sidebar):
 	if not run.is_empty() and not session.state.phase in ["blessing","result","deck_choice"]:
 		sidebar.add_child(button("마을로 귀환",confirm_return))
 	paragraph(sidebar,"진행은 자동으로 저장됩니다.\n창을 닫아도 이어할 수 있습니다.",11)
+	save_status_label = paragraph(sidebar,save_status_text(),11,TEAL if store.error == "" else Color("df998b"))
 
 func heading(kicker: String, title: String, description: String = ""):
 	main.add_child(label(kicker,11,GOLD))
@@ -816,8 +863,42 @@ func close_modal():
 		overlay.queue_free()
 		overlay = null
 
+func scroll_modal(title: String) -> VBoxContainer:
+	var v = modal(title)
+	# Keep save controls accessible when the window is resized.
+	var outer = v.get_parent()
+	outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	outer.anchor_left = 0.08
+	outer.anchor_right = 0.92
+	outer.anchor_top = 0.06
+	outer.anchor_bottom = 0.94
+	var scroll = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(scroll)
+	var page = VBoxContainer.new()
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.add_theme_constant_override("separation",10)
+	scroll.add_child(page)
+	return page
+
 func show_settings():
-	var v = modal("조작과 연출")
+	var v = scroll_modal("설정 · 저장과 조작")
+	paragraph(v,"로컬 저장과 이어하기",20,GOLD)
+	paragraph(v,"진행은 이 PC에 자동 저장됩니다. 다음 실행 시 마지막으로 저장한 화면에서 이어집니다.",14)
+	settings_save_label = paragraph(v,save_status_text(),14,TEAL if store.error == "" else Color("df998b"))
+	var save_path = LineEdit.new()
+	save_path.name = "SavePath"
+	save_path.text = ProjectSettings.globalize_path(store.path)
+	save_path.editable = false
+	save_path.tooltip_text = save_path.text
+	v.add_child(save_path)
+	var actions = HBoxContainer.new()
+	v.add_child(actions)
+	actions.add_child(button("지금 저장",save_now,true))
+	actions.add_child(button("저장 폴더 열기",open_save_folder))
+	paragraph(v,"저장 파일을 다른 곳에 복사하면 직접 보관할 수 있습니다. 옮겨서 이어하려면 게임을 종료한 뒤 같은 위치에 덮어쓰세요. .bak은 직전 저장의 자동 백업입니다.",13)
+	v.add_child(HSeparator.new())
 	paragraph(v,"변경한 설정은 자동 저장되며 다음 실행에도 유지됩니다.",14)
 	for option in [{"id":"fast_effects","title":"빠른 전투 연출","text":"효과 사이의 대기 시간을 줄입니다. 규칙과 보상은 같습니다."},{"id":"reduced_motion","title":"움직임 줄이기","text":"화면 흔들림·타격 번쩍임·떠오르는 입자와 배경 움직임을 끕니다. 결과 숫자는 표시합니다."}]:
 		var check = CheckButton.new()
@@ -828,7 +909,7 @@ func show_settings():
 			if not session.state.has("settings"): session.state.settings = {}
 			session.state.settings[option.id] = value
 			if active_stage != null and is_instance_valid(active_stage): active_stage.reduced_motion = settings().get("reduced_motion",false)
-			store.save_game(session.state))
+			persist())
 		v.add_child(check)
 		paragraph(v,option.text,14)
 	paragraph(v,"1~9 · 손패 카드 선택 / 사용\nSpace · 턴 종료\nEsc / 우클릭 · 카드 선택 취소\nEsc / 창 바깥 클릭 · 설명 창 닫기\n창 테두리 드래그 · 크기 조절",15,TEAL)
@@ -939,7 +1020,7 @@ func show_gear_compare():
 	paragraph(v,"교체 시 변화 · "+("수치 변화 없음" if changes.is_empty() else " / ".join(changes)),14,TEAL)
 	v.add_child(button("새 장비 착용 (같은 슬롯 교체)",func():
 		if session.equip_pending():
-			store.save_game(session.state)
+			persist()
 			close_modal()
 			render(),true,session.state.phase == "combat"))
 

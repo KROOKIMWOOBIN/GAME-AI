@@ -4,6 +4,7 @@ const VERSION = 1
 var path: String
 var recovered = false
 var error = ""
+var last_saved_at: int = 0
 
 func _init(save_path: String = "user://ember-oath.json"):
 	path = save_path
@@ -37,11 +38,17 @@ func read_one(file_path: String) -> Dictionary:
 	return payload if valid(payload) else {}
 
 func load_game() -> Dictionary:
+	recovered = false
+	error = ""
+	last_saved_at = 0
 	var current = read_one(path)
-	if not current.is_empty(): return current
+	if not current.is_empty():
+		last_saved_at = FileAccess.get_modified_time(path)
+		return current
 	var backup = read_one(path + ".bak")
 	if not backup.is_empty():
 		recovered = true
+		last_saved_at = FileAccess.get_modified_time(path + ".bak")
 		return backup
 	if FileAccess.file_exists(path):
 		error = "저장 데이터를 읽을 수 없어 새 기록을 시작합니다. 원본은 .corrupt 파일로 보관했습니다."
@@ -62,10 +69,15 @@ func save_game(payload: Dictionary) -> bool:
 		return false
 	# Never replace a good backup with a corrupt primary.
 	if not read_one(path).is_empty():
-		DirAccess.copy_absolute(path, path + ".bak")
+		var backup_result = ERR_FILE_CANT_WRITE if DirAccess.dir_exists_absolute(path + ".bak") else DirAccess.copy_absolute(path, path + ".bak")
+		if backup_result != OK:
+			error = "백업을 만들 수 없어 기존 저장을 유지했습니다: " + error_string(backup_result)
+			return false
 	var result = DirAccess.rename_absolute(path + ".tmp", path)
 	if result != OK:
 		error = "저장 교체 실패: " + error_string(result)
 		return false
 	error = ""
+	recovered = false
+	last_saved_at = FileAccess.get_modified_time(path)
 	return true

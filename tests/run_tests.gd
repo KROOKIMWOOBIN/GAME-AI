@@ -11,6 +11,7 @@ const Expansion = preload("res://tests/expansion_tests.gd")
 const Choices = preload("res://tests/choice_tests.gd")
 const Presentation = preload("res://tests/presentation_tests.gd")
 const Browser = preload("res://tests/browser_tests.gd")
+const SaveTests = preload("res://tests/save_tests.gd")
 var passed = 0
 var failures: Array = []
 var groups: Array = []
@@ -212,6 +213,10 @@ func run():
 	rules()
 	generation()
 	saves_and_rewards()
+	var save_results = SaveTests.new().run()
+	passed += save_results.passed
+	failures.append_array(save_results.failures)
+	groups.append("local save timestamps, recovery status, invalid states, backup write failures and safe retries")
 	ai()
 	var expansion = Expansion.new().run()
 	passed += expansion.passed
