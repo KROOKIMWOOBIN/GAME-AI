@@ -25,5 +25,6 @@ try {
     $hash = (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
     "$hash  EmberOath-1.0.0-windows-x64.zip" | Set-Content -LiteralPath (Join-Path $projectRoot 'dist/SHA256SUMS.txt') -Encoding ascii
     & (Join-Path $PSScriptRoot 'package-installer.ps1')
+    Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/기획서.pdf') -Destination (Join-Path $projectRoot 'dist/EmberOath-Proposal-ko.pdf')
     Write-Output "Ready: $archivePath"
 } finally { Pop-Location }
