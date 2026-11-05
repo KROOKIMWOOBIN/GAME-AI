@@ -19,10 +19,13 @@ const wins = tests.runs.filter(r => r.outcome === 'victory');
 const mean = key => (wins.reduce((sum, r) => sum + r[key], 0) / wins.length).toFixed(2);
 const totals = ai.totals;
 const duels = ai.duels_per_policy;
+const styleNames = (await readJSON('game/data/expansion2.json')).styles;
+const styleOutcomes = Object.fromEntries(styleNames.map(s => [s.id,{name:s.name,victory:0,death:0,stalled:0}]));
+for (const run of tests.runs) styleOutcomes[run.style][run.outcome]++;
 const summary = {
   generated_at: new Date().toISOString(), engine: tests.engine, version: version.version,
   checks: { passed: tests.passed, failed: tests.failed }, ui,
-  expeditions: { outcomes, winning_mean_turns: Number(mean('turns')), winning_mean_actions: Number(mean('actions')) },
+  expeditions: { outcomes, styles: styleOutcomes, winning_mean_turns: Number(mean('turns')), winning_mean_actions: Number(mean('actions')) },
   ai, distribution, installer,
   setup: { name: 'EmberOath-Setup.exe', bytes: setup.length, sha256: crypto.createHash('sha256').update(setup).digest('hex') },
   zip: { name: zipName, bytes: zip.length, sha256: crypto.createHash('sha256').update(zip).digest('hex') },
@@ -46,9 +49,10 @@ const doc = `# 《잔불의 서약》 검증 기록
 | 전투 | 비용 부족·잘못된 대상 거부, 에너지와 드로우, 재섞기·소멸, 약화·취약·중독, 승패·사망 이후 입력 차단 |
 | 무한 행동 | 에너지·드로우 결합 카드는 소멸, 손패 10·에너지 8·사용 카드 30 상한, 강화 중복 불가 |
 | 생성 | 500개 지도에서 모든 연결의 보스 도달, 휴식 선택 가능, 같은 시드 재현, 의뢰 목표를 충족할 전투·보상 기회 |
-| 옵션 | 16,000개 카드 생성·강화 조합의 호환성·고정성, 3,000개 장비의 반올림 범위·옵션 수 |
+| 옵션 | 16,000개 카드 생성·강화 조합의 호환성·고정성, 6,000개 장비의 반올림 범위·옵션 수, 별도 1,200개 장비의 슬롯 호환·중복 검사 |
 | 확장 | 250개 시드의 환경·징조·정예 특성, 출혈·회피·가시·관통·정화, 보스 각성, 위험 보상과 계약 중복 거부 |
-| 호환 | 1.0.0 태그 소스로 생성한 전투·보상 저장 복원, 강화 30조합의 수치·각인·난수 상태 일치 |
+| 전술·재정비 | 500개 시드의 전술 전환·의뢰 배정과 모든 경로 열거 비교, 재정비 5종·200개 후보 쌍, 카드 선택 중 저장·취소·체력 비용·중복 거부·정찰 상한과 1회 소비 |
+| 호환 | 1.0.0·1.1.0 태그 소스로 생성한 실제 전투·보상 저장, 강화 각 30개·1.1 장비 120개·상점 품목·가격·난수 상태 일치 |
 | 저장 | 전투 중 상태, 손패·의도·난수와 제시된 보상 복원, 같은 입력 후 동일 상태 |
 | 복구 | 체크섬이 손상된 본 저장을 검증된 백업으로 복구하고 다시 저장 |
 | 지급 | 오래된 화면 세대의 보상 입력 거부, 귀환 정산과 재시작 후 중복 지급 차단, 물품 소멸, 해금 중복 결제 차단 |
@@ -58,7 +62,7 @@ const doc = `# 《잔불의 서약》 검증 기록
 
 ## 실제 창과 크기 변경
 
-Godot의 Windows 네이티브 창에서 **마우스 이벤트 ${ui.clicks}회**로 도움말·출발·축복·지도·공격 카드·적 대상·턴 종료·마을 복귀를 확인했다. 같은 창에서 생산 코드 명령 ${ui.route_actions}개로 시드 3의 보스를 처치하고, 별도 원정에서 카드를 쓰지 않아 사망·정산을 확인했다. 완주 전체가 사람의 마우스 플레이였다는 의미는 아니다.
+Godot의 Windows 네이티브 창에서 **마우스 이벤트 ${ui.clicks}회**로 도움말·출발·전술·축복·지도·공격 카드·적 대상·턴 종료·재정비·취소·카드 확정·휴식 정찰·마을 복귀를 확인했다. 같은 창에서 생산 코드 명령 ${ui.route_actions}개로 시드 3의 보스를 처치하고, 별도 원정에서 카드를 쓰지 않아 사망·정산을 확인했다. 완주 전체가 사람의 마우스 플레이였다는 의미는 아니다.
 
 총 ${ui.screenshots.length}회 화면을 캡처했다. 대기·공격·피격·쓰러짐과 한국어를 육안 검수했고, 스프라이트 사이 이펙트 혼입을 수정한 뒤 다시 확인했다.
 
@@ -67,6 +71,7 @@ Godot의 Windows 네이티브 창에서 **마우스 이벤트 ${ui.clicks}회**�
 - [보스 승리](screenshots/victory.png), [사망](screenshots/death.png), [작은 창](screenshots/combat-small.png).
 - [1100×820](screenshots/resize-1100x820.png), [1440×700](screenshots/resize-1440x700.png), [800×450](screenshots/resize-800x450.png), [1000×1000](screenshots/resize-1000x1000.png).
 - [적 3마리](screenshots/swarm.png), [원정 효과](screenshots/run-effects.png), [유물 조합](screenshots/relic-synergies.png). 세 번째 적 대상 선택과 대상 영역 비중첩도 검사했다.
+- [전술 선택](screenshots/starting-styles.png), [재정비 후보](screenshots/salvage-reward.png), [제거 대상 선택](screenshots/salvage-card-choice.png). 긴 의뢰를 표시하는 사이드바는 스크롤해 작은 창에서도 하단 안내를 유지한다.
 
 창 테두리의 크기 조절과 최대화를 활성화했다. 최소 크기는 800×450이며 가로·세로 비율에 맞춰 UI를 확장한다. 위 창 크기 모두에서 턴 종료 버튼과 상태 안내가 뷰포트 안에 있음을 검사했다. 배포 EXE에서는 Win32 크기 조절 테두리 스타일과 실제 창 크기 변경도 확인했다. 네이티브 창의 스타일과 크기 변경 검사이며, OS 커서를 이용한 장시간 수동 드래그 측정은 아니다.
 
@@ -86,6 +91,12 @@ Godot의 Windows 네이티브 창에서 **마우스 이벤트 ${ui.clicks}회**�
 ## 원정 길이와 밸런스
 
 시드 1~100의 동일 자동 플레이: **승리 ${outcomes.victory ?? 0}, 사망 ${outcomes.death ?? 0}, 중단 ${outcomes.stalled ?? 0}**. 완료 원정 평균 ${mean('turns')}회 턴 종료, ${mean('actions')}개 상태 명령이다. 플레이 정책은 회복·중독·힘과 장비를 우선하는 비교적 강한 자동 정책이므로 이 승률을 초보자 승률로 해석하지 않는다.
+
+| 기본 선택 전술 | 승리 | 사망 | 중단 |
+| --- | --- | --- | --- |
+${Object.values(styleOutcomes).map(s => `| ${s.name} | ${s.victory} | ${s.death} | ${s.stalled} |`).join('\n')}
+
+전술별 시드와 환경·보상은 서로 다르므로 이 표는 동등 조건의 전술 우열 비교가 아니다. 완주 정책은 카드 보상을 택하며, 재정비 5종은 별도 규칙 검사와 실제 창에서 검증했다.
 
 턴당 30~45초와 경로·보상 판단 약 5분을 가정하면 현재 평균 턴 수에서 대략 ${(Number(mean('turns'))*0.5+5).toFixed(0)}~${(Number(mean('turns'))*0.75+5).toFixed(0)}분이다. 이는 시간 추정이며 실제 사람의 플레이 시간을 측정한 값이 아니다. **20~30분 목표의 최종 확인과 난이도 조정에는 별도 사람 플레이테스트가 남아 있다.**
 

@@ -1,33 +1,36 @@
 {
-  "generated_at": "2026-11-05T06:07:50.887Z",
+  "generated_at": "2026-11-05T06:42:13.084Z",
   "engine": "4.7.2-stable (official)",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "checks": {
-    "passed": 24254,
+    "passed": 39576,
     "failed": 0
   },
   "ui": {
-    "clicks": 15,
+    "clicks": 21,
     "display": "Windows",
     "failures": [],
     "renderer": "NVIDIA GeForce GTX 1660 SUPER",
-    "route_actions": 177,
+    "route_actions": 141,
     "screenshots": [
       "town",
       "help",
+      "starting-styles",
       "blessing",
       "map",
       "combat",
       "combat-hit",
       "enemy-action",
       "run-effects",
+      "salvage-reward",
+      "salvage-card-choice",
       "blessing",
       "map",
       "combat",
       "reward",
       "event",
-      "deck_choice",
       "rest",
+      "deck_choice",
       "shop",
       "victory",
       "death",
@@ -42,11 +45,49 @@
   },
   "expeditions": {
     "outcomes": {
-      "victory": 91,
-      "death": 9
+      "victory": 92,
+      "death": 8
     },
-    "winning_mean_turns": 29.93,
-    "winning_mean_actions": 151.33
+    "styles": {
+      "wanderer": {
+        "name": "순례자",
+        "victory": 14,
+        "death": 1,
+        "stalled": 0
+      },
+      "assault": {
+        "name": "돌격대",
+        "victory": 16,
+        "death": 1,
+        "stalled": 0
+      },
+      "sentinel": {
+        "name": "가시 파수꾼",
+        "victory": 19,
+        "death": 2,
+        "stalled": 0
+      },
+      "toxin": {
+        "name": "독초술사",
+        "victory": 15,
+        "death": 0,
+        "stalled": 0
+      },
+      "duelist": {
+        "name": "결투가",
+        "victory": 13,
+        "death": 3,
+        "stalled": 0
+      },
+      "scholar": {
+        "name": "잿불 연구자",
+        "victory": 15,
+        "death": 1,
+        "stalled": 0
+      }
+    },
+    "winning_mean_turns": 27.75,
+    "winning_mean_actions": 149.04
   },
   "ai": {
     "duels_per_policy": 800,
@@ -70,12 +111,16 @@
   "distribution": {
     "cards": 32,
     "engine": "4.7.2-stable (official)",
-    "fingerprint": "710d28fed2e0654691d3e741e0de01723e0f34a4b0e4e7a3d5b600284e8d1fa5",
-    "game_version": "1.1.0",
+    "equipment": 12,
+    "fingerprint": "d0e29aacec47817330fdd482eaaca344452baea6e96d85bf6f45f82b9d30715f",
+    "game_version": "1.2.0",
     "ok": true,
     "phase": "combat",
+    "quests": 9,
     "resumed": false,
+    "salvages": 5,
     "save_dir": "C:/Users/User/AppData/Roaming/Godot/app_userdata/잔불의 서약",
+    "styles": 6,
     "synergies": 5,
     "turn": 2,
     "weather": 6,
@@ -83,23 +128,23 @@
     "native_resize_verified": true
   },
   "installer": {
-    "uninstall": true,
     "start_menu": true,
-    "play": true,
-    "test_path": "D:\\2026-ai-project\\artifacts\\설치 검사 공백",
     "existing_save_preserved": true,
+    "uninstall": true,
+    "test_path": "D:\\2026-ai-project\\artifacts\\설치 검사 공백",
+    "install": true,
     "ok": true,
-    "install": true
+    "play": true
   },
   "setup": {
     "name": "EmberOath-Setup.exe",
-    "bytes": 44383168,
-    "sha256": "7ff4c8a9c418aa94d26016034ecf468033046a465058ce52c2dcceb02c9f2300"
+    "bytes": 44391216,
+    "sha256": "1284d3adb41b08393514c0ef57e11fcb9c17d0945b740b682b0d69f146e40543"
   },
   "zip": {
-    "name": "EmberOath-1.1.0-windows-x64.zip",
-    "bytes": 56434801,
-    "sha256": "46d32c2e76cb137520e1587168e8334cf6c6ab6a6f70cf37124ca94af0ea7532"
+    "name": "EmberOath-1.2.0-windows-x64.zip",
+    "bytes": 56444423,
+    "sha256": "474f59911f8614a95f284a3c362465009194e7de3752248e5d33d4364a92af4c"
   },
   "limitations": [
     "No timed human playtest; 20–30 minutes is a target, not a measured result.",

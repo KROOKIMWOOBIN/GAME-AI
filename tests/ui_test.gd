@@ -77,6 +77,14 @@ func run():
 	ui.find_child("SeedInput",true,false).text = "472"
 	await click_button(find_button("새 원정 떠나기   →"))
 	check(ui.session.state.phase == "blessing","depart by mouse")
+	var style_buttons: Array = []
+	all_buttons(ui.base,style_buttons)
+	for b in style_buttons:
+		if b.get_meta("style_index",-1) == 1:
+			await click_button(b)
+			break
+	check(ui.session.state.run.style.id == ui.session.state.run.styles[1].id,"starting style selected by mouse")
+	await screenshot("starting-styles")
 	await screenshot("blessing")
 	await click_button(find_button("축복 받기"))
 	check(ui.session.state.phase == "map","blessing by mouse")
@@ -91,8 +99,14 @@ func run():
 	await screenshot("combat")
 	var card_buttons: Array = []
 	all_buttons(ui.base,card_buttons)
+	var attack_name = ""
+	for card in ui.session.state.run.combat.hand:
+		if card.target == "enemy" and card.cost > 0 and card.cost <= ui.session.state.run.combat.energy:
+			attack_name = card.name
+			break
+	check(attack_name != "","initial hand has a targetable attack")
 	for b in card_buttons:
-		if b.tooltip_text.begins_with("불씨 베기") and not b.disabled:
+		if attack_name != "" and b.tooltip_text.begins_with(attack_name) and not b.disabled:
 			await click_button(b)
 			break
 	if ui.selected >= 0:
@@ -113,6 +127,41 @@ func run():
 	check(ui.overlay != null,"run effects opens from combat")
 	await screenshot("run-effects")
 	await click_button(find_button("닫기"))
+	while ui.session.state.phase == "combat": ui.session.apply(Driver.combat_command(ui.session.state.run.combat))
+	check(ui.session.state.phase == "reward","first battle reaches alternative reward")
+	ui.render()
+	await screenshot("salvage-reward")
+	var loot_deck_size = ui.session.state.run.deck.size()
+	var salvage_index = 0
+	for i in range(ui.session.state.run.reward.alternatives.size()):
+		if ui.session.state.run.reward.alternatives[i].id in ["upgrade","remove"]: salvage_index = i
+	var alternative_buttons: Array = []
+	all_buttons(ui.base,alternative_buttons)
+	for b in alternative_buttons:
+		if b.get_meta("salvage_index",-1) == salvage_index:
+			b.grab_focus()
+			await settle_frames()
+			await click_button(b)
+			break
+	if ui.session.state.phase == "deck_choice":
+		await screenshot("salvage-card-choice")
+		await click_button(find_button("선택하지 않고 계속"))
+		check(ui.session.state.phase == "reward","cancel returns to original reward by mouse")
+		alternative_buttons = []
+		all_buttons(ui.base,alternative_buttons)
+		for b in alternative_buttons:
+			if b.get_meta("salvage_index",-1) == salvage_index:
+				b.grab_focus()
+				await settle_frames()
+				await click_button(b)
+				break
+		var deck_buttons: Array = []
+		all_buttons(ui.base,deck_buttons)
+		for b in deck_buttons:
+			if b.tooltip_text.begins_with(ui.session.state.run.deck[0].name):
+				await click_button(b)
+				break
+	check(ui.session.state.phase == "map" and ui.session.state.run.metrics.salvages == 1 and ui.session.state.run.deck.size() <= loot_deck_size,"alternative reward completes once without adding a card")
 	# The remaining route uses the same production commands to visit every screen.
 	var seen = {}
 	var s = ui.session
@@ -127,6 +176,12 @@ func run():
 			ui.render()
 			await screenshot(phase)
 			seen[phase] = true
+			if phase == "rest":
+				ui.session = Session.new(s.state.duplicate(true))
+				ui.render()
+				await click_button(find_button("정찰 · 다음 전투 첫 턴 카드 +1장 / 시작 방어 +5"))
+				check(ui.session.state.phase == "map" and ui.session.state.run.next_bonuses == {"draw":1,"start_block":5},"rest preparation by mouse")
+				ui.session = s
 		var cmd = Driver.next_command(s)
 		check(s.apply(cmd),"route command "+str(cmd))
 		if not s.state.run.get("pending_gear",{}).is_empty() and s.state.phase != "combat": s.equip_pending()
@@ -155,6 +210,9 @@ func run():
 	s.state.run.weather[0] = s.content.get_item("weather","storm")
 	s.state.run.node_kind = "combat"
 	s.state.run.relics = [s.content.get_item("relics","briar"),s.content.get_item("relics","shell")]
+	var new_gear = s.content.equipment("serpentblade",s.stream("reward"))
+	new_gear.affixes = ["venom_tip","ritual"]
+	s.state.run.equipment.weapon = new_gear
 	s.start_combat(s.state.run.map[0][3][1])
 	s.state.run.combat.hand = ["sidestep","briarwall","puncture","lance","purify"].map(func(id): return s.content.card(id,s.stream("reward")))
 	ui.render()

@@ -17,6 +17,7 @@ try {
     if ($proc.ExitCode -ne 0) { throw "Portable smoke exit $($proc.ExitCode)" }
     $result = Get-Content -LiteralPath $resultPath -Raw | ConvertFrom-Json
     if (-not $result.ok -or $result.cards -ne $contentVersion.card_count -or $result.game_version -ne $contentVersion.version -or $result.phase -ne 'combat') { throw 'Portable smoke failed' }
+    if ($result.equipment -ne $contentVersion.equipment_count -or $result.styles -ne $contentVersion.style_count -or $result.quests -ne $contentVersion.quest_count -or $result.salvages -ne $contentVersion.salvage_count) { throw 'Expansion content is missing from the exported game' }
     if ((Get-Content -LiteralPath $stderrPath -Raw) -match '(SCRIPT ERROR|ERROR:)') { throw 'Runtime errors in exported game' }
     $resumePath = Join-Path $smokeRoot 'resume.json'
     $resumeProcess = Start-Process -FilePath $exePath -ArgumentList @('--headless','--','--save-file','user://portable-smoke.json','--smoke-test',('"'+$resumePath+'"'),'--resume-probe') -WindowStyle Hidden -PassThru -RedirectStandardError (Join-Path $smokeRoot 'resume-stderr.txt')

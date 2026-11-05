@@ -4,23 +4,34 @@
   "failures": [],
   "groups": [
     "combat rules",
-    "500 seeded maps, 16000 card variants, 3000 equipment rolls",
+    "500 seeded maps, 16000 card variants, 6000 equipment rolls",
     "save, restore, determinism, backup, duplicate reward and settlement",
     "AI heal, crush, support, privacy and fallback",
     "variant rules, 250 decorated maps, relic sets, pacts and genuine v1 save compatibility",
+    "starting styles, alternative rewards, preparation, equipment compatibility, feasible quests and genuine v2 saves",
     "100 full expeditions"
   ],
-  "passed": 24254,
+  "passed": 39576,
   "runs": [
     {
-      "actions": 149,
+      "actions": 160,
       "combats": 6,
-      "hp": 39,
+      "hp": 48,
+      "metrics": {
+        "elites": 2,
+        "equips": 6,
+        "events": 2,
+        "gold": 414,
+        "salvages": 0,
+        "upgrades": 3
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "warden",
       "risk_clears": 4,
       "seed": 1,
-      "turns": 30,
+      "style": "scholar",
+      "turns": 28,
       "visited": 12,
       "weather": [
         "drought",
@@ -28,14 +39,24 @@
       ]
     },
     {
-      "actions": 234,
+      "actions": 163,
       "combats": 6,
-      "hp": 18,
+      "hp": 36,
+      "metrics": {
+        "elites": 1,
+        "equips": 3,
+        "events": 2,
+        "gold": 239,
+        "salvages": 0,
+        "upgrades": 3
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "risk",
       "risk_clears": 4,
       "seed": 2,
-      "turns": 54,
+      "style": "sentinel",
+      "turns": 27,
       "visited": 12,
       "weather": [
         "clear",
@@ -43,14 +64,24 @@
       ]
     },
     {
-      "actions": 177,
+      "actions": 141,
       "combats": 6,
-      "hp": 40,
+      "hp": 50,
+      "metrics": {
+        "elites": 1,
+        "equips": 5,
+        "events": 2,
+        "gold": 274,
+        "salvages": 0,
+        "upgrades": 3
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "events",
       "risk_clears": 2,
       "seed": 3,
-      "turns": 36,
+      "style": "scholar",
+      "turns": 26,
       "visited": 12,
       "weather": [
         "clear",
@@ -58,224 +89,99 @@
       ]
     },
     {
-      "actions": 173,
+      "actions": 135,
       "combats": 6,
-      "hp": 36,
+      "hp": 54,
+      "metrics": {
+        "elites": 2,
+        "equips": 6,
+        "events": 2,
+        "gold": 261,
+        "salvages": 0,
+        "upgrades": 3
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "elites",
       "risk_clears": 4,
       "seed": 4,
-      "turns": 35,
-      "visited": 12,
-      "weather": [
-        "mist",
-        "storm"
-      ]
-    },
-    {
-      "actions": 138,
-      "combats": 6,
-      "hp": 62,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 1,
-      "seed": 5,
-      "turns": 26,
-      "visited": 12,
-      "weather": [
-        "dew",
-        "storm"
-      ]
-    },
-    {
-      "actions": 156,
-      "combats": 6,
-      "hp": 22,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 4,
-      "seed": 6,
-      "turns": 29,
-      "visited": 12,
-      "weather": [
-        "embers",
-        "storm"
-      ]
-    },
-    {
-      "actions": 124,
-      "combats": 6,
-      "hp": 16,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 2,
-      "seed": 7,
-      "turns": 24,
-      "visited": 12,
-      "weather": [
-        "embers",
-        "clear"
-      ]
-    },
-    {
-      "actions": 178,
-      "combats": 6,
-      "hp": 33,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 3,
-      "seed": 8,
-      "turns": 41,
-      "visited": 12,
-      "weather": [
-        "mist",
-        "dew"
-      ]
-    },
-    {
-      "actions": 214,
-      "combats": 6,
-      "hp": 17,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 3,
-      "seed": 9,
-      "turns": 42,
-      "visited": 12,
-      "weather": [
-        "dew",
-        "storm"
-      ]
-    },
-    {
-      "actions": 155,
-      "combats": 6,
-      "hp": 34,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 3,
-      "seed": 10,
-      "turns": 30,
-      "visited": 12,
-      "weather": [
-        "mist",
-        "embers"
-      ]
-    },
-    {
-      "actions": 137,
-      "combats": 6,
-      "hp": 60,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 3,
-      "seed": 11,
-      "turns": 26,
-      "visited": 12,
-      "weather": [
-        "storm",
-        "dew"
-      ]
-    },
-    {
-      "actions": 139,
-      "combats": 6,
-      "hp": 35,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 6,
-      "seed": 12,
-      "turns": 30,
-      "visited": 12,
-      "weather": [
-        "drought",
-        "embers"
-      ]
-    },
-    {
-      "actions": 127,
-      "combats": 6,
-      "hp": 41,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 2,
-      "seed": 13,
+      "style": "duelist",
       "turns": 22,
       "visited": 12,
       "weather": [
-        "clear",
-        "dew"
+        "mist",
+        "storm"
       ]
     },
     {
-      "actions": 143,
+      "actions": 132,
       "combats": 6,
-      "hp": 60,
+      "hp": 68,
+      "metrics": {
+        "elites": 1,
+        "equips": 4,
+        "events": 2,
+        "gold": 280,
+        "salvages": 0,
+        "upgrades": 2
+      },
       "outcome": "victory",
       "phase": "result",
-      "risk_clears": 4,
-      "seed": 14,
-      "turns": 29,
+      "quest": "upgrades",
+      "risk_clears": 1,
+      "seed": 5,
+      "style": "assault",
+      "turns": 25,
       "visited": 12,
       "weather": [
-        "clear",
-        "mist"
+        "dew",
+        "storm"
       ]
     },
     {
       "actions": 131,
       "combats": 6,
-      "hp": 37,
+      "hp": 60,
+      "metrics": {
+        "elites": 1,
+        "equips": 3,
+        "events": 2,
+        "gold": 247,
+        "salvages": 0,
+        "upgrades": 4
+      },
       "outcome": "victory",
       "phase": "result",
-      "risk_clears": 3,
-      "seed": 15,
-      "turns": 26,
-      "visited": 12,
-      "weather": [
-        "mist",
-        "clear"
-      ]
-    },
-    {
-      "actions": 134,
-      "combats": 6,
-      "hp": 8,
-      "outcome": "victory",
-      "phase": "result",
+      "quest": "equips",
       "risk_clears": 4,
-      "seed": 16,
-      "turns": 24,
+      "seed": 6,
+      "style": "sentinel",
+      "turns": 25,
       "visited": 12,
       "weather": [
-        "storm",
-        "dew"
+        "embers",
+        "storm"
       ]
     },
     {
-      "actions": 136,
+      "actions": 135,
       "combats": 6,
-      "hp": 4,
+      "hp": 42,
+      "metrics": {
+        "elites": 0,
+        "equips": 3,
+        "events": 2,
+        "gold": 246,
+        "salvages": 0,
+        "upgrades": 5
+      },
       "outcome": "victory",
       "phase": "result",
-      "risk_clears": 3,
-      "seed": 17,
-      "turns": 28,
-      "visited": 12,
-      "weather": [
-        "storm",
-        "drought"
-      ]
-    },
-    {
-      "actions": 123,
-      "combats": 6,
-      "hp": 56,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 4,
-      "seed": 18,
-      "turns": 19,
+      "quest": "gold",
+      "risk_clears": 2,
+      "seed": 7,
+      "style": "duelist",
+      "turns": 25,
       "visited": 12,
       "weather": [
         "embers",
@@ -283,104 +189,274 @@
       ]
     },
     {
-      "actions": 172,
+      "actions": 173,
       "combats": 6,
-      "hp": 0,
-      "outcome": "death",
+      "hp": 75,
+      "metrics": {
+        "elites": 1,
+        "equips": 3,
+        "events": 2,
+        "gold": 268,
+        "salvages": 0,
+        "upgrades": 3
+      },
+      "outcome": "victory",
       "phase": "result",
+      "quest": "hunt",
       "risk_clears": 3,
-      "seed": 19,
-      "turns": 39,
+      "seed": 8,
+      "style": "toxin",
+      "turns": 34,
       "visited": 12,
       "weather": [
-        "storm",
-        "embers"
+        "mist",
+        "dew"
       ]
     },
     {
-      "actions": 149,
+      "actions": 167,
       "combats": 6,
-      "hp": 20,
+      "hp": 37,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 287,
+        "salvages": 0,
+        "upgrades": 2
+      },
       "outcome": "victory",
       "phase": "result",
-      "risk_clears": 1,
-      "seed": 20,
-      "turns": 29,
+      "quest": "collect",
+      "risk_clears": 3,
+      "seed": 9,
+      "style": "sentinel",
+      "turns": 33,
       "visited": 12,
       "weather": [
-        "clear",
+        "dew",
         "storm"
       ]
     },
     {
-      "actions": 175,
+      "actions": 161,
       "combats": 6,
-      "hp": 48,
+      "hp": 54,
+      "metrics": {
+        "elites": 2,
+        "equips": 5,
+        "events": 2,
+        "gold": 278,
+        "salvages": 0,
+        "upgrades": 2
+      },
       "outcome": "victory",
       "phase": "result",
-      "risk_clears": 5,
-      "seed": 21,
-      "turns": 38,
+      "quest": "warden",
+      "risk_clears": 3,
+      "seed": 10,
+      "style": "wanderer",
+      "turns": 33,
       "visited": 12,
       "weather": [
-        "dew",
-        "drought"
-      ]
-    },
-    {
-      "actions": 185,
-      "combats": 6,
-      "hp": 43,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 2,
-      "seed": 22,
-      "turns": 40,
-      "visited": 12,
-      "weather": [
-        "dew",
+        "mist",
         "embers"
       ]
     },
     {
-      "actions": 171,
+      "actions": 135,
       "combats": 6,
-      "hp": 17,
+      "hp": 55,
+      "metrics": {
+        "elites": 2,
+        "equips": 5,
+        "events": 2,
+        "gold": 246,
+        "salvages": 0,
+        "upgrades": 4
+      },
       "outcome": "victory",
       "phase": "result",
-      "risk_clears": 1,
-      "seed": 23,
-      "turns": 35,
+      "quest": "warden",
+      "risk_clears": 3,
+      "seed": 11,
+      "style": "assault",
+      "turns": 23,
       "visited": 12,
       "weather": [
         "storm",
-        "embers"
-      ]
-    },
-    {
-      "actions": 120,
-      "combats": 6,
-      "hp": 45,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 1,
-      "seed": 24,
-      "turns": 22,
-      "visited": 12,
-      "weather": [
-        "dew",
-        "clear"
+        "dew"
       ]
     },
     {
       "actions": 133,
       "combats": 6,
-      "hp": 47,
+      "hp": 71,
+      "metrics": {
+        "elites": 1,
+        "equips": 5,
+        "events": 2,
+        "gold": 276,
+        "salvages": 0,
+        "upgrades": 2
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "risk",
+      "risk_clears": 6,
+      "seed": 12,
+      "style": "duelist",
+      "turns": 26,
+      "visited": 12,
+      "weather": [
+        "drought",
+        "embers"
+      ]
+    },
+    {
+      "actions": 132,
+      "combats": 6,
+      "hp": 36,
+      "metrics": {
+        "elites": 1,
+        "equips": 3,
+        "events": 2,
+        "gold": 257,
+        "salvages": 0,
+        "upgrades": 5
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "events",
+      "risk_clears": 2,
+      "seed": 13,
+      "style": "scholar",
+      "turns": 19,
+      "visited": 12,
+      "weather": [
+        "clear",
+        "dew"
+      ]
+    },
+    {
+      "actions": 151,
+      "combats": 6,
+      "hp": 63,
+      "metrics": {
+        "elites": 1,
+        "equips": 4,
+        "events": 2,
+        "gold": 286,
+        "salvages": 0,
+        "upgrades": 3
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "elites",
+      "risk_clears": 4,
+      "seed": 14,
+      "style": "duelist",
+      "turns": 29,
+      "visited": 12,
+      "weather": [
+        "clear",
+        "mist"
+      ]
+    },
+    {
+      "actions": 145,
+      "combats": 6,
+      "hp": 35,
+      "metrics": {
+        "elites": 1,
+        "equips": 4,
+        "events": 2,
+        "gold": 242,
+        "salvages": 0,
+        "upgrades": 4
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "upgrades",
       "risk_clears": 3,
-      "seed": 25,
-      "turns": 25,
+      "seed": 15,
+      "style": "duelist",
+      "turns": 22,
+      "visited": 12,
+      "weather": [
+        "mist",
+        "clear"
+      ]
+    },
+    {
+      "actions": 165,
+      "combats": 6,
+      "hp": 45,
+      "metrics": {
+        "elites": 1,
+        "equips": 4,
+        "events": 2,
+        "gold": 299,
+        "salvages": 0,
+        "upgrades": 1
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "equips",
+      "risk_clears": 4,
+      "seed": 16,
+      "style": "sentinel",
+      "turns": 32,
+      "visited": 12,
+      "weather": [
+        "storm",
+        "dew"
+      ]
+    },
+    {
+      "actions": 141,
+      "combats": 6,
+      "hp": 30,
+      "metrics": {
+        "elites": 0,
+        "equips": 3,
+        "events": 2,
+        "gold": 296,
+        "salvages": 0,
+        "upgrades": 3
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "gold",
+      "risk_clears": 3,
+      "seed": 17,
+      "style": "duelist",
+      "turns": 23,
+      "visited": 12,
+      "weather": [
+        "storm",
+        "drought"
+      ]
+    },
+    {
+      "actions": 142,
+      "combats": 6,
+      "hp": 74,
+      "metrics": {
+        "elites": 1,
+        "equips": 4,
+        "events": 2,
+        "gold": 293,
+        "salvages": 0,
+        "upgrades": 2
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "hunt",
+      "risk_clears": 4,
+      "seed": 18,
+      "style": "wanderer",
+      "turns": 26,
       "visited": 12,
       "weather": [
         "embers",
@@ -390,12 +466,197 @@
     {
       "actions": 204,
       "combats": 6,
-      "hp": 19,
+      "hp": 58,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 362,
+        "salvages": 0,
+        "upgrades": 1
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "collect",
+      "risk_clears": 3,
+      "seed": 19,
+      "style": "scholar",
+      "turns": 43,
+      "visited": 12,
+      "weather": [
+        "storm",
+        "embers"
+      ]
+    },
+    {
+      "actions": 157,
+      "combats": 6,
+      "hp": 45,
+      "metrics": {
+        "elites": 2,
+        "equips": 5,
+        "events": 2,
+        "gold": 285,
+        "salvages": 0,
+        "upgrades": 0
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "warden",
+      "risk_clears": 1,
+      "seed": 20,
+      "style": "sentinel",
+      "turns": 34,
+      "visited": 12,
+      "weather": [
+        "clear",
+        "storm"
+      ]
+    },
+    {
+      "actions": 116,
+      "combats": 6,
+      "hp": 8,
+      "metrics": {
+        "elites": 2,
+        "equips": 5,
+        "events": 2,
+        "gold": 453,
+        "salvages": 0,
+        "upgrades": 4
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "risk",
+      "risk_clears": 5,
+      "seed": 21,
+      "style": "assault",
+      "turns": 19,
+      "visited": 12,
+      "weather": [
+        "dew",
+        "drought"
+      ]
+    },
+    {
+      "actions": 173,
+      "combats": 6,
+      "hp": 0,
+      "metrics": {
+        "elites": 2,
+        "equips": 3,
+        "events": 2,
+        "gold": 226,
+        "salvages": 0,
+        "upgrades": 0
+      },
+      "outcome": "death",
+      "phase": "result",
+      "quest": "risk",
+      "risk_clears": 2,
+      "seed": 22,
+      "style": "sentinel",
+      "turns": 35,
+      "visited": 12,
+      "weather": [
+        "dew",
+        "embers"
+      ]
+    },
+    {
+      "actions": 142,
+      "combats": 6,
+      "hp": 0,
+      "metrics": {
+        "elites": 1,
+        "equips": 2,
+        "events": 2,
+        "gold": 196,
+        "salvages": 0,
+        "upgrades": 3
+      },
+      "outcome": "death",
+      "phase": "result",
+      "quest": "events",
+      "risk_clears": 1,
+      "seed": 23,
+      "style": "scholar",
+      "turns": 25,
+      "visited": 12,
+      "weather": [
+        "storm",
+        "embers"
+      ]
+    },
+    {
+      "actions": 128,
+      "combats": 6,
+      "hp": 41,
+      "metrics": {
+        "elites": 1,
+        "equips": 3,
+        "events": 2,
+        "gold": 233,
+        "salvages": 0,
+        "upgrades": 3
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "elites",
+      "risk_clears": 1,
+      "seed": 24,
+      "style": "wanderer",
+      "turns": 26,
+      "visited": 12,
+      "weather": [
+        "dew",
+        "clear"
+      ]
+    },
+    {
+      "actions": 121,
+      "combats": 6,
+      "hp": 73,
+      "metrics": {
+        "elites": 1,
+        "equips": 4,
+        "events": 2,
+        "gold": 286,
+        "salvages": 0,
+        "upgrades": 4
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "upgrades",
+      "risk_clears": 3,
+      "seed": 25,
+      "style": "toxin",
+      "turns": 19,
+      "visited": 12,
+      "weather": [
+        "embers",
+        "clear"
+      ]
+    },
+    {
+      "actions": 163,
+      "combats": 6,
+      "hp": 34,
+      "metrics": {
+        "elites": 1,
+        "equips": 3,
+        "events": 2,
+        "gold": 264,
+        "salvages": 0,
+        "upgrades": 2
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "equips",
       "risk_clears": 3,
       "seed": 26,
-      "turns": 44,
+      "style": "wanderer",
+      "turns": 33,
       "visited": 12,
       "weather": [
         "mist",
@@ -403,14 +664,24 @@
       ]
     },
     {
-      "actions": 150,
+      "actions": 172,
       "combats": 6,
-      "hp": 32,
+      "hp": 61,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 311,
+        "salvages": 0,
+        "upgrades": 3
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "gold",
       "risk_clears": 3,
       "seed": 27,
-      "turns": 29,
+      "style": "sentinel",
+      "turns": 30,
       "visited": 12,
       "weather": [
         "mist",
@@ -420,12 +691,22 @@
     {
       "actions": 165,
       "combats": 6,
-      "hp": 13,
+      "hp": 25,
+      "metrics": {
+        "elites": 2,
+        "equips": 5,
+        "events": 2,
+        "gold": 271,
+        "salvages": 0,
+        "upgrades": 3
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "hunt",
       "risk_clears": 2,
       "seed": 28,
-      "turns": 33,
+      "style": "duelist",
+      "turns": 31,
       "visited": 12,
       "weather": [
         "mist",
@@ -433,14 +714,24 @@
       ]
     },
     {
-      "actions": 170,
+      "actions": 139,
       "combats": 6,
-      "hp": 47,
+      "hp": 64,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 329,
+        "salvages": 0,
+        "upgrades": 5
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "collect",
       "risk_clears": 4,
       "seed": 29,
-      "turns": 35,
+      "style": "toxin",
+      "turns": 26,
       "visited": 12,
       "weather": [
         "drought",
@@ -448,14 +739,24 @@
       ]
     },
     {
-      "actions": 158,
+      "actions": 155,
       "combats": 6,
-      "hp": 67,
+      "hp": 55,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 304,
+        "salvages": 0,
+        "upgrades": 4
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "warden",
       "risk_clears": 1,
       "seed": 30,
-      "turns": 31,
+      "style": "duelist",
+      "turns": 23,
       "visited": 12,
       "weather": [
         "dew",
@@ -463,14 +764,24 @@
       ]
     },
     {
-      "actions": 183,
+      "actions": 139,
       "combats": 6,
-      "hp": 26,
+      "hp": 35,
+      "metrics": {
+        "elites": 2,
+        "equips": 6,
+        "events": 2,
+        "gold": 363,
+        "salvages": 0,
+        "upgrades": 2
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "risk",
       "risk_clears": 3,
       "seed": 31,
-      "turns": 39,
+      "style": "toxin",
+      "turns": 26,
       "visited": 12,
       "weather": [
         "drought",
@@ -478,14 +789,24 @@
       ]
     },
     {
-      "actions": 167,
+      "actions": 142,
       "combats": 6,
-      "hp": 9,
+      "hp": 23,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 322,
+        "salvages": 0,
+        "upgrades": 2
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "events",
       "risk_clears": 4,
       "seed": 32,
-      "turns": 33,
+      "style": "wanderer",
+      "turns": 27,
       "visited": 12,
       "weather": [
         "drought",
@@ -493,14 +814,24 @@
       ]
     },
     {
-      "actions": 138,
+      "actions": 156,
       "combats": 6,
-      "hp": 49,
+      "hp": 16,
+      "metrics": {
+        "elites": 1,
+        "equips": 3,
+        "events": 2,
+        "gold": 284,
+        "salvages": 0,
+        "upgrades": 3
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "events",
       "risk_clears": 3,
       "seed": 33,
-      "turns": 25,
+      "style": "scholar",
+      "turns": 27,
       "visited": 12,
       "weather": [
         "drought",
@@ -508,104 +839,174 @@
       ]
     },
     {
-      "actions": 120,
+      "actions": 121,
       "combats": 6,
-      "hp": 31,
+      "hp": 58,
+      "metrics": {
+        "elites": 0,
+        "equips": 2,
+        "events": 2,
+        "gold": 275,
+        "salvages": 0,
+        "upgrades": 4
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "elites",
       "risk_clears": 3,
       "seed": 34,
-      "turns": 21,
+      "style": "toxin",
+      "turns": 22,
       "visited": 12,
       "weather": [
         "embers",
-        "mist"
-      ]
-    },
-    {
-      "actions": 145,
-      "combats": 6,
-      "hp": 32,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 4,
-      "seed": 35,
-      "turns": 26,
-      "visited": 12,
-      "weather": [
-        "embers",
-        "dew"
-      ]
-    },
-    {
-      "actions": 151,
-      "combats": 6,
-      "hp": 43,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 3,
-      "seed": 36,
-      "turns": 30,
-      "visited": 12,
-      "weather": [
-        "embers",
-        "clear"
-      ]
-    },
-    {
-      "actions": 155,
-      "combats": 6,
-      "hp": 48,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 3,
-      "seed": 37,
-      "turns": 34,
-      "visited": 12,
-      "weather": [
-        "clear",
-        "drought"
-      ]
-    },
-    {
-      "actions": 153,
-      "combats": 6,
-      "hp": 71,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 3,
-      "seed": 38,
-      "turns": 30,
-      "visited": 12,
-      "weather": [
-        "clear",
-        "mist"
-      ]
-    },
-    {
-      "actions": 154,
-      "combats": 6,
-      "hp": 38,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 1,
-      "seed": 39,
-      "turns": 31,
-      "visited": 12,
-      "weather": [
-        "clear",
         "mist"
       ]
     },
     {
       "actions": 149,
       "combats": 6,
-      "hp": 37,
+      "hp": 55,
+      "metrics": {
+        "elites": 1,
+        "equips": 4,
+        "events": 2,
+        "gold": 237,
+        "salvages": 0,
+        "upgrades": 3
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "upgrades",
+      "risk_clears": 4,
+      "seed": 35,
+      "style": "assault",
+      "turns": 29,
+      "visited": 12,
+      "weather": [
+        "embers",
+        "dew"
+      ]
+    },
+    {
+      "actions": 133,
+      "combats": 6,
+      "hp": 55,
+      "metrics": {
+        "elites": 1,
+        "equips": 4,
+        "events": 2,
+        "gold": 250,
+        "salvages": 0,
+        "upgrades": 4
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "equips",
+      "risk_clears": 3,
+      "seed": 36,
+      "style": "assault",
+      "turns": 25,
+      "visited": 12,
+      "weather": [
+        "embers",
+        "clear"
+      ]
+    },
+    {
+      "actions": 159,
+      "combats": 6,
+      "hp": 54,
+      "metrics": {
+        "elites": 2,
+        "equips": 6,
+        "events": 2,
+        "gold": 259,
+        "salvages": 0,
+        "upgrades": 3
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "gold",
+      "risk_clears": 3,
+      "seed": 37,
+      "style": "sentinel",
+      "turns": 31,
+      "visited": 12,
+      "weather": [
+        "clear",
+        "drought"
+      ]
+    },
+    {
+      "actions": 173,
+      "combats": 6,
+      "hp": 67,
+      "metrics": {
+        "elites": 2,
+        "equips": 7,
+        "events": 2,
+        "gold": 239,
+        "salvages": 0,
+        "upgrades": 2
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "hunt",
+      "risk_clears": 3,
+      "seed": 38,
+      "style": "wanderer",
+      "turns": 37,
+      "visited": 12,
+      "weather": [
+        "clear",
+        "mist"
+      ]
+    },
+    {
+      "actions": 129,
+      "combats": 6,
+      "hp": 34,
+      "metrics": {
+        "elites": 1,
+        "equips": 3,
+        "events": 2,
+        "gold": 239,
+        "salvages": 0,
+        "upgrades": 4
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "collect",
+      "risk_clears": 1,
+      "seed": 39,
+      "style": "duelist",
+      "turns": 22,
+      "visited": 12,
+      "weather": [
+        "clear",
+        "mist"
+      ]
+    },
+    {
+      "actions": 194,
+      "combats": 6,
+      "hp": 75,
+      "metrics": {
+        "elites": 2,
+        "equips": 5,
+        "events": 2,
+        "gold": 359,
+        "salvages": 0,
+        "upgrades": 0
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "warden",
       "risk_clears": 2,
       "seed": 40,
-      "turns": 32,
+      "style": "sentinel",
+      "turns": 42,
       "visited": 12,
       "weather": [
         "drought",
@@ -613,14 +1014,24 @@
       ]
     },
     {
-      "actions": 146,
+      "actions": 149,
       "combats": 6,
-      "hp": 75,
+      "hp": 59,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 265,
+        "salvages": 0,
+        "upgrades": 3
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "risk",
       "risk_clears": 1,
       "seed": 41,
-      "turns": 28,
+      "style": "duelist",
+      "turns": 26,
       "visited": 12,
       "weather": [
         "dew",
@@ -628,14 +1039,24 @@
       ]
     },
     {
-      "actions": 151,
+      "actions": 123,
       "combats": 6,
-      "hp": 52,
-      "outcome": "victory",
+      "hp": 0,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 235,
+        "salvages": 0,
+        "upgrades": 3
+      },
+      "outcome": "death",
       "phase": "result",
+      "quest": "events",
       "risk_clears": 3,
       "seed": 42,
-      "turns": 32,
+      "style": "assault",
+      "turns": 24,
       "visited": 12,
       "weather": [
         "storm",
@@ -643,14 +1064,24 @@
       ]
     },
     {
-      "actions": 145,
+      "actions": 124,
       "combats": 6,
-      "hp": 35,
+      "hp": 10,
+      "metrics": {
+        "elites": 1,
+        "equips": 3,
+        "events": 2,
+        "gold": 275,
+        "salvages": 0,
+        "upgrades": 3
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "elites",
       "risk_clears": 2,
       "seed": 43,
-      "turns": 30,
+      "style": "toxin",
+      "turns": 20,
       "visited": 12,
       "weather": [
         "drought",
@@ -658,14 +1089,24 @@
       ]
     },
     {
-      "actions": 148,
+      "actions": 127,
       "combats": 6,
-      "hp": 50,
+      "hp": 42,
+      "metrics": {
+        "elites": 0,
+        "equips": 2,
+        "events": 2,
+        "gold": 226,
+        "salvages": 0,
+        "upgrades": 4
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "elites",
       "risk_clears": 1,
       "seed": 44,
-      "turns": 28,
+      "style": "toxin",
+      "turns": 23,
       "visited": 12,
       "weather": [
         "storm",
@@ -673,14 +1114,24 @@
       ]
     },
     {
-      "actions": 127,
+      "actions": 148,
       "combats": 6,
-      "hp": 36,
+      "hp": 40,
+      "metrics": {
+        "elites": 1,
+        "equips": 3,
+        "events": 2,
+        "gold": 276,
+        "salvages": 0,
+        "upgrades": 3
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "upgrades",
       "risk_clears": 3,
       "seed": 45,
-      "turns": 21,
+      "style": "assault",
+      "turns": 26,
       "visited": 12,
       "weather": [
         "mist",
@@ -688,14 +1139,24 @@
       ]
     },
     {
-      "actions": 162,
+      "actions": 150,
       "combats": 6,
-      "hp": 23,
+      "hp": 22,
+      "metrics": {
+        "elites": 1,
+        "equips": 3,
+        "events": 2,
+        "gold": 249,
+        "salvages": 0,
+        "upgrades": 4
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "equips",
       "risk_clears": 4,
       "seed": 46,
-      "turns": 33,
+      "style": "wanderer",
+      "turns": 28,
       "visited": 12,
       "weather": [
         "storm",
@@ -703,14 +1164,24 @@
       ]
     },
     {
-      "actions": 159,
+      "actions": 137,
       "combats": 6,
-      "hp": 31,
+      "hp": 59,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 283,
+        "salvages": 0,
+        "upgrades": 6
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "gold",
       "risk_clears": 2,
       "seed": 47,
-      "turns": 31,
+      "style": "sentinel",
+      "turns": 25,
       "visited": 12,
       "weather": [
         "mist",
@@ -718,29 +1189,49 @@
       ]
     },
     {
-      "actions": 119,
-      "combats": 4,
-      "hp": 0,
-      "outcome": "death",
+      "actions": 141,
+      "combats": 6,
+      "hp": 78,
+      "metrics": {
+        "elites": 2,
+        "equips": 5,
+        "events": 2,
+        "gold": 277,
+        "salvages": 0,
+        "upgrades": 3
+      },
+      "outcome": "victory",
       "phase": "result",
-      "risk_clears": 2,
+      "quest": "hunt",
+      "risk_clears": 5,
       "seed": 48,
+      "style": "toxin",
       "turns": 25,
-      "visited": 7,
+      "visited": 12,
       "weather": [
         "drought",
         "embers"
       ]
     },
     {
-      "actions": 138,
+      "actions": 147,
       "combats": 6,
-      "hp": 23,
+      "hp": 65,
+      "metrics": {
+        "elites": 1,
+        "equips": 3,
+        "events": 2,
+        "gold": 219,
+        "salvages": 0,
+        "upgrades": 4
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "collect",
       "risk_clears": 0,
       "seed": 49,
-      "turns": 27,
+      "style": "sentinel",
+      "turns": 30,
       "visited": 12,
       "weather": [
         "clear",
@@ -748,14 +1239,24 @@
       ]
     },
     {
-      "actions": 164,
+      "actions": 124,
       "combats": 6,
-      "hp": 8,
+      "hp": 45,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 291,
+        "salvages": 0,
+        "upgrades": 2
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "warden",
       "risk_clears": 2,
       "seed": 50,
-      "turns": 32,
+      "style": "assault",
+      "turns": 23,
       "visited": 12,
       "weather": [
         "dew",
@@ -763,14 +1264,24 @@
       ]
     },
     {
-      "actions": 138,
+      "actions": 158,
       "combats": 6,
-      "hp": 47,
+      "hp": 66,
+      "metrics": {
+        "elites": 2,
+        "equips": 5,
+        "events": 2,
+        "gold": 290,
+        "salvages": 0,
+        "upgrades": 4
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "risk",
       "risk_clears": 3,
       "seed": 51,
-      "turns": 26,
+      "style": "sentinel",
+      "turns": 28,
       "visited": 12,
       "weather": [
         "mist",
@@ -778,14 +1289,24 @@
       ]
     },
     {
-      "actions": 179,
+      "actions": 142,
       "combats": 6,
-      "hp": 82,
+      "hp": 76,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 320,
+        "salvages": 0,
+        "upgrades": 2
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "events",
       "risk_clears": 4,
       "seed": 52,
-      "turns": 34,
+      "style": "assault",
+      "turns": 25,
       "visited": 12,
       "weather": [
         "mist",
@@ -793,14 +1314,24 @@
       ]
     },
     {
-      "actions": 124,
+      "actions": 155,
       "combats": 6,
-      "hp": 20,
+      "hp": 46,
+      "metrics": {
+        "elites": 0,
+        "equips": 3,
+        "events": 2,
+        "gold": 260,
+        "salvages": 0,
+        "upgrades": 4
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "elites",
       "risk_clears": 4,
       "seed": 53,
-      "turns": 24,
+      "style": "scholar",
+      "turns": 27,
       "visited": 12,
       "weather": [
         "storm",
@@ -808,13 +1339,23 @@
       ]
     },
     {
-      "actions": 58,
+      "actions": 62,
       "combats": 2,
       "hp": 0,
+      "metrics": {
+        "elites": 0,
+        "equips": 0,
+        "events": 1,
+        "gold": 27,
+        "salvages": 0,
+        "upgrades": 1
+      },
       "outcome": "death",
       "phase": "result",
+      "quest": "upgrades",
       "risk_clears": 0,
       "seed": 54,
+      "style": "sentinel",
       "turns": 12,
       "visited": 4,
       "weather": [
@@ -823,14 +1364,24 @@
       ]
     },
     {
-      "actions": 156,
+      "actions": 147,
       "combats": 6,
-      "hp": 35,
+      "hp": 36,
+      "metrics": {
+        "elites": 1,
+        "equips": 4,
+        "events": 2,
+        "gold": 253,
+        "salvages": 0,
+        "upgrades": 3
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "upgrades",
       "risk_clears": 3,
       "seed": 55,
-      "turns": 29,
+      "style": "duelist",
+      "turns": 26,
       "visited": 12,
       "weather": [
         "clear",
@@ -838,44 +1389,74 @@
       ]
     },
     {
-      "actions": 50,
-      "combats": 2,
-      "hp": 0,
-      "outcome": "death",
+      "actions": 169,
+      "combats": 6,
+      "hp": 65,
+      "metrics": {
+        "elites": 2,
+        "equips": 5,
+        "events": 2,
+        "gold": 265,
+        "salvages": 0,
+        "upgrades": 1
+      },
+      "outcome": "victory",
       "phase": "result",
-      "risk_clears": 1,
+      "quest": "equips",
+      "risk_clears": 4,
       "seed": 56,
-      "turns": 11,
-      "visited": 4,
+      "style": "wanderer",
+      "turns": 33,
+      "visited": 12,
       "weather": [
         "storm",
         "embers"
       ]
     },
     {
-      "actions": 48,
-      "combats": 2,
+      "actions": 179,
+      "combats": 6,
       "hp": 0,
+      "metrics": {
+        "elites": 2,
+        "equips": 3,
+        "events": 2,
+        "gold": 218,
+        "salvages": 0,
+        "upgrades": 2
+      },
       "outcome": "death",
       "phase": "result",
-      "risk_clears": 0,
+      "quest": "gold",
+      "risk_clears": 1,
       "seed": 57,
-      "turns": 10,
-      "visited": 4,
+      "style": "duelist",
+      "turns": 37,
+      "visited": 12,
       "weather": [
         "clear",
         "storm"
       ]
     },
     {
-      "actions": 154,
+      "actions": 162,
       "combats": 6,
-      "hp": 40,
+      "hp": 43,
+      "metrics": {
+        "elites": 2,
+        "equips": 6,
+        "events": 2,
+        "gold": 252,
+        "salvages": 0,
+        "upgrades": 1
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "hunt",
       "risk_clears": 4,
       "seed": 58,
-      "turns": 31,
+      "style": "toxin",
+      "turns": 30,
       "visited": 12,
       "weather": [
         "dew",
@@ -883,14 +1464,24 @@
       ]
     },
     {
-      "actions": 160,
+      "actions": 143,
       "combats": 6,
-      "hp": 39,
+      "hp": 47,
+      "metrics": {
+        "elites": 1,
+        "equips": 4,
+        "events": 2,
+        "gold": 224,
+        "salvages": 0,
+        "upgrades": 4
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "collect",
       "risk_clears": 1,
       "seed": 59,
-      "turns": 29,
+      "style": "scholar",
+      "turns": 24,
       "visited": 12,
       "weather": [
         "embers",
@@ -898,14 +1489,24 @@
       ]
     },
     {
-      "actions": 185,
+      "actions": 164,
       "combats": 6,
-      "hp": 0,
-      "outcome": "death",
+      "hp": 54,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 293,
+        "salvages": 0,
+        "upgrades": 0
+      },
+      "outcome": "victory",
       "phase": "result",
+      "quest": "warden",
       "risk_clears": 2,
       "seed": 60,
-      "turns": 46,
+      "style": "sentinel",
+      "turns": 35,
       "visited": 12,
       "weather": [
         "embers",
@@ -913,14 +1514,24 @@
       ]
     },
     {
-      "actions": 140,
+      "actions": 130,
       "combats": 6,
-      "hp": 6,
+      "hp": 35,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 290,
+        "salvages": 0,
+        "upgrades": 4
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "risk",
       "risk_clears": 3,
       "seed": 61,
-      "turns": 29,
+      "style": "assault",
+      "turns": 20,
       "visited": 12,
       "weather": [
         "dew",
@@ -928,14 +1539,24 @@
       ]
     },
     {
-      "actions": 146,
+      "actions": 141,
       "combats": 6,
-      "hp": 65,
+      "hp": 41,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 347,
+        "salvages": 0,
+        "upgrades": 2
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "events",
       "risk_clears": 3,
       "seed": 62,
-      "turns": 26,
+      "style": "toxin",
+      "turns": 27,
       "visited": 12,
       "weather": [
         "drought",
@@ -943,179 +1564,124 @@
       ]
     },
     {
-      "actions": 139,
+      "actions": 132,
       "combats": 6,
-      "hp": 65,
+      "hp": 21,
+      "metrics": {
+        "elites": 1,
+        "equips": 3,
+        "events": 2,
+        "gold": 243,
+        "salvages": 0,
+        "upgrades": 4
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "elites",
       "risk_clears": 2,
       "seed": 63,
+      "style": "duelist",
       "turns": 25,
       "visited": 12,
       "weather": [
         "clear",
         "drought"
-      ]
-    },
-    {
-      "actions": 159,
-      "combats": 6,
-      "hp": 6,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 2,
-      "seed": 64,
-      "turns": 33,
-      "visited": 12,
-      "weather": [
-        "clear",
-        "mist"
-      ]
-    },
-    {
-      "actions": 136,
-      "combats": 6,
-      "hp": 53,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 2,
-      "seed": 65,
-      "turns": 26,
-      "visited": 12,
-      "weather": [
-        "mist",
-        "dew"
-      ]
-    },
-    {
-      "actions": 147,
-      "combats": 6,
-      "hp": 37,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 3,
-      "seed": 66,
-      "turns": 31,
-      "visited": 12,
-      "weather": [
-        "mist",
-        "storm"
-      ]
-    },
-    {
-      "actions": 176,
-      "combats": 6,
-      "hp": 15,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 1,
-      "seed": 67,
-      "turns": 34,
-      "visited": 12,
-      "weather": [
-        "clear",
-        "dew"
-      ]
-    },
-    {
-      "actions": 167,
-      "combats": 6,
-      "hp": 48,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 3,
-      "seed": 68,
-      "turns": 31,
-      "visited": 12,
-      "weather": [
-        "embers",
-        "clear"
-      ]
-    },
-    {
-      "actions": 169,
-      "combats": 6,
-      "hp": 40,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 3,
-      "seed": 69,
-      "turns": 33,
-      "visited": 12,
-      "weather": [
-        "mist",
-        "storm"
-      ]
-    },
-    {
-      "actions": 126,
-      "combats": 6,
-      "hp": 11,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 0,
-      "seed": 70,
-      "turns": 23,
-      "visited": 12,
-      "weather": [
-        "storm",
-        "clear"
       ]
     },
     {
       "actions": 161,
       "combats": 6,
       "hp": 0,
+      "metrics": {
+        "elites": 0,
+        "equips": 2,
+        "events": 2,
+        "gold": 163,
+        "salvages": 0,
+        "upgrades": 1
+      },
       "outcome": "death",
       "phase": "result",
-      "risk_clears": 3,
-      "seed": 71,
-      "turns": 36,
+      "quest": "upgrades",
+      "risk_clears": 2,
+      "seed": 64,
+      "style": "wanderer",
+      "turns": 35,
       "visited": 12,
       "weather": [
-        "embers",
+        "clear",
         "mist"
       ]
     },
     {
-      "actions": 150,
+      "actions": 133,
       "combats": 6,
-      "hp": 45,
+      "hp": 35,
+      "metrics": {
+        "elites": 0,
+        "equips": 2,
+        "events": 2,
+        "gold": 222,
+        "salvages": 0,
+        "upgrades": 4
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "equips",
       "risk_clears": 2,
-      "seed": 72,
-      "turns": 31,
+      "seed": 65,
+      "style": "toxin",
+      "turns": 24,
       "visited": 12,
       "weather": [
-        "dew",
-        "embers"
+        "mist",
+        "dew"
       ]
     },
     {
-      "actions": 159,
-      "combats": 6,
-      "hp": 24,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 5,
-      "seed": 73,
-      "turns": 34,
-      "visited": 12,
-      "weather": [
-        "dew",
-        "embers"
-      ]
-    },
-    {
-      "actions": 144,
+      "actions": 140,
       "combats": 6,
       "hp": 51,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 286,
+        "salvages": 0,
+        "upgrades": 4
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "gold",
       "risk_clears": 3,
-      "seed": 74,
-      "turns": 28,
+      "seed": 66,
+      "style": "toxin",
+      "turns": 25,
+      "visited": 12,
+      "weather": [
+        "mist",
+        "storm"
+      ]
+    },
+    {
+      "actions": 134,
+      "combats": 6,
+      "hp": 43,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 268,
+        "salvages": 0,
+        "upgrades": 3
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "gold",
+      "risk_clears": 1,
+      "seed": 67,
+      "style": "assault",
+      "turns": 24,
       "visited": 12,
       "weather": [
         "clear",
@@ -1123,44 +1689,99 @@
       ]
     },
     {
-      "actions": 141,
+      "actions": 130,
       "combats": 6,
-      "hp": 76,
+      "hp": 57,
+      "metrics": {
+        "elites": 2,
+        "equips": 5,
+        "events": 2,
+        "gold": 254,
+        "salvages": 0,
+        "upgrades": 2
+      },
       "outcome": "victory",
       "phase": "result",
-      "risk_clears": 2,
-      "seed": 75,
-      "turns": 27,
+      "quest": "hunt",
+      "risk_clears": 3,
+      "seed": 68,
+      "style": "assault",
+      "turns": 23,
       "visited": 12,
       "weather": [
-        "clear",
-        "mist"
+        "embers",
+        "clear"
       ]
     },
     {
-      "actions": 48,
-      "combats": 2,
+      "actions": 158,
+      "combats": 6,
       "hp": 0,
+      "metrics": {
+        "elites": 1,
+        "equips": 2,
+        "events": 2,
+        "gold": 205,
+        "salvages": 0,
+        "upgrades": 3
+      },
       "outcome": "death",
       "phase": "result",
-      "risk_clears": 0,
-      "seed": 76,
-      "turns": 10,
-      "visited": 4,
+      "quest": "collect",
+      "risk_clears": 3,
+      "seed": 69,
+      "style": "duelist",
+      "turns": 33,
+      "visited": 12,
       "weather": [
-        "clear",
-        "mist"
+        "mist",
+        "storm"
       ]
     },
     {
-      "actions": 162,
+      "actions": 185,
       "combats": 6,
-      "hp": 60,
+      "hp": 19,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 286,
+        "salvages": 0,
+        "upgrades": 1
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "warden",
+      "risk_clears": 0,
+      "seed": 70,
+      "style": "scholar",
+      "turns": 37,
+      "visited": 12,
+      "weather": [
+        "storm",
+        "clear"
+      ]
+    },
+    {
+      "actions": 198,
+      "combats": 6,
+      "hp": 15,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 288,
+        "salvages": 0,
+        "upgrades": 1
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "risk",
       "risk_clears": 3,
-      "seed": 77,
-      "turns": 30,
+      "seed": 71,
+      "style": "sentinel",
+      "turns": 40,
       "visited": 12,
       "weather": [
         "embers",
@@ -1168,14 +1789,174 @@
       ]
     },
     {
-      "actions": 124,
+      "actions": 148,
       "combats": 6,
-      "hp": 38,
+      "hp": 23,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 284,
+        "salvages": 0,
+        "upgrades": 2
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "events",
+      "risk_clears": 2,
+      "seed": 72,
+      "style": "wanderer",
+      "turns": 29,
+      "visited": 12,
+      "weather": [
+        "dew",
+        "embers"
+      ]
+    },
+    {
+      "actions": 150,
+      "combats": 6,
+      "hp": 50,
+      "metrics": {
+        "elites": 2,
+        "equips": 5,
+        "events": 2,
+        "gold": 335,
+        "salvages": 0,
+        "upgrades": 1
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "elites",
+      "risk_clears": 5,
+      "seed": 73,
+      "style": "scholar",
+      "turns": 28,
+      "visited": 12,
+      "weather": [
+        "dew",
+        "embers"
+      ]
+    },
+    {
+      "actions": 139,
+      "combats": 6,
+      "hp": 61,
+      "metrics": {
+        "elites": 1,
+        "equips": 4,
+        "events": 2,
+        "gold": 289,
+        "salvages": 0,
+        "upgrades": 3
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "upgrades",
+      "risk_clears": 3,
+      "seed": 74,
+      "style": "scholar",
+      "turns": 27,
+      "visited": 12,
+      "weather": [
+        "clear",
+        "dew"
+      ]
+    },
+    {
+      "actions": 162,
+      "combats": 6,
+      "hp": 48,
+      "metrics": {
+        "elites": 1,
+        "equips": 6,
+        "events": 2,
+        "gold": 275,
+        "salvages": 0,
+        "upgrades": 2
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "equips",
+      "risk_clears": 2,
+      "seed": 75,
+      "style": "duelist",
+      "turns": 30,
+      "visited": 12,
+      "weather": [
+        "clear",
+        "mist"
+      ]
+    },
+    {
+      "actions": 133,
+      "combats": 6,
+      "hp": 37,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 333,
+        "salvages": 0,
+        "upgrades": 3
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "gold",
+      "risk_clears": 2,
+      "seed": 76,
+      "style": "assault",
+      "turns": 24,
+      "visited": 12,
+      "weather": [
+        "clear",
+        "mist"
+      ]
+    },
+    {
+      "actions": 140,
+      "combats": 6,
+      "hp": 43,
+      "metrics": {
+        "elites": 2,
+        "equips": 6,
+        "events": 2,
+        "gold": 304,
+        "salvages": 0,
+        "upgrades": 3
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "hunt",
+      "risk_clears": 3,
+      "seed": 77,
+      "style": "wanderer",
+      "turns": 25,
+      "visited": 12,
+      "weather": [
+        "embers",
+        "mist"
+      ]
+    },
+    {
+      "actions": 170,
+      "combats": 6,
+      "hp": 10,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 352,
+        "salvages": 0,
+        "upgrades": 3
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "hunt",
       "risk_clears": 2,
       "seed": 78,
-      "turns": 25,
+      "style": "scholar",
+      "turns": 33,
       "visited": 12,
       "weather": [
         "dew",
@@ -1183,14 +1964,24 @@
       ]
     },
     {
-      "actions": 131,
+      "actions": 147,
       "combats": 6,
-      "hp": 48,
+      "hp": 58,
+      "metrics": {
+        "elites": 1,
+        "equips": 4,
+        "events": 2,
+        "gold": 252,
+        "salvages": 0,
+        "upgrades": 4
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "collect",
       "risk_clears": 5,
       "seed": 79,
-      "turns": 21,
+      "style": "wanderer",
+      "turns": 32,
       "visited": 12,
       "weather": [
         "storm",
@@ -1198,14 +1989,24 @@
       ]
     },
     {
-      "actions": 151,
+      "actions": 175,
       "combats": 6,
-      "hp": 73,
+      "hp": 66,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 303,
+        "salvages": 0,
+        "upgrades": 1
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "warden",
       "risk_clears": 3,
       "seed": 80,
-      "turns": 26,
+      "style": "sentinel",
+      "turns": 32,
       "visited": 12,
       "weather": [
         "storm",
@@ -1213,14 +2014,24 @@
       ]
     },
     {
-      "actions": 136,
+      "actions": 138,
       "combats": 6,
-      "hp": 17,
+      "hp": 37,
+      "metrics": {
+        "elites": 2,
+        "equips": 5,
+        "events": 2,
+        "gold": 345,
+        "salvages": 0,
+        "upgrades": 4
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "risk",
       "risk_clears": 4,
       "seed": 81,
-      "turns": 29,
+      "style": "assault",
+      "turns": 26,
       "visited": 12,
       "weather": [
         "drought",
@@ -1228,14 +2039,24 @@
       ]
     },
     {
-      "actions": 148,
+      "actions": 140,
       "combats": 6,
-      "hp": 36,
+      "hp": 72,
+      "metrics": {
+        "elites": 1,
+        "equips": 4,
+        "events": 2,
+        "gold": 302,
+        "salvages": 0,
+        "upgrades": 0
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "events",
       "risk_clears": 3,
       "seed": 82,
-      "turns": 30,
+      "style": "sentinel",
+      "turns": 29,
       "visited": 12,
       "weather": [
         "storm",
@@ -1243,14 +2064,24 @@
       ]
     },
     {
-      "actions": 151,
+      "actions": 171,
       "combats": 6,
-      "hp": 19,
-      "outcome": "victory",
+      "hp": 0,
+      "metrics": {
+        "elites": 1,
+        "equips": 4,
+        "events": 2,
+        "gold": 230,
+        "salvages": 0,
+        "upgrades": 3
+      },
+      "outcome": "death",
       "phase": "result",
-      "risk_clears": 3,
+      "quest": "elites",
+      "risk_clears": 2,
       "seed": 83,
-      "turns": 32,
+      "style": "duelist",
+      "turns": 37,
       "visited": 12,
       "weather": [
         "dew",
@@ -1260,12 +2091,22 @@
     {
       "actions": 131,
       "combats": 6,
-      "hp": 15,
+      "hp": 5,
+      "metrics": {
+        "elites": 1,
+        "equips": 3,
+        "events": 2,
+        "gold": 249,
+        "salvages": 0,
+        "upgrades": 3
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "upgrades",
       "risk_clears": 2,
       "seed": 84,
-      "turns": 27,
+      "style": "toxin",
+      "turns": 25,
       "visited": 12,
       "weather": [
         "mist",
@@ -1273,14 +2114,24 @@
       ]
     },
     {
-      "actions": 132,
+      "actions": 137,
       "combats": 6,
-      "hp": 54,
+      "hp": 16,
+      "metrics": {
+        "elites": 0,
+        "equips": 4,
+        "events": 2,
+        "gold": 216,
+        "salvages": 0,
+        "upgrades": 5
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "equips",
       "risk_clears": 3,
       "seed": 85,
-      "turns": 25,
+      "style": "sentinel",
+      "turns": 28,
       "visited": 12,
       "weather": [
         "drought",
@@ -1288,13 +2139,23 @@
       ]
     },
     {
-      "actions": 141,
+      "actions": 134,
       "combats": 6,
-      "hp": 48,
+      "hp": 52,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 253,
+        "salvages": 0,
+        "upgrades": 4
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "gold",
       "risk_clears": 3,
       "seed": 86,
+      "style": "wanderer",
       "turns": 27,
       "visited": 12,
       "weather": [
@@ -1303,14 +2164,24 @@
       ]
     },
     {
-      "actions": 151,
+      "actions": 172,
       "combats": 6,
-      "hp": 31,
+      "hp": 30,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 324,
+        "salvages": 0,
+        "upgrades": 1
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "hunt",
       "risk_clears": 1,
       "seed": 87,
-      "turns": 33,
+      "style": "sentinel",
+      "turns": 30,
       "visited": 12,
       "weather": [
         "drought",
@@ -1318,14 +2189,24 @@
       ]
     },
     {
-      "actions": 158,
+      "actions": 173,
       "combats": 6,
-      "hp": 23,
+      "hp": 52,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 254,
+        "salvages": 0,
+        "upgrades": 3
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "collect",
       "risk_clears": 2,
       "seed": 88,
-      "turns": 35,
+      "style": "scholar",
+      "turns": 33,
       "visited": 12,
       "weather": [
         "mist",
@@ -1333,14 +2214,24 @@
       ]
     },
     {
-      "actions": 150,
+      "actions": 152,
       "combats": 6,
-      "hp": 23,
+      "hp": 28,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 248,
+        "salvages": 0,
+        "upgrades": 4
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "collect",
       "risk_clears": 2,
       "seed": 89,
-      "turns": 31,
+      "style": "sentinel",
+      "turns": 30,
       "visited": 12,
       "weather": [
         "dew",
@@ -1350,11 +2241,21 @@
     {
       "actions": 132,
       "combats": 6,
-      "hp": 44,
+      "hp": 25,
+      "metrics": {
+        "elites": 1,
+        "equips": 5,
+        "events": 2,
+        "gold": 248,
+        "salvages": 0,
+        "upgrades": 3
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "warden",
       "risk_clears": 4,
       "seed": 90,
+      "style": "assault",
       "turns": 24,
       "visited": 12,
       "weather": [
@@ -1363,14 +2264,24 @@
       ]
     },
     {
-      "actions": 140,
+      "actions": 179,
       "combats": 6,
-      "hp": 49,
+      "hp": 20,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 266,
+        "salvages": 0,
+        "upgrades": 1
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "risk",
       "risk_clears": 2,
       "seed": 91,
-      "turns": 28,
+      "style": "sentinel",
+      "turns": 34,
       "visited": 12,
       "weather": [
         "clear",
@@ -1378,14 +2289,24 @@
       ]
     },
     {
-      "actions": 173,
+      "actions": 157,
       "combats": 6,
-      "hp": 21,
+      "hp": 34,
+      "metrics": {
+        "elites": 2,
+        "equips": 5,
+        "events": 2,
+        "gold": 254,
+        "salvages": 0,
+        "upgrades": 2
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "events",
       "risk_clears": 2,
       "seed": 92,
-      "turns": 34,
+      "style": "assault",
+      "turns": 28,
       "visited": 12,
       "weather": [
         "drought",
@@ -1393,14 +2314,24 @@
       ]
     },
     {
-      "actions": 165,
+      "actions": 189,
       "combats": 6,
-      "hp": 54,
+      "hp": 35,
+      "metrics": {
+        "elites": 2,
+        "equips": 5,
+        "events": 2,
+        "gold": 266,
+        "salvages": 0,
+        "upgrades": 2
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "elites",
       "risk_clears": 1,
       "seed": 93,
-      "turns": 33,
+      "style": "wanderer",
+      "turns": 38,
       "visited": 12,
       "weather": [
         "clear",
@@ -1408,14 +2339,24 @@
       ]
     },
     {
-      "actions": 167,
+      "actions": 137,
       "combats": 6,
-      "hp": 79,
+      "hp": 78,
+      "metrics": {
+        "elites": 2,
+        "equips": 5,
+        "events": 2,
+        "gold": 260,
+        "salvages": 0,
+        "upgrades": 2
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "upgrades",
       "risk_clears": 2,
       "seed": 94,
-      "turns": 32,
+      "style": "toxin",
+      "turns": 24,
       "visited": 12,
       "weather": [
         "storm",
@@ -1423,14 +2364,24 @@
       ]
     },
     {
-      "actions": 158,
+      "actions": 157,
       "combats": 6,
-      "hp": 11,
+      "hp": 66,
+      "metrics": {
+        "elites": 1,
+        "equips": 4,
+        "events": 2,
+        "gold": 264,
+        "salvages": 0,
+        "upgrades": 4
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "equips",
       "risk_clears": 5,
       "seed": 95,
-      "turns": 32,
+      "style": "scholar",
+      "turns": 27,
       "visited": 12,
       "weather": [
         "embers",
@@ -1438,14 +2389,24 @@
       ]
     },
     {
-      "actions": 133,
+      "actions": 140,
       "combats": 6,
       "hp": 61,
+      "metrics": {
+        "elites": 2,
+        "equips": 6,
+        "events": 2,
+        "gold": 251,
+        "salvages": 0,
+        "upgrades": 3
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "gold",
       "risk_clears": 1,
       "seed": 96,
-      "turns": 28,
+      "style": "wanderer",
+      "turns": 27,
       "visited": 12,
       "weather": [
         "embers",
@@ -1453,29 +2414,49 @@
       ]
     },
     {
-      "actions": 167,
-      "combats": 6,
-      "hp": 64,
-      "outcome": "victory",
-      "phase": "result",
-      "risk_clears": 2,
-      "seed": 97,
-      "turns": 35,
-      "visited": 12,
-      "weather": [
-        "embers",
-        "dew"
-      ]
-    },
-    {
-      "actions": 126,
+      "actions": 158,
       "combats": 6,
       "hp": 32,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 272,
+        "salvages": 0,
+        "upgrades": 3
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "hunt",
+      "risk_clears": 2,
+      "seed": 97,
+      "style": "scholar",
+      "turns": 29,
+      "visited": 12,
+      "weather": [
+        "embers",
+        "dew"
+      ]
+    },
+    {
+      "actions": 166,
+      "combats": 6,
+      "hp": 46,
+      "metrics": {
+        "elites": 2,
+        "equips": 7,
+        "events": 2,
+        "gold": 237,
+        "salvages": 0,
+        "upgrades": 3
+      },
+      "outcome": "victory",
+      "phase": "result",
+      "quest": "collect",
       "risk_clears": 5,
       "seed": 98,
-      "turns": 23,
+      "style": "scholar",
+      "turns": 32,
       "visited": 12,
       "weather": [
         "embers",
@@ -1483,14 +2464,24 @@
       ]
     },
     {
-      "actions": 131,
+      "actions": 136,
       "combats": 6,
-      "hp": 34,
+      "hp": 32,
+      "metrics": {
+        "elites": 2,
+        "equips": 4,
+        "events": 2,
+        "gold": 298,
+        "salvages": 0,
+        "upgrades": 2
+      },
       "outcome": "victory",
       "phase": "result",
+      "quest": "warden",
       "risk_clears": 4,
       "seed": 99,
-      "turns": 25,
+      "style": "assault",
+      "turns": 26,
       "visited": 12,
       "weather": [
         "dew",
@@ -1498,14 +2489,24 @@
       ]
     },
     {
-      "actions": 168,
+      "actions": 153,
       "combats": 6,
-      "hp": 0,
-      "outcome": "death",
+      "hp": 32,
+      "metrics": {
+        "elites": 1,
+        "equips": 3,
+        "events": 2,
+        "gold": 351,
+        "salvages": 0,
+        "upgrades": 2
+      },
+      "outcome": "victory",
       "phase": "result",
-      "risk_clears": 3,
+      "quest": "warden",
+      "risk_clears": 4,
       "seed": 100,
-      "turns": 35,
+      "style": "toxin",
+      "turns": 27,
       "visited": 12,
       "weather": [
         "drought",

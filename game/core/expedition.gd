@@ -39,4 +39,31 @@ static func quest_progress(run: Dictionary) -> int:
 	match run.quest.id:
 		"hunt": return mini(run.kills, run.quest.goal)
 		"collect": return mini(run.cards_gained, run.quest.goal)
+		"risk": return mini(run.risk_clears,run.quest.goal)
+		"events", "elites", "upgrades", "equips", "gold": return mini(run.get("metrics",{}).get(run.quest.id,0),run.quest.goal)
 		_: return mini(run.bosses, run.quest.goal)
+
+static func max_opportunities(map: Array, kinds: Array = [], omens: Array = []) -> int:
+	var total = 0
+	for act in map:
+		var counts = []
+		for depth in range(act.size()-1,-1,-1):
+			var layer = []
+			for node in act[depth]:
+				var count = 1 if node.kind in kinds or node.get("omen","") in omens else 0
+				var onward = 0
+				if depth < act.size()-1:
+					for lane in node.links: onward = maxi(onward,counts[lane])
+				layer.append(count+onward)
+			counts = layer
+		total += int(counts.max())
+	return total
+
+static func quest_feasible(map: Array, id: String) -> bool:
+	match id:
+		"risk": return max_opportunities(map,[],["ambush","cursed","swarm","forged"]) >= 2
+		"events": return max_opportunities(map,["event"]) >= 2
+		"elites": return max_opportunities(map,["elite"]) >= 1
+		"upgrades": return max_opportunities(map,["rest"]) >= 2
+		"gold": return max_opportunities(map,["combat","elite","boss"]) >= 6
+		_: return true

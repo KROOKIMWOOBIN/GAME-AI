@@ -1,0 +1,48 @@
+{
+  "styles": [
+    {"id":"wanderer","name":"순례자","description":"기본 덱 · 시작 골드 +15","hp":0,"gold":15,"bonus":{},"deck":["strike","strike","strike","strike","strike","guard","guard","guard","guard","guard","spark","heavy"]},
+    {"id":"assault","name":"돌격대","description":"반격 2장 · 최대 체력 -6 · 첫 턴 에너지 +1","hp":-6,"gold":0,"bonus":{"first_energy":1},"deck":["strike","strike","strike","strike","strike","guard","guard","guard","parry","parry","spark","heavy"]},
+    {"id":"sentinel","name":"가시 파수꾼","description":"가시의 성채 · 최대 체력 +4 · 골드 -15 · 매 턴 방어 +1","hp":4,"gold":-15,"bonus":{"barrier":1},"deck":["strike","strike","strike","strike","guard","guard","guard","guard","guard","briarwall","spark","parry"]},
+    {"id":"toxin","name":"독초술사","description":"맹독 2장 · 최대 체력 -4 · 카드 중독 +1","hp":-4,"gold":0,"bonus":{"poison_bonus":1},"deck":["strike","strike","strike","strike","guard","guard","guard","guard","venom","venom","spark","focus"]},
+    {"id":"duelist","name":"결투가","description":"방패 관통·안개 걸음 · 골드 -10 · 첫 턴 카드 +1장","hp":0,"gold":-10,"bonus":{"draw":1},"deck":["strike","strike","strike","strike","guard","guard","guard","guard","lance","sidestep","spark","heavy"]},
+    {"id":"scholar","name":"잿불 연구자","description":"집중·등불 · 최대 체력 -6 · 소멸 시 체력 +1","hp":-6,"gold":0,"bonus":{"exhaust_heal":1},"deck":["strike","strike","strike","strike","guard","guard","guard","guard","focus","lantern","spark","heavy"]}
+  ],
+  "salvages": [
+    {"id":"heal","name":"상처 돌보기","description":"체력 %d 회복","min":6,"max":10},
+    {"id":"gold","name":"전리품 수색","description":"추가 골드 %d","min":14,"max":24},
+    {"id":"upgrade","name":"전투 복기","description":"카드 1장 강화","min":0,"max":0},
+    {"id":"remove","name":"기억 덜어내기","description":"체력 5를 지불하고 카드 1장 제거","min":0,"max":0,"cost_hp":5},
+    {"id":"scout","name":"다음 전투 정찰","description":"다음 전투 첫 턴 카드 +1장, 시작 방어 +%d","min":4,"max":7}
+  ],
+  "equipment": [
+    {"id":"needleblade","name":"봉합사의 단검","slot":"weapon","base":2,"implicit":{"bleed_bonus":1},"intrinsic_description":"출혈 카드의 출혈 +1"},
+    {"id":"serpentblade","name":"뱀의 송곳니","slot":"weapon","base":2,"implicit":{"poison_bonus":1},"intrinsic_description":"중독 카드의 중독 +1"},
+    {"id":"ritualstaff","name":"재의 의식봉","slot":"weapon","base":2,"implicit":{"exhaust_block":1},"intrinsic_description":"소멸 카드 사용 후 방어 +1"},
+    {"id":"thornmail","name":"가시 사슬갑옷","slot":"armor","base":2,"implicit":{"thorns":1},"intrinsic_description":"시작 가시 +1"},
+    {"id":"silkcloak","name":"안개 비단망토","slot":"armor","base":1,"implicit":{"start_evade":1},"intrinsic_description":"시작 회피 +1"},
+    {"id":"tacticianrobe","name":"전술가의 로브","slot":"armor","base":2,"implicit":{"draw":1},"intrinsic_description":"첫 턴 카드 +1장"}
+  ],
+  "gear_affixes": [
+    {"id":"vigor","name":"활력","description":"전투 시작 시 체력 +2","slots":["weapon","armor"],"bonus":{"heal":2}},
+    {"id":"barrier","name":"보호","description":"시작 방어 +4","slots":["weapon","armor"],"bonus":{"start_block":4}},
+    {"id":"fortune","name":"행운","description":"전투 골드 +5","slots":["weapon","armor"],"bonus":{"gold":5}},
+    {"id":"razor","name":"예리함","description":"공격 피해 +1","slots":["weapon"],"bonus":{"attack":1}},
+    {"id":"venom_tip","name":"독날","description":"중독 카드의 중독 +1","slots":["weapon"],"bonus":{"poison_bonus":1}},
+    {"id":"blood_edge","name":"혈인","description":"출혈 카드의 출혈 +1","slots":["weapon"],"bonus":{"bleed_bonus":1}},
+    {"id":"spiked","name":"가시","description":"시작 가시 +1","slots":["armor"],"bonus":{"thorns":1}},
+    {"id":"feathered","name":"잔영","description":"시작 회피 +1","slots":["armor"],"bonus":{"start_evade":1}},
+    {"id":"tactician","name":"전술","description":"첫 턴 카드 +1장","slots":["weapon","armor"],"bonus":{"draw":1}},
+    {"id":"ritual","name":"의식","description":"소멸 카드 사용 후 방어 +2","slots":["weapon","armor"],"bonus":{"exhaust_block":2}}
+  ],
+  "quests": [
+    {"id":"hunt","name":"어둠의 사냥꾼","text":"적 3마리 처치","goal":3,"reward":5},
+    {"id":"collect","name":"잃어버린 기술","text":"보상 카드 2장 획득","goal":2,"reward":5},
+    {"id":"warden","name":"숲 너머로","text":"숲의 수문장 처치","goal":1,"reward":6},
+    {"id":"risk","name":"위험을 걷는 자","text":"매복·금단·군집·강철 행렬에서 2회 승리","goal":2,"reward":8},
+    {"id":"events","name":"길 위의 목격자","text":"이벤트 2곳 방문","goal":2,"reward":6},
+    {"id":"elites","name":"불굴의 도전자","text":"정예 지점에서 1회 승리","goal":1,"reward":7},
+    {"id":"upgrades","name":"단련의 기록","text":"카드 2장 강화","goal":2,"reward":7},
+    {"id":"equips","name":"새로운 무장","text":"발견한 장비 1회 착용","goal":1,"reward":6},
+    {"id":"gold","name":"길 위의 수확","text":"출발 후 골드 누적 100 획득 (소비 무관)","goal":100,"reward":7}
+  ]
+}

@@ -30,6 +30,8 @@ func active_sets(run: Dictionary) -> Array:
 
 func combat_bonuses(run: Dictionary) -> Dictionary:
 	var result = {}
+	if run.get("rules_version",1) >= 3:
+		for key in run.style.bonus: result[key] = run.style.bonus[key]
 	for synergy in active_sets(run):
 		for key in synergy.bonus: result[key] = result.get(key,0)+synergy.bonus[key]
 	for pact in run.get("pacts",[]):

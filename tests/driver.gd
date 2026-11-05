@@ -98,4 +98,4 @@ static func simulate(seed_value: int, unlocks: Array = []) -> Dictionary:
 		if not s.apply(cmd): break
 		if not s.state.run.get("pending_gear",{}).is_empty() and s.state.phase != "combat": s.equip_pending()
 		actions += 1
-	return {"seed":seed_value,"phase":s.state.phase,"outcome":s.state.run.get("result",{}).get("outcome","stalled"),"actions":actions,"turns":turns,"combats":combats,"visited":s.state.run.visited,"hp":s.state.run.hp,"weather":s.state.run.get("weather",[]).map(func(w): return w.id),"risk_clears":s.state.run.get("risk_clears",0)}
+	return {"seed":seed_value,"phase":s.state.phase,"outcome":s.state.run.get("result",{}).get("outcome","stalled"),"actions":actions,"turns":turns,"combats":combats,"visited":s.state.run.visited,"hp":s.state.run.hp,"weather":s.state.run.get("weather",[]).map(func(w): return w.id),"risk_clears":s.state.run.get("risk_clears",0),"style":s.state.run.get("style",{}).get("id","legacy"),"quest":s.state.run.quest.id,"metrics":s.state.run.get("metrics",{})}

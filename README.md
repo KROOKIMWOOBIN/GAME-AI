@@ -5,15 +5,15 @@
 
 ## 실행
 
-**[Windows 설치 파일 다운로드 (.exe)](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest/download/EmberOath-Setup.exe)** · [설치 없이 실행하는 ZIP](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest/download/EmberOath-1.1.0-windows-x64.zip)
+**[Windows 설치 파일 다운로드 (.exe)](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest/download/EmberOath-Setup.exe)** · [설치 없이 실행하는 ZIP](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/latest/download/EmberOath-1.2.0-windows-x64.zip)
 
-배포 버전: **[잔불의 서약 1.1.0](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/tag/ember-oath-v1.1.0)**. 현재 저장소는 비공개이므로 다운로드하려면 GitHub 로그인과 저장소 접근 권한이 필요합니다. 로컬 빌드 결과는 `dist/EmberOath-Setup.exe`와 `dist/EmberOath-1.1.0-windows-x64.zip`에 있습니다.
+배포 버전: **[잔불의 서약 1.2.0](https://github.com/KROOKIMWOOBIN/2026-ai-project/releases/tag/ember-oath-v1.2.0)**. 현재 저장소는 비공개이므로 다운로드하려면 GitHub 로그인과 저장소 접근 권한이 필요합니다. 로컬 빌드 결과는 `dist/EmberOath-Setup.exe`와 `dist/EmberOath-1.2.0-windows-x64.zip`에 있습니다.
 
 설치 파일을 내려받아 실행하고 **설치**를 누르면 현재 사용자 계정에 설치되며 시작 메뉴와 선택한 바탕화면 바로가기가 생깁니다. 링크 클릭만으로 설치가 자동 실행되지는 않습니다. 제거는 Windows의 설치된 앱에서 할 수 있고 저장 데이터는 유지합니다. ZIP은 압축을 풀고 **EmberOath/EmberOath.exe**를 실행하세요. 개발 도구를 설치할 필요가 없습니다.
 
 ### 릴리스 갱신
 
-같은 버전의 배포본을 다시 빌드하려면 **Actions → Publish Ember Oath release → Run workflow**를 실행하세요. 검사를 통과하면 `ember-oath-v1.1.0` 릴리스의 설치 EXE·ZIP·체크섬·기획서 PDF를 갱신하고 최신 릴리스로 지정합니다. README 버튼은 GitHub의 `releases/latest/download/파일명` 주소로 해당 설치 파일을 직접 내려받습니다.
+같은 버전의 배포본을 다시 빌드하려면 **Actions → Publish Ember Oath release → Run workflow**를 실행하세요. 검사를 통과하면 `ember-oath-v1.2.0` 릴리스의 설치 EXE·ZIP·체크섬·기획서 PDF를 갱신하고 최신 릴리스로 지정합니다. README 버튼은 GitHub의 `releases/latest/download/파일명` 주소로 해당 설치 파일을 직접 내려받습니다.
 
 직접 다운로드 주소 형식은 [GitHub 공식 안내](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases)를 따릅니다.
 
@@ -22,9 +22,20 @@
 - **창 테두리·모서리를 드래그**해 가로·세로 크기를 자유롭게 바꿀 수 있습니다. 최대화도 지원하며, 화면 비율에 맞춰 UI가 확장됩니다. 최소 크기는 800×450입니다.
 - 매 턴 에너지 3, 카드 5장. **턴 종료**를 누르면 예고한 적 행동이 실행됩니다.
 - 숲 6지점과 폐성 6지점. 전투·이벤트·행상인·모닥불·정예·보스가 이어집니다.
-- 보상 카드 3개 중 하나를 선택하거나 건너뜁니다. **덱 / 장비 / 유물**에서 새 장비를 착용합니다.
+- 출발 시 전술 후보 3개 중 하나와 축복을 고릅니다. 전투 후 카드 3개 중 하나 또는 재정비 2개 중 하나를 선택하거나 건너뜁니다. **덱 / 장비 / 유물**에서 새 장비를 착용합니다.
 - 사망·승리·귀환 시 원정 물품을 잃고, 방문과 의뢰에 따른 잔불을 한 번 받습니다. 마을 NPC 세 명에게서 카드·축복·시장 기능을 해금합니다.
 - 왕을 쓰러뜨리면 이야기가 끝납니다. 이후 새 시드로 다시 출발할 수 있습니다.
+
+## 1.2 전술과 재정비 확장
+
+- **시작 전술 6종**: 순례자·돌격대·가시 파수꾼·독초술사·결투가·잿불 연구자. 무작위 후보 3개에서 12장 덱과 이익·대가를 보고 고릅니다. 축복을 받기 전까지 바꿀 수 있습니다.
+- **재정비 5종**: 회복·추가 골드·강화·체력 5를 내고 제거·다음 전투 정찰. 카드 보상 대신 무작위 후보 2개에서 하나를 고릅니다. 제거·강화를 취소하면 원래 보상으로 돌아옵니다.
+- **장비 6→12종, 옵션 3→10종**: 독·출혈·가시·회피·드로우·소멸 효과를 더합니다. 슬롯과 호환되는 옵션을 최대 2개 붙이고, 실제 수치를 표시합니다.
+- **의뢰 3→9종**: 이벤트 방문·정예전·위험 경로·강화·장비 착용·누적 골드 획득을 추가합니다. 지도 연결을 따라 달성 가능한 의뢰만 배정합니다.
+- **모닥불 정찰**: 회복·강화 대신 다음 전투 첫 턴 카드 +1장 / 시작 방어 +5. 보상 정찰과 합산해 카드 +2장 / 방어 +12까지 준비하고 다음 전투에서 한 번 소비합니다.
+- **1.0·1.1 저장 호환**: 진행 중 원정은 시작 덱·콘텐츠 풀·옵션·난수 규칙을 유지하며 새 선택지는 다음 원정부터 적용합니다.
+
+[시작 전술 화면](docs/screenshots/starting-styles.png) · [재정비 보상](docs/screenshots/salvage-reward.png) · [전체 확장 설명](docs/확장내역.md)
 
 ## 1.1 변칙 원정 확장
 
@@ -76,7 +87,7 @@ $godotPath = '.\.tools\godot\Godot_v4.7.2-stable_win64_console.exe'
 .\scripts\verify-distribution.ps1 -CheckWindow
 .\scripts\verify-installer.ps1
 
-# 한글 6쪽 PDF 재생성 (게임 실행에는 불필요; Chrome/Edge 필요)
+# 한글 7쪽 PDF 재생성 (게임 실행에는 불필요; Chrome/Edge 필요)
 npm ci
 npm run docs
 ```
@@ -85,7 +96,7 @@ npm run docs
 
 | 파일 | 역할 |
 | --- | --- |
-| `game/data/content.json`, `expansion.json` | 카드 32, 적 7, 유물 16, 장비 6, 이벤트 18, 환경·징조·특성·계약·조합 |
+| `game/data/content.json`, `expansion.json`, `expansion2.json` | 카드 32, 적 7, 유물 16, 장비 12, 이벤트 18, 환경·징조·특성·계약·조합·전술·재정비·의뢰 |
 | `game/core/variants.gd` | 시드 고정 환경·징조, 적 특성, 유물 조합과 계약 |
 | `game/data/version.json` | 게임·설치 프로그램·배포 파일의 버전과 콘텐츠 수 |
 | `game/core/combat_engine.gd` | `apply(command)` 전투 상태 변경과 연출 이벤트 반환 |

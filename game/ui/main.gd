@@ -67,7 +67,7 @@ func smoke(args: PackedStringArray):
 	render()
 	await get_tree().process_frame
 	var output = FileAccess.open(result_path,FileAccess.WRITE)
-	output.store_string(JSON.stringify({"ok":ok,"engine":Engine.get_version_info().string,"game_version":ProjectSettings.get_setting("application/config/version",""),"phase":probe.state.phase,"turn":probe.state.run.combat.turn,"fingerprint":fingerprint,"resumed":"--resume-probe" in args,"save_dir":OS.get_user_data_dir(),"cards":probe.content.data.cards.size(),"weather":probe.content.data.weather.size(),"synergies":probe.content.data.synergies.size()}))
+	output.store_string(JSON.stringify({"ok":ok,"engine":Engine.get_version_info().string,"game_version":ProjectSettings.get_setting("application/config/version",""),"phase":probe.state.phase,"turn":probe.state.run.combat.turn,"fingerprint":fingerprint,"resumed":"--resume-probe" in args,"save_dir":OS.get_user_data_dir(),"cards":probe.content.data.cards.size(),"weather":probe.content.data.weather.size(),"synergies":probe.content.data.synergies.size(),"equipment":probe.content.data.equipment.size(),"styles":probe.content.data.styles.size(),"quests":probe.content.data.quests.size(),"salvages":probe.content.data.salvages.size()}))
 	output.close()
 	get_tree().quit(0 if ok else 1)
 
@@ -196,10 +196,14 @@ func render():
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation",20)
 	all.add_child(body)
+	var sidebar_scroll = ScrollContainer.new()
+	sidebar_scroll.custom_minimum_size.x = 218
+	sidebar_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(sidebar_scroll)
 	var sidebar = VBoxContainer.new()
-	sidebar.custom_minimum_size.x = 218
+	sidebar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sidebar.add_theme_constant_override("separation",12)
-	body.add_child(sidebar)
+	sidebar_scroll.add_child(sidebar)
 	make_sidebar(sidebar)
 	main = VBoxContainer.new()
 	main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -312,7 +316,22 @@ func blessing():
 	heading("A SMALL MERCY","출발의 축복","이번 여정에 함께할 작은 불빛 하나를 고르세요.")
 	var climate = session.variants.weather(session.state.run)
 	if not climate.is_empty(): paragraph(main,"숲의 환경 · "+climate.name+" / "+climate.description,13,TEAL)
-	stage(210)
+	if session.state.run.get("rules_version",1) >= 3:
+		paragraph(main,"시작 전술 · 세 후보 중 하나를 선택한 뒤 축복을 받으세요. 덱은 각 12장입니다.",13,GOLD)
+		var styles = HBoxContainer.new()
+		main.add_child(styles)
+		for i in range(session.state.run.styles.size()):
+			var style = session.state.run.styles[i]
+			var selected_style = session.state.run.style.id == style.id
+			var b = button(("◆ " if selected_style else "")+style.name+"\n"+style.description,action("style",{"index":i}),selected_style)
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.custom_minimum_size.y = 90
+			b.set_meta("style_index",i)
+			b.tooltip_text = "\n".join(style.deck.map(func(id): return session.content.get_item("cards",id).name))
+			styles.add_child(b)
+		stage(90)
+	else: stage(210)
 	var row = HBoxContainer.new()
 	row.add_theme_constant_override("separation",14)
 	main.add_child(row)
@@ -476,17 +495,36 @@ func card_view(card: Dictionary, width: int = 180, highlighted: bool = false) ->
 
 func reward():
 	var loot = session.state.run.reward
-	heading("VICTORY", "어둠 너머의 전리품", "골드 +%d   ·   카드 한 장을 고르거나 건너뛸 수 있습니다." % loot.gold)
-	if not loot.extras.is_empty(): paragraph(main," / ".join(loot.extras),14,TEAL)
+	heading("VICTORY", "어둠 너머의 전리품", "골드 +%d   ·   카드 한 장%s 선택하세요." % [loot.gold," 또는 재정비 하나를" if loot.has("alternatives") else "을"])
+	var scroll = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	main.add_child(scroll)
+	var page = VBoxContainer.new()
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.add_theme_constant_override("separation",12)
+	scroll.add_child(page)
+	if not loot.extras.is_empty(): paragraph(page," / ".join(loot.extras),14,TEAL)
 	var row = HBoxContainer.new()
 	row.add_theme_constant_override("separation",18)
-	main.add_child(row)
+	page.add_child(row)
 	for i in range(loot.cards.size()):
 		var b = card_view(loot.cards[i],225)
-		b.custom_minimum_size.y = 280
+		b.custom_minimum_size.y = 238
 		b.pressed.connect(action("reward",{"index":i}))
 		row.add_child(b)
-	if not session.state.run.get("pending_gear",{}).is_empty(): main.add_child(button("발견한 장비 확인 / 착용",show_inventory,true))
+	if loot.has("alternatives"):
+		paragraph(page,"카드를 받는 대신 · 재정비 하나 선택 (둘 다 받을 수는 없습니다)",13,GOLD)
+		var options = HBoxContainer.new()
+		page.add_child(options)
+		for i in range(loot.alternatives.size()):
+			var offer = loot.alternatives[i]
+			var b = button(offer.name+"\n"+offer.description,action("salvage",{"index":i}))
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.custom_minimum_size.y = 68
+			b.set_meta("salvage_index",i)
+			options.add_child(b)
+	if not session.state.run.get("pending_gear",{}).is_empty(): page.add_child(button("발견한 장비 확인 / 착용",show_inventory,true))
 	main.add_child(button("카드를 받지 않고 계속",action("reward",{"index":-1})))
 
 func event_screen():
@@ -504,6 +542,8 @@ func rest_screen():
 	stage(250)
 	main.add_child(button("휴식 · 최대 체력의 32% 회복",action("rest",{"mode":"heal"}),true))
 	main.add_child(button("연마 · 카드 한 장 강화",action("rest",{"mode":"upgrade"})))
+	if session.state.run.get("rules_version",1) >= 3:
+		main.add_child(button("정찰 · 다음 전투 첫 턴 카드 +1장 / 시작 방어 +5",action("rest",{"mode":"prepare"})))
 
 func shop():
 	heading("THE WANDERING MERCHANT","안개 속 행상인","골드로 기술과 장비를 준비하세요. 할인 품목은 원정마다 달라집니다.")
@@ -535,6 +575,8 @@ func shop():
 func deck_selection():
 	var remove = session.state.run.choice.mode == "remove"
 	heading("MEMORIES", "지울 기억을 고르세요" if remove else "강화할 기술을 고르세요", "강화 시 기본 수치가 증가하며, 호환되는 각인이 하나까지 새겨집니다.")
+	if session.state.run.choice.get("reward_selection",false):
+		paragraph(main,"카드를 확정하면 체력 %d 지불 · 취소하면 원래 보상 선택으로 돌아갑니다." % session.state.run.choice.cost_hp,13,GOLD)
 	var scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	main.add_child(scroll)
@@ -604,8 +646,9 @@ func show_help():
 	scroll.add_child(page)
 	v = page
 	paragraph(v,"1. 마을에서 출발하고 축복 하나를 고릅니다. 지도에서 연결된 지점을 선택하세요.\n\n2. 매 턴 에너지 3, 손패 5장. 카드 비용은 왼쪽 위 숫자입니다. 공격 카드를 누른 뒤 적을 클릭하세요. 방어·회복 카드는 즉시 사용됩니다.\n\n3. 턴 종료 시 예고된 적 행동이 실행됩니다. 방어는 다음 내 턴 시작에 초기화되고, 버린 카드는 뽑기 더미가 비면 다시 섞입니다. 소멸은 이번 전투에서 제외됩니다.\n\n4. 중독은 적은 행동 전, 플레이어는 모든 적 행동 후 발동하며 1 감소합니다. 약화는 공격 피해 −25%, 취약은 받는 피해 +50%. 힘은 전투 동안 유지됩니다. 방어 파괴는 현재 방어를 없앱니다.\n\n5. 전투 보상과 상점으로 덱을 성장시키세요. 장비는 무기·방어구 하나씩, 각인은 카드 1개 / 장비 2개까지입니다.\n\n6. 숲과 폐성에서 각각 6지점을 지나 왕을 쓰러뜨리세요. 사망·귀환 시 원정 물품은 사라지고 잔불과 마을 해금은 남습니다.\n\n마우스로 조작합니다. 카드가 많으면 가로 스크롤할 수 있습니다. 모든 행동 뒤 자동 저장됩니다.",15,PAPER)
+	paragraph(v,"1.2 전술 확장 · 출발 화면에서 시작 전술 3개 중 하나를 선택한 뒤 축복을 받습니다. 전술마다 12장 덱과 이익·대가가 다릅니다. 전투 후에는 카드 3장 중 1장 또는 무작위 재정비 2개 중 1개를 고릅니다. 카드 제거의 체력 5는 카드를 확정할 때 지불하며 취소하면 보상으로 돌아갑니다. 모닥불의 정찰은 회복·강화 대신 다음 전투 첫 턴 카드 +1장과 방어 +5를 준비합니다. 준비는 첫 턴 카드 +2장 / 방어 +12까지 누적되고 다음 전투에서 한 번 소비됩니다.",14,GOLD)
 
-	paragraph(v,"확장 규칙 · 출혈은 공격 카드 사용 / 공격 행동 직전에 중첩만큼 체력을 잃고 1 감소합니다. 가시는 회피되지 않은 공격마다 공격자에게 방어 무시 피해를 반사합니다. 회피는 다음 공격을 막고 1 감소하며 최대 3입니다. 정화는 독·출혈·약화·취약을 지웁니다.\n환경은 막마다 고정되고, 지도에 표시된 징조와 적의 특성은 원정 효과에서 확인할 수 있습니다. 유물 2개를 모으면 조합 효과가 발동하며 계약은 이번 원정 동안 유지됩니다. 재의 왕은 턴 시작에 체력이 절반 이하이면 1회 각성합니다.\nv1.1.0 · 창 테두리를 드래그해 크기를 바꿀 수 있습니다.",14,TEAL)
+	paragraph(v,"확장 규칙 · 출혈은 공격 카드 사용 / 공격 행동 직전에 중첩만큼 체력을 잃고 1 감소합니다. 가시는 회피되지 않은 공격마다 공격자에게 방어 무시 피해를 반사합니다. 회피는 다음 공격을 막고 1 감소하며 최대 3입니다. 정화는 독·출혈·약화·취약을 지웁니다.\n환경은 막마다 고정되고, 지도에 표시된 징조와 적의 특성은 원정 효과에서 확인할 수 있습니다. 유물 2개를 모으면 조합 효과가 발동하며 계약은 이번 원정 동안 유지됩니다. 재의 왕은 턴 시작에 체력이 절반 이하이면 1회 각성합니다.\nv1.2.0 · 창 테두리를 드래그해 크기를 바꿀 수 있습니다.",14,TEAL)
 
 func show_variants():
 	var v = modal("이번 원정의 효과")
@@ -617,6 +660,10 @@ func show_variants():
 	scroll.add_child(page)
 	var run = session.state.run
 	var climate = session.variants.weather(run)
+	if run.get("rules_version",1) >= 3:
+		paragraph(page,"시작 전술 · "+run.style.name+" / "+run.style.description,15,GOLD)
+		var queued = run.next_bonuses
+		if not queued.is_empty(): paragraph(page,"다음 전투 준비 · 첫 턴 카드 +%d장 / 시작 방어 +%d (누적 상한 2장 / 12)" % [queued.get("draw",0),queued.get("start_block",0)],14,TEAL)
 	paragraph(page,"환경 · "+(climate.name+" / "+climate.description if not climate.is_empty() else "이전 버전 원정 · 기존 규칙으로 이어집니다."),17,TEAL)
 	if run.get("rules_version",1) >= 2:
 		if session.state.phase in ["combat","reward","event","shop","rest","deck_choice"]:
@@ -652,10 +699,7 @@ func confirm_return():
 
 func gear_description(gear: Dictionary) -> String:
 	if gear.is_empty(): return "없음"
-	var description = ("공격 피해 +%d" if gear.slot == "weapon" else "카드 방어 +%d") % gear.value
-	for affix in gear.affixes:
-		description += " · " + {"vigor":"전투 시작 회복 +2","barrier":"시작 방어 +4","fortune":"전투 골드 +5"}[affix]
-	return description
+	return session.content.gear_description(gear)
 
 func show_inventory():
 	var v = modal("기억과 유산")

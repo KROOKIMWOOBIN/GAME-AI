@@ -179,7 +179,8 @@ func synergies_and_pacts():
 	check(bleeding.state.enemies[0].bleed == 6 and bleeding.state.enemies[0].poison == 7,"bleed and poison bonuses apply once to compatible cards")
 	s.state.phase = "event"
 	s.state.run.event = content.get_item("events","blood_pact")
-	check(s.apply({"type":"event","index":0}) and s.state.run.max_hp == (94 if s.state.run.blessings[0].id == "heart" else 82)-8,"blood pact trades maximum HP for damage")
+	var max_before = s.state.run.max_hp
+	check(s.apply({"type":"event","index":0}) and s.state.run.max_hp == max_before-8,"blood pact trades maximum HP for damage")
 	s.state.phase = "event"
 	s.state.run.event = content.get_item("events","blood_pact")
 	var snapshot = JSON.stringify(s.state)

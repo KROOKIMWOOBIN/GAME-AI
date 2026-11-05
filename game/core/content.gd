@@ -3,12 +3,13 @@ var data: Dictionary
 
 func _init():
 	data = normalize(JSON.parse_string(FileAccess.get_file_as_string("res://game/data/content.json")))
-	var extra = normalize(JSON.parse_string(FileAccess.get_file_as_string("res://game/data/expansion.json")))
-	for group in extra:
-		if group in ["cards","relics","events"]:
-			for item in extra[group]: item.introduced = 2
-		if data.has(group): data[group].append_array(extra[group])
-		else: data[group] = extra[group]
+	for pack in [{"file":"expansion.json","version":2},{"file":"expansion2.json","version":3}]:
+		var extra = normalize(JSON.parse_string(FileAccess.get_file_as_string("res://game/data/"+pack.file)))
+		for group in extra:
+			if group in ["cards","relics","events","equipment"]:
+				for item in extra[group]: item.introduced = pack.version
+			if data.has(group): data[group].append_array(extra[group])
+			else: data[group] = extra[group]
 
 static func normalize(value, key: String = ""):
 	if value is Dictionary:
@@ -80,12 +81,22 @@ func describe(c: Dictionary) -> String:
 		lines.append("각인: " + {"ward":"수호", "keen":"예리", "mending":"재생","cruel":"잔혹","barbed":"가시"}[c.affix])
 	return "\n".join(lines)
 
-func equipment(id: String, dice) -> Dictionary:
+func equipment(id: String, dice, rules_version: int = 3) -> Dictionary:
 	var e = get_item("equipment", id)
 	e.value = maxi(1, roundi(e.base * dice.between(80, 120) / 100.0))
 	e.affixes = []
 	var options = ["vigor", "barrier", "fortune"]
+	if rules_version >= 3:
+		options = data.gear_affixes.filter(func(a): return e.slot in a.slots).map(func(a): return a.id)
 	dice.shuffle(options)
 	for i in range(dice.between(0, 2)):
 		e.affixes.append(options[i])
 	return e
+
+func gear_description(gear: Dictionary) -> String:
+	var lines = [("공격 피해 +%d" if gear.slot == "weapon" else "카드 방어 +%d") % gear.value]
+	if gear.has("intrinsic_description"): lines.append(gear.intrinsic_description)
+	for id in gear.affixes:
+		var affix = get_item("gear_affixes",id)
+		lines.append("%s: %s" % [affix.name,affix.description])
+	return "\n".join(lines)
